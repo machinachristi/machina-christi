@@ -143,14 +143,27 @@ function goHome() {
   window.location.href = 'index.html';
 }
 
-// From the garden, the first screen also offers the way back (top-left), so
-// walking into the waymarker by mistake is one tap to undo.
+// The first screen offers the way back (top-left). From the garden, it leads
+// back into the garden, so walking into the waymarker by mistake is one tap
+// to undo. Opened by itself (AB#176), it leads back to the page you came
+// from, named (assets/back.js), or to Build, where Camino lives.
+const BACK_ROOM = 'build.html';
+function backLabel() {
+  if (FROM_EDEN) return '‹ the garden';
+  const name = window.siteBack && window.siteBack.name;
+  return '‹ ' + (name || 'build');
+}
+function goBack() {
+  if (FROM_EDEN) { goHome(); return; }
+  if (window.siteBack) window.siteBack.go(BACK_ROOM);
+  else window.location.href = BACK_ROOM;
+}
+
 let backButton = null;
 function drawBackButton() {
   backButton = null;
-  if (!FROM_EDEN) return;
   const size = Math.max(14, Math.min(W * 0.038, 16));
-  const label = '‹ the garden';
+  const label = backLabel();
   ctx.save();
   ctx.font = `${size}px ${UI_SERIF}`;
   ctx.letterSpacing = `${size * 0.16}px`;
@@ -264,7 +277,7 @@ canvas.addEventListener('touchend', e => {
   // The first journey begins by tapping Start — a real tap, which is also what
   // lets the music start.
   if (gameState === 'start') {
-    if (isTap && pointInRect(end.clientX, end.clientY, backButton)) goHome();
+    if (isTap && pointInRect(end.clientX, end.clientY, backButton)) goBack();
     else if (isTap && pointInRect(end.clientX, end.clientY, startButton)) startGame();
     return;
   }
@@ -291,7 +304,7 @@ canvas.addEventListener('click', e => {
   if (!canRestart()) return;
   // Before the first game, only the Start button begins it.
   if (gameState === 'start') {
-    if (pointInRect(e.clientX, e.clientY, backButton)) goHome();
+    if (pointInRect(e.clientX, e.clientY, backButton)) goBack();
     else if (pointInRect(e.clientX, e.clientY, startButton)) startGame();
     return;
   }
@@ -318,7 +331,10 @@ document.addEventListener('keydown', e => {
   if (e.key === ' ' && canRestart()) { e.preventDefault(); startGame(); }
   if ((e.key === 'Escape' || e.key === 'h' || e.key === 'H') && canRestart()) {
     e.preventDefault();
-    goHome();
+    // Escape on the first screen is the way back; H, and Escape at the
+    // journey's end, lead home.
+    if (e.key === 'Escape' && gameState === 'start') goBack();
+    else goHome();
   }
 });
 

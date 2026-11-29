@@ -45,7 +45,7 @@
 
     { "id": "swa", "tier": "house", "name": "Static Web Apps", "status": "live",
       "what": "Azure's host for websites.",
-      "here": "Serves every page of Machina Christi on the free plan, and builds a preview copy of the site for each proposed change.",
+      "here": "Serves every page of Machina Christi on the free plan, with the site's own \"Not here\" page for an address that has none, and builds a preview copy of the site for each proposed change.",
       "touches": ["cloudflare", "actions"] },
     { "id": "functions", "tier": "house", "name": "Functions", "status": "live",
       "what": "Code that runs only when it is called.",

@@ -395,10 +395,11 @@
   </style>
   <script src="/assets/telemetry.js" async></script>
   <script src="/assets/season.js?v=2" defer></script>
+  <script src="/assets/back.js?v=1" defer></script>
 </head>
 <body>
   <div class="wrap">
-    <a class="back" href="/pray.html">&lsaquo; prayers</a>
+    <a class="back" href="/pray.html" data-back>&lsaquo; prayers</a>
     <a class="find" href="/search.html">search &rsaquo;</a>
     <h1 id="title">&hellip;</h1>
     <span class="subtitle" id="title-th" lang="th"></span>
@@ -836,6 +837,19 @@
       // In The Mass, a part's own Listen plays just that part; again, stops.
       // Tap a line to hear just that line in Thai; tap it again to stop.
       linesEl.addEventListener('click', e => {
+        // "In this order" jumps to a part without adding a step to the
+        // browser's history (AB#176), so its back button — and the page's
+        // own — still leave the page instead of scrolling back up it. The
+        // address still names the part, so it can be shared.
+        const jump = e.target.closest('.parts-nav a[href^="#part-"]');
+        if (jump) {
+          const at = document.getElementById(decodeURIComponent(jump.getAttribute('href').slice(1)));
+          if (!at) return;
+          e.preventDefault();
+          try { history.replaceState(history.state, '', jump.getAttribute('href')); } catch (_) { /* fine */ }
+          at.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
+          return;
+        }
         const p = e.target.closest('.listen[data-part]');
         if (p) {
           if (!canListen() || !ranges.has(p.dataset.part)) return;

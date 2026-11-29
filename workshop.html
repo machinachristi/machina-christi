@@ -102,6 +102,15 @@
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
       cursor: pointer;
     }
+    /* The way back says where it leads, like every other page's (AB#176). */
+    .icon-btn--word { width: auto; padding: 0 14px; font-size: 14px; letter-spacing: 0.16em; white-space: nowrap; }
+    .topbar > div { min-width: 0; }
+    /* On the narrowest phones, the longest way back ("‹ about workshop")
+       and the title share the bar by sitting a little closer. */
+    @media (max-width: 360px) {
+      .icon-btn--word { padding: 0 10px; letter-spacing: 0.08em; }
+      .topbar h1 { font-size: 15px; letter-spacing: 0.2em; }
+    }
     .icon-btn:hover { border-color: rgba(201, 162, 39, 0.7); }
     .icon-btn:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2px; }
     h1 {
@@ -371,6 +380,7 @@
     }
   </style>
   <script src="/assets/telemetry.js" async></script>
+  <script src="/assets/back.js?v=1" defer></script>
   <!-- three.js is the copy Eden already ships, so a visitor who has walked
        the garden downloads nothing new here. -->
   <script type="importmap">{ "imports": { "three": "/world-app/vendor/three.module.min.js" } }</script>
@@ -383,7 +393,7 @@
     <p class="nave__wait">Lighting the square&hellip;</p>
 
     <div class="topbar">
-      <a class="icon-btn" href="index.html" aria-label="Home">&lsaquo;</a>
+      <a class="icon-btn icon-btn--word" href="build.html" data-back>&lsaquo; build</a>
       <div>
         <h1>Workshop</h1>
         <p class="topbar__sub">how Machina Christi is built</p>
