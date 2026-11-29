@@ -3,8 +3,9 @@
 // list kept in the page for keyboards and screen readers, and shown as the
 // page where 3D cannot be drawn. These guard the data (every link points at a
 // real pane), the square (every column reachable, the right neighbours light,
-// what is chosen stays clear of the card, a tier's card fits a phone without
-// scrolling) and the page (readable, one frame loop, safe fallbacks).
+// what is chosen stays clear of the card, every card fits a phone without
+// scrolling or covering the tier lights) and the page (readable, one frame
+// loop, safe fallbacks).
 const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
@@ -249,25 +250,50 @@ test.describe('workshop square (3D)', () => {
     await expect(page.locator('.panel')).toBeHidden();
   });
 
-  // Once a card is open, reading it is the point: no card ever scrolls.
-  for (const [w, h] of [[390, 844], [375, 667]]) {
-    test(`every card, tier and column, fits a ${w}x${h} phone without scrolling`, async ({ page }) => {
+  // Once a card is open, reading it is the point: no card ever scrolls. And
+  // the next tier is always a tap away: no card covers a light, on an upright
+  // phone down to the small ones (it once hid three for Bicep, AB#177).
+  // 390x664 is an iPhone's screen once Safari's bars take their share.
+  for (const [w, h] of [[390, 844], [390, 664], [375, 667], [360, 640]]) {
+    test(`every card, tier and column, fits a ${w}x${h} phone without scrolling or covering a light`, async ({ page }) => {
       // The card's layout owes nothing to the 3D square; checking all of them
-      // without drawing it keeps this quick, and spares a slow runner.
+      // without drawing it keeps this quick, and spares a slow runner. Still
+      // cards, so each is measured where it rests, not partway in.
+      await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.route('**/three.module.min.js', r => r.abort());
       await page.setViewportSize({ width: w, height: h });
       await page.goto('/workshop.html');
       await expect(page.locator('html')).toHaveClass(/is-flat/, { timeout: 15000 });
-      const over = () => page.locator('.panel').evaluate(e => e.scrollHeight - e.clientHeight);
+      // Without the square the lights make way for the plain list; their place
+      // owes nothing to the square either, so stand them back up to measure.
+      await page.addStyleTag({ content: '.is-flat .rail { display: flex; }' });
+      const check = async name => {
+        const { over, covered } = await page.evaluate(() => {
+          const panel = document.querySelector('.panel');
+          const card = panel.getBoundingClientRect();
+          const hit = r => r.left < card.right && r.right > card.left && r.top < card.bottom && r.bottom > card.top;
+          return {
+            over: panel.scrollHeight - panel.clientHeight,
+            covered: [...document.querySelectorAll('.rail button')].filter(b => hit(b.getBoundingClientRect())).map(b => b.dataset.tier),
+          };
+        });
+        expect(over, `${name} card scrolls`).toBeLessThanOrEqual(1);
+        expect(covered, `${name} card covers a light`).toEqual([]);
+        // The card names its tier, so the light's own name steps aside
+        // rather than slide under the card.
+        await expect(page.locator('.rail button[aria-current="true"] span'), `${name}: the light's name shows under the card`).toHaveCSS('opacity', '0');
+      };
+      // Each light is tapped with the last tier's card still open, as a
+      // visitor would; a click refuses an element something else covers.
       for (const t of tiers) {
-        await page.locator(`.list .tier-open[data-tier="${t.id}"]`).click();
+        await page.locator(`.rail button[data-tier="${t.id}"]`).click();
         await expect(page.locator('.panel h2')).toHaveText(t.name);
-        expect(await over(), `${t.id} card scrolls`).toBeLessThanOrEqual(1);
+        await check(t.id);
       }
       for (const p of glass.panes) {
         await page.evaluate(id => { location.hash = '#' + id; }, p.id);
         await expect(page.locator('.panel h2')).toHaveText(p.name);
-        expect(await over(), `${p.id} card scrolls`).toBeLessThanOrEqual(1);
+        await check(p.id);
       }
     });
   }
@@ -306,6 +332,8 @@ test.describe('workshop square (3D)', () => {
         return [...document.querySelectorAll('.rail button')].filter(b => hit(b.getBoundingClientRect())).map(b => b.dataset.tier);
       });
       expect(covered).toEqual([]);
+      // With the card off to the side, the tier's light still says its name.
+      await expect(page.locator('.rail button[data-tier="house"] span')).toHaveCSS('opacity', '1');
       expect(await smallText(page)).toEqual([]);
     });
   }
