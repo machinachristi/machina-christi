@@ -243,11 +243,32 @@ test.describe('workshop square (3D)', () => {
     await expect(page.locator('.rail button[data-tier="house"]')).toHaveAttribute('aria-current', 'true');
     await page.locator('.panel .touches button', { hasText: 'Functions' }).click();
     await expect(page.locator('.panel h2')).toHaveText('Functions');
-    await page.locator('.panel button.eyebrow').click();
+    // A column's card says which tier it stands in, and where that tier comes
+    // among the seven (AB#178); a screen reader hears it as one phrase.
+    const topLine = page.locator('.panel button.eyebrow');
+    await expect(topLine).toContainText(t.name);
+    await expect(topLine).toContainText(`Tier ${i + 1} of ${glass.tiers.length}`);
+    await expect(topLine).toHaveAccessibleName(`${t.name}, tier ${i + 1} of ${glass.tiers.length}`);
+    await topLine.click();
     await expect(page.locator('.panel h2')).toHaveText(t.name);
     // The same light again puts it all back.
     await page.locator('.rail button[data-tier="house"]').click();
     await expect(page.locator('.panel')).toBeHidden();
+  });
+
+  // Clicking from one column's card to the next, a visitor always sees which
+  // tier they are in and where it stands, not just its name (AB#178).
+  test("every column's card says which tier it is in, and where that tier stands", async ({ page }) => {
+    // What a card says owes nothing to the 3D square, so check them all flat.
+    await page.route('**/three.module.min.js', r => r.abort());
+    await page.goto('/workshop.html');
+    await expect(page.locator('html')).toHaveClass(/is-flat/, { timeout: 15000 });
+    for (const p of glass.panes) {
+      const i = glass.tiers.findIndex(t => t.id === p.tier);
+      await page.evaluate(id => { location.hash = '#' + id; }, p.id);
+      await expect(page.locator('.panel h2')).toHaveText(p.name);
+      await expect(page.locator('.panel button.eyebrow'), p.id).toHaveAccessibleName(`${glass.tiers[i].name}, tier ${i + 1} of ${glass.tiers.length}`);
+    }
   });
 
   // Once a card is open, reading it is the point: no card ever scrolls. And
@@ -268,17 +289,30 @@ test.describe('workshop square (3D)', () => {
       // owes nothing to the square either, so stand them back up to measure.
       await page.addStyleTag({ content: '.is-flat .rail { display: flex; }' });
       const check = async name => {
-        const { over, covered } = await page.evaluate(() => {
+        const { over, covered, topLine } = await page.evaluate(() => {
           const panel = document.querySelector('.panel');
           const card = panel.getBoundingClientRect();
           const hit = r => r.left < card.right && r.right > card.left && r.top < card.bottom && r.bottom > card.top;
+          // A column's top line (its tier, and where that tier stands) shares
+          // its row with the close button; when it can't fit there it breaks
+          // into two whole lines, still beside the button (AB#178).
+          const top = panel.querySelector('button.eyebrow');
           return {
             over: panel.scrollHeight - panel.clientHeight,
             covered: [...document.querySelectorAll('.rail button')].filter(b => hit(b.getBoundingClientRect())).map(b => b.dataset.tier),
+            topLine: top && {
+              beside: top.getBoundingClientRect().top < panel.querySelector('.panel__close').getBoundingClientRect().bottom,
+              cut: Math.max(top.scrollWidth - top.clientWidth, top.scrollHeight - top.clientHeight),
+            },
           };
         });
         expect(over, `${name} card scrolls`).toBeLessThanOrEqual(1);
         expect(covered, `${name} card covers a light`).toEqual([]);
+        if (topLine) {
+          // Pushed under the button, the line would cost the card a whole row.
+          expect(topLine.beside, `${name}: the top line is pushed under the close button`).toBe(true);
+          expect(topLine.cut, `${name}: the top line is cut off`).toBeLessThanOrEqual(1);
+        }
         // The card names its tier, so the light's own name steps aside
         // rather than slide under the card.
         await expect(page.locator('.rail button[aria-current="true"] span'), `${name}: the light's name shows under the card`).toHaveCSS('opacity', '0');

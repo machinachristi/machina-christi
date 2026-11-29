@@ -298,7 +298,23 @@
       background: none;
       border: none;
     }
-    button.eyebrow { cursor: pointer; text-decoration: underline; text-decoration-color: rgba(232, 213, 163, 0.3); text-underline-offset: 4px; }
+    /* A column's card names its tier and where that tier stands (AB#178), in
+       the row beside the close button (34px wide, so 38px with its margins).
+       Too long for that row, the two pieces break into whole lines; the dot
+       between them hangs just left of the second, so when the second starts a
+       line of its own the dot falls outside the button and is trimmed off. */
+    button.eyebrow {
+      display: inline-flex;
+      flex-wrap: wrap;
+      column-gap: 1.1em;
+      max-width: calc(100% - 40px);
+      overflow: hidden;
+      text-align: left;
+      cursor: pointer;
+    }
+    button.eyebrow > span { white-space: nowrap; text-decoration: underline; text-decoration-color: rgba(232, 213, 163, 0.3); text-underline-offset: 4px; }
+    button.eyebrow > span + span { position: relative; }
+    button.eyebrow > span + span::before { content: "·"; position: absolute; right: 100%; width: 1.1em; text-align: center; }
     .eyebrow:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2px; }
     .panel h2 { margin-top: 2px; font-weight: normal; font-size: 21px; letter-spacing: 0.05em; color: var(--gold); }
     .chip {
@@ -497,8 +513,14 @@
 
       function renderPane(p) {
         const t = tierById[p.tier];
+        const place = `Tier ${data.tiers.indexOf(t) + 1} of ${data.tiers.length}`;
         card(tierColour(p.tier));
-        panel.append(button('eyebrow', t.name, () => showTier(t.id)));
+        // Which tier, and where it stands: two whole pieces that lead back to
+        // the tier's card, heard as one phrase ("The house, tier 3 of 7").
+        const up = button('eyebrow', null, () => showTier(t.id));
+        up.append(el('span', null, t.name), el('span', null, place));
+        up.setAttribute('aria-label', `${t.name}, ${place.toLowerCase()}`);
+        panel.append(up);
         panel.append(el('h2', null, p.name));
         panel.append(el('span', 'chip', p.status === 'live' ? 'In use today' : 'Coming in phase ' + p.phase));
         panel.append(el('p', 'what', p.what));
