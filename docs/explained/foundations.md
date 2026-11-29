@@ -71,6 +71,22 @@ room: the same goods, arranged for the space.
 side; on an upright phone it rests at the foot of the screen, starting just past
 the tier lights so they stay in reach (AB#177).
 
+**Fonts and fallbacks (the same words, a different width).** A page names the
+typefaces it would like, in order of preference, and each device uses the first
+one it has, like a recipe that says "butter, or else oil". An iPhone or a Mac
+has Iowan Old Style; most Android phones fall back to Noto Serif; the test
+robot's Linux computer probably uses a Times-like font. Each draws the same
+sentence a little wider or narrower, the way two people's handwriting would, so
+a line that fits on one phone can run out of room on another. That's why "does
+it fit?" is measured on real screens rather than guessed. When a line does run
+out of room, the page can be told where it may break, so it breaks between whole
+pieces ("The workbench", then "Tier 7 of 7" below) and never mid-phrase.
+*Here:* each tool's card in the Workshop names its tier and where that tier
+stands ("The house · Tier 3 of 7") in the row beside its close button. On an
+iPhone three tiers' names are too long for that row, so their line breaks in
+two and the dot between the pieces drops away; the card test opens all 33 cards
+on four phone sizes to prove none of them has to scroll (November 2026, AB#178).
+
 **Server.** A computer somewhere else that is always on, waiting for questions.
 Unlike a leaflet, it can work out a fresh answer each time it's asked.
 *Here:* the Azure Function app, which wakes up when someone asks it something.
@@ -190,7 +206,9 @@ can hear in the dark. Using a real button, not a box made to look like one,
 also means it works with a keyboard for free.
 *Here:* Logos's tabs are marked as tabs, a turned card reports that it's
 pressed, every play button says what it plays, and the practice counts are read
-aloud when they change.
+aloud when they change. In the Workshop, the top line of a tool's card is a real
+button that a screen reader hears as one phrase, "The house, tier 3 of 7", and
+pressing it opens that tier's card.
 
 **Iframe (a page inside a page).** A window cut into one web page through
 which a second, complete web page shows, like a television standing in a
