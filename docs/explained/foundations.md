@@ -53,6 +53,24 @@ plate. Phone makers recommend about 44 pixels square, roughly a fingertip.
 *Here:* Ordo's small day arrows keep their look, but an invisible ring around
 each makes the tap area 44 pixels; the test taps 21 pixels off-centre to prove it.
 
+**Layers (what sits on top).** A page is drawn like a stack of clear sheets:
+wherever two things overlap, the one on the higher sheet hides the one below,
+the way a sticky note covers whatever is written under it. CSS gives each piece
+its sheet with a number (`z-index`), and the higher number wins.
+*Here:* the Workshop's card sits on a higher sheet than the coloured tier
+lights, so on a phone a tall card hid the lights beneath it (the Bicep card hid
+three). Now the card starts just past the lights, so the two never overlap at
+all (November 2026, AB#177).
+
+**Responsive design (one page, many screens).** A single page that rearranges
+itself for the screen it lands on, rather than one page for phones and another
+for computers. CSS rules can say "only on screens narrower than this" (a
+*media query*), like a shop that moves its shelves when it opens in a narrower
+room: the same goods, arranged for the space.
+*Here:* the Workshop's card stands at the right on a computer or a phone on its
+side; on an upright phone it rests at the foot of the screen, starting just past
+the tier lights so they stay in reach (AB#177).
+
 **Server.** A computer somewhere else that is always on, waiting for questions.
 Unlike a leaflet, it can work out a fresh answer each time it's asked.
 *Here:* the Azure Function app, which wakes up when someone asks it something.
@@ -948,6 +966,16 @@ code changes. If someone breaks something later, a test fails and says where.
 A good test is one you've seen fail when the code is wrong.
 *Here:* the season formula is checked against an independent calendar for
 every day of 2026 and 2027.
+
+**Regression test (keeping a fixed bug fixed).** A *regression* is a step
+backwards: something that worked, or was fixed, going wrong again. A regression
+test is written for a bug someone has actually seen, so it can't quietly come
+back. The order matters: write the test first, watch it fail on the broken
+version, then fix the code and watch it pass. A smoke alarm you've heard go off
+is one you can trust.
+*Here:* the Workshop's card test opens all 33 cards on four phone sizes and taps
+each tier light while the last card is still open. Before the fix it failed on
+every size; after it, it passes (November 2026, AB#177).
 
 **Core tests vs feature tests.** Two kinds of exam. A *core* test checks what
 must stay true however much the project changes ("the page loads", "nothing

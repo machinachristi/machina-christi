@@ -49,7 +49,7 @@
       "touches": ["cloudflare", "actions"] },
     { "id": "functions", "tier": "house", "name": "Functions", "status": "live",
       "what": "Code that runs only when it is called.",
-      "here": "The API at api.machinachristi.com: the Church's day and its saint, the prayers and their recordings, and search, which it also fills with cards. It sleeps when no one calls, runs as one copy that takes up to 32 requests at once, and only Cloudflare may reach it.",
+      "here": "The API at api.machinachristi.com: the Church's day and its saint, the prayers and their recordings, and search. Only Cloudflare may reach it.",
       "touches": ["cloudflare", "identity", "blob", "appi", "search"] },
     { "id": "identity", "tier": "house", "name": "Managed identity", "status": "live",
       "what": "An identity Azure gives a service, so it can prove who it is without a password.",
@@ -79,7 +79,7 @@
 
     { "id": "aispeech", "tier": "messengers", "name": "AI Speech", "status": "live",
       "what": "Speech made and heard by machine.",
-      "here": "Recorded every prayer in a natural Thai and English voice, at normal speed and slowly, with each line's exact start so the highlight follows the voice. Its own listening checked every Thai line, and a short respelling list now helps the voice say the few rare words it misread. On Logos it says every Thai letter's name, and every vowel and its word; its listening checked them too. Its tones, measured against the textbook, weren't clear enough to teach, so they were left off. Next it will listen as learners practise saying them.",
+      "here": "Recorded every prayer in a natural Thai and English voice, at normal speed and slowly, timed line by line so the highlight follows the voice. On Logos it says every Thai letter's name, and every vowel and its word. Its own listening checked them all, and a short respelling list helps it say the few words it misread. Its tones weren't clear enough to teach, so they were left off. Next it will listen as learners practise.",
       "touches": ["speech", "blob", "functions"] },
     { "id": "safety", "tier": "messengers", "name": "Content Safety", "status": "planned", "phase": 7,
       "what": "A service that screens text for harm.",
