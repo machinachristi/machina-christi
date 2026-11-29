@@ -211,7 +211,27 @@ and is told when you step back over it. That is how Back can close a pop-up
 or a game rather than throwing you out of the page.
 *Here:* opening the Camino game from the garden adds one step. Pressing Back
 closes the game and leaves you in the garden; pressing it again leaves the
-garden as it always did.
+garden as it always did. Since November 2026 every page's own back button
+takes the same step down the same list as the browser's (AB#176), so the two
+can never disagree about where "back" is.
+
+**Referrer (the page that sent you).** When you follow a link, your browser
+tells the new page which page you were on, like a receptionist who knows
+which door you came in by. A site can choose to pass this note only between
+its own pages, never to other sites, so nobody else learns where you were.
+*Here:* every back button reads it to know where you came from and say so
+("‹ ordo"). The site's `Referrer-Policy: same-origin` header keeps the note
+inside Machina Christi, so a visitor from outside arrives with no note at all.
+
+**Back versus up.** Two different ways out of a page. *Back* retraces your
+own steps: wherever you came from. *Up* goes to the room this page belongs
+to, the same for everyone. In a house: back is the hallway you just walked
+through, up is the room's own door to the landing. When there are no steps
+to retrace (someone texted you the link), back has nothing to follow, so it
+falls back on up.
+*Here:* every back button goes back when it can and up when it can't: the
+prayers and Ordo belong to the Pray room; the Workshop, Camino and Logos to
+Build; the About pages to About; everything else to the front door (AB#176).
 
 ## Speed and cost
 
@@ -338,6 +358,14 @@ that can't do it. *Here:* the API's recording relay.
 file's contents: change anything and the fingerprint changes. Put it in the
 file's name and the file under that name can never change, so every cache may
 keep it forever ("immutable"). *Here:* `our-father/th-slow-5ea7f0c694.mp3`.
+
+**Shared code (one switch for every room).** When many pages need the same
+behaviour, it lives in one file they all load, not copied into each, like
+one light switch wired to every room. Fix it once and every room behaves
+the same; copies, by contrast, drift apart as one gets fixed and another
+doesn't.
+*Here:* `assets/back.js` is the back button for every page (AB#176). Each
+page only marks its link (`data-back`) and writes its room's address on it.
 
 **Deduplication (one copy of each thing).** Keeping a single copy of anything
 that would otherwise be stored twice, and pointing every user of it at that
@@ -568,6 +596,18 @@ name, which opens the page at that spot instead of at the top, like a ribbon
 bookmark in a book.
 *Here:* `prayer.html?p=mass#part-lamb-of-god` opens The Mass at the Lamb of
 God, and the numbered list at the top of that page is made of these links.
+Normally each tap on one adds a step to the **browser history**, so Back
+would only scroll up the page; the Mass's list now jumps without adding a
+step, so Back still leaves the page (AB#176).
+
+**404 (page not found).** The number a website answers with when there is
+nothing at an address: a mistyped link, or a page that was never there. The
+site still sends *some* page back, and it can be its own: a signpost in the
+site's colours with a way home, instead of the host's plain grey notice.
+*Here:* any missing address on machinachristi.com shows `404.html`, "Not
+here", with the front door and the three gates (a rule in
+`staticwebapp.config.json`, AB#176). Before, it was Azure's page, with no way
+back.
 
 **Link preview (Open Graph tags).** The little card a chat app shows when you
 paste a link: a picture, a title, a line of description. The app fetches the

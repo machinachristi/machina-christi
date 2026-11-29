@@ -100,7 +100,7 @@
     for (const p of (prayers && prayers.prayers) || []) {
       out.push({
         kind: 'prayer', title: p.title, title_th: p.title_th, summary: p.about,
-        url: `/prayer.html?p=${encodeURIComponent(p.id)}`,
+        url: `/pray/${encodeURIComponent(p.id)}.html`,
         hay: fold([p.title, p.title_th, ...(p.aka || []), p.about].join(' ')),
       });
     }
@@ -158,10 +158,24 @@
   // not "//", which would leave the site).
   const safeUrl = url => (typeof url === 'string' && /^\/(?!\/)/.test(url) ? url : '/');
 
+  // Each prayer has its own page, /pray/<id>.html (AB#147). The search index
+  // still names the old address, /prayer.html?p=<id>, which only forwards to
+  // it. Going straight there saves the hop, and lets the prayer's back button
+  // see that you came from search (AB#176).
+  const pageUrl = url => {
+    const u = safeUrl(url);
+    try {
+      const x = new URL(u, location.origin);
+      const id = x.pathname === '/prayer.html' && x.searchParams.get('p');
+      if (id && /^[a-z0-9-]+$/.test(id)) return `/pray/${id}.html${x.hash}`;
+    } catch (e) { /* keep it as it is */ }
+    return u;
+  };
+
   function draw(results) {
     list.replaceChildren(...results.map(r => {
       const a = el('a', 'result');
-      a.href = safeUrl(r.url);
+      a.href = pageUrl(r.url);
       a.append(el('span', 'kind', kindLabel(r)), el('span', 'title', r.title));
       if (r.title_th) {
         const th = el('span', 'title-th', r.title_th);
@@ -200,7 +214,10 @@
 
   const prayerId = r => {
     if (r.kind !== 'prayer') return null;
-    try { return new URL(safeUrl(r.url), location.origin).searchParams.get('p'); } catch (e) { return null; }
+    try {
+      const own = /^\/pray\/([a-z0-9-]+)\.html/.exec(pageUrl(r.url));
+      return own ? own[1] : null;
+    } catch (e) { return null; }
   };
 
   async function showCredit(results, q) {
