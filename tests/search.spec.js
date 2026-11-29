@@ -91,7 +91,7 @@ test.describe('search page', () => {
     await page.goto(`${LIVE}/search.html`);
     await page.locator('#q').fill('พระบิดา');
     const result = page.locator('.result').first();
-    await expect(result).toHaveAttribute('href', '/prayer.html?p=our-father');
+    await expect(result).toHaveAttribute('href', '/pray/our-father.html');
     expect(asked).toEqual(['พระบิดา']);
     await expect(result.locator('.title-th')).toHaveAttribute('lang', 'th');
     await expect(result.locator('.snippet')).toHaveAttribute('lang', 'th');
@@ -136,7 +136,7 @@ test.describe('search page', () => {
   test('the simple search credits its English too, The Mass included', async ({ page }) => {
     await liveSite(page, { api: 'down' });
     await page.goto(`${LIVE}/search.html?q=the%20mass`);
-    await expect(page.locator('.result[href="/prayer.html?p=mass"]')).toHaveCount(1);
+    await expect(page.locator('.result[href="/pray/mass.html"]')).toHaveCount(1);
     await expect(page.locator('#credit')).toHaveText(CREDIT);
     expect(await page.locator('#credit').evaluate(n => parseFloat(getComputedStyle(n).fontSize))).toBeGreaterThanOrEqual(14);
   });
@@ -154,7 +154,7 @@ test.describe('search page', () => {
     await page.goto(`${LIVE}/search.html`);
     await page.locator('#q').fill('ave maria');
     const result = page.locator('.result').first();
-    await expect(result).toHaveAttribute('href', '/prayer.html?p=hail-mary'); // found by its other name (aka)
+    await expect(result).toHaveAttribute('href', '/pray/hail-mary.html'); // found by its other name (aka)
     await expect(page.locator('#fallback')).toBeVisible();
   });
 
