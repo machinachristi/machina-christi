@@ -84,6 +84,7 @@ import { createBlossom } from './blossom.js';
 import { createMurmuration } from './murmuration.js';
 import { createLiving } from './living.js';
 import { createGather } from './gather.js';
+import { createPlanting } from './planting.js';
 import { createFlock } from './flock.js';
 import { createHost } from './host.js';
 import { createLadder, LADDER_FOOT } from './ladder.js';
@@ -493,13 +494,19 @@ export async function createGarden(scene, rng) {
     doves.update(dt, playerPos, hour.night);
     // With a lamb in his arms (v36) his hands are full: no water is taken
     // up and no fruit given until it is down again — nor while he dances (v38).
-    watering.update(dt, playerPos, flock.cradling || dancing);
+    // v47: water is worth taking up while a tree he planted would drink it.
+    watering.update(dt, playerPos, flock.cradling || dancing, planting.thirsty);
     blossom.update(dt, playerPos, hour.night);
     murmuration.update(dt, hour.t, playerPos, facing, hour.sunAz, !!(gaze && gaze.lying));
     living.update(dt, playerPos, hour, hour.moonDir, praise.ring);
-    gather.update(dt, playerPos, facing, flock.cradling || dancing);
+    // (Nor while he is bent down planting, v47.)
+    gather.update(dt, playerPos, facing, flock.cradling || dancing || planting.busy);
+    // v47: the seed of a fruit eaten, planted by the river and watered —
+    // not with a lamb in his arms, nor dancing, sitting, lying back or on
+    // the ladder.
+    planting.update(dt, playerPos, facing, flock.cradling || dancing || !!lure || !free, watering.carrying);
     flock.update(dt, playerPos, hour.t, hour.night, {
-      arms, facing, resting: !!lure, handsFull: watering.carrying || gather.busy || dancing, joy: dancing,
+      arms, facing, resting: !!lure, handsFull: watering.carrying || gather.busy || planting.busy || dancing, joy: dancing,
       praise: praise.ring,
     });
     host.update(dt, hour, gaze);
@@ -572,6 +579,36 @@ export async function createGarden(scene, rng) {
     }
     return false;
   }
+
+  // v47 (Genesis 1:29; 1 Corinthians 3:6): the trees he plants by the river
+  // from the seed of a fruit he has eaten, and waters, and that the garden
+  // remembers. Never on anything the eagle keeps clear of, nor on the dry
+  // ground he waters; and once planted, she keeps clear of them too. Built
+  // last: it places nothing at build time but what this device remembers,
+  // and draws only from a stream of its own.
+  // A tree needs less room than her wings: a stride or two clear of each
+  // tree, named thing and rock, wider round the landmarks, and clear of the
+  // dry patches by more than both their reaches, so water brought to one is
+  // never poured on the other.
+  const plantAvoid = [
+    ...vegetation.treeSpots.map(t => ({ p: t, r: 3.0 })),
+    ...cedars.spots.map(c => ({ p: c, r: 3.2 })),
+    ...namables.map((n) => {
+      const p = n.group ? n.group.position : n.pos;
+      return p ? { p, r: LOW_KINDS.has(n.kind) ? 1.6 : 2.6 } : null;
+    }).filter(Boolean),
+    ...solids.map(s => ({ p: s, r: s.r + 1.2 })),
+    { p: TREE_OF_LIFE_POS, r: 6.5 },
+    { p: TREE_OF_KNOWLEDGE_POS, r: 6.5 },
+    { p: LADDER_FOOT, r: 6 },
+    { p: GATE_POS, r: 6 },
+    { p: SPRING_POS, r: 4.5 },
+    ...watering.spots.map(p => ({ p, r: 4.2 })),
+  ];
+  const planting = createPlanting(scene, {
+    gather, watering, radius: GARDEN_RADIUS, avoid: plantAvoid,
+    onTree: t => tall.push({ p: t, r: 3.6 }),
+  });
 
   return {
     update, heightAt, riverZ, radius: GARDEN_RADIUS, sacredMidpoint, openGround, tallNear,
@@ -667,7 +704,7 @@ export async function createGarden(scene, rng) {
     // then the living water's name (v30); then the sheep's, as they fall in
     // behind him or lie down round him (v31); then the great flock of birds'
     // own name, the moment it comes to him (v29).
-    tending: () => watering.caption() || gather.caption() || praise.caption() || living.caption()
+    tending: () => planting.caption() || watering.caption() || gather.caption() || praise.caption() || living.caption()
       || flock.caption() || murmuration.caption(),
     // v44: the garden's praise — its state, its notes and voices, whether he
     // lifts up his hands in it, and a way to call it now (tests, the curious).
@@ -683,7 +720,19 @@ export async function createGarden(scene, rng) {
     livingSong: living.song,
     gather: gather.state,
     gatherSong: gather.song,
-    holding: gather.holding,
+    // A fruit in his hand, or (v47) the seed he holds up to look at.
+    holding: () => gather.holding() || planting.looking(),
+    // v47: the trees he plants — their state, their notes, the seed in his
+    // hand, how far he is bent to the ground, where one springs up now, a
+    // word to give once, and where good ground lies (tests, the curious).
+    planting: planting.state,
+    plantSong: planting.song,
+    plantHint: planting.hint,
+    plantingGrowing: planting.growing,
+    plantingSpot: (x, z) => planting.spotNear(x, z),
+    get seedHeld() { return !!planting.seed; },
+    get bend() { return planting.bend; },
+    get plantingBusy() { return planting.busy; },
     murmuration: murmuration.state,
     blossom: blossom.state,
     song: blossom.song,

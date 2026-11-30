@@ -142,6 +142,8 @@ export function createCharacter({ eve = false } = {}) {
   let cradle = 0;           // 0 arms free → 1 a lamb held in them at his breast (v36); eased
   let stoopTo = 0;          // how far down he is bent to the grass for it, 0..1
   let stoop = 0;
+  let bend = 0;             // v47: bent down to set a seed in the ground, 0..1
+  let seeded = false;       // v47: a seed in his right hand
   let shoulder = 0;         // 0 at his breast → 1 up across his shoulders (flock.js eases it)
   let danceT = -1;          // seconds into the dance (v38), or −1 when he is not dancing
   let danceDir = 1;         // which way round he turns
@@ -188,6 +190,30 @@ export function createCharacter({ eve = false } = {}) {
   leafHeld.scale.setScalar(1.5);
   leafHeld.visible = false;
   torso.add(leafHeld);
+  // The seed of a fruit he has eaten (v47, Genesis 1:29), carried in his
+  // right hand until he plants it: a small seed of gold light that goes
+  // wherever the hand does — at his side as he walks, held up when he looks
+  // at it, down to the ground when he sets it there.
+  const glow = document.createElement('canvas');
+  glow.width = glow.height = 32;
+  const gg = glow.getContext('2d');
+  const gr = gg.createRadialGradient(16, 16, 0, 16, 16, 16);
+  gr.addColorStop(0, 'rgba(255, 248, 220, 1)');
+  gr.addColorStop(0.22, 'rgba(255, 226, 140, 0.95)');
+  gr.addColorStop(0.55, 'rgba(246, 200, 100, 0.3)');
+  gr.addColorStop(1, 'rgba(246, 200, 100, 0)');
+  gg.fillStyle = gr;
+  gg.fillRect(0, 0, 32, 32);
+  // Seen from behind him (as the view mostly is), the hand that holds it is
+  // half hidden by his arm or his body: the light shows through them.
+  const seedHeld = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: new THREE.CanvasTexture(glow), transparent: true, depthWrite: false, depthTest: false,
+  }));
+  seedHeld.renderOrder = 5;
+  seedHeld.scale.set(0.26, 0.26, 1);
+  seedHeld.position.set(0.02, -0.7, 0.04);
+  seedHeld.visible = false;
+  armR.add(seedHeld);
 
   // Where a lamb lies in his arms (v36, Isaiah 40:11): high at his breast,
   // a little to his right (−x: his right is the screen's right seen from
@@ -372,7 +398,7 @@ export function createCharacter({ eve = false } = {}) {
     // under it at his breast, the body leaning back a little to bear it —
     // and before that, bent down to the grass to take it up.
     cradle = damp(cradle, cradling ? 1 : 0, 6, dt);
-    stoop = damp(stoop, cradling ? stoopTo : 0, 9, dt);
+    stoop = damp(stoop, cradling ? stoopTo : bend, 9, dt);
     if (cradle > 0.001) {
       // At his breast both arms come round under it; on his shoulders both
       // hands go up to hold it there by its legs.
@@ -473,7 +499,8 @@ export function createCharacter({ eve = false } = {}) {
     }
 
     held.visible = carry > 0.6 && carrying && !holding && climb < 0.5;
-    fruitHeld.visible = !!holding && !holding.leaf && climb < 0.5;
+    fruitHeld.visible = !!holding && !holding.leaf && !holding.seed && climb < 0.5;
+    seedHeld.visible = seeded && climb < 0.5;
     leafHeld.visible = !!holding && !!holding.leaf && climb < 0.5;
   }
 
@@ -494,6 +521,10 @@ export function createCharacter({ eve = false } = {}) {
     climbRate = rate;
   }
   function setCarrying(b) { carrying = !!b; }
+  // v47: a seed carried in his right hand (shown), and how far he is bent
+  // down to the ground to plant it (0..1).
+  function setSeed(b) { seeded = !!b; }
+  function setBend(b) { bend = clamp(b || 0, 0, 1); }
   function setPraying(b) { praying = !!b; }
   // v36: a lamb held in his arms, and how far he is bent down to it (0..1).
   // up: 0 at his breast → 1 across his shoulders.
@@ -510,17 +541,18 @@ export function createCharacter({ eve = false } = {}) {
     return out;
   }
   // h: { color, left } while he holds a fruit, { leaf: true } while he holds
-  // a leaf of the tree in heaven (v37), or null.
+  // a leaf of the tree in heaven (v37), { seed: true } while he holds up a
+  // seed to look at it (v47; the seed itself is setSeed's), or null.
   function setHolding(h) {
     holding = h || null;
-    if (!holding || holding.leaf) return;
+    if (!holding || holding.leaf || holding.seed) return;
     fruitHeld.material.color.setHex(holding.color);
     fruitHeld.scale.setScalar(0.25 + 0.95 * holding.left);
   }
 
   return {
     group, update, setSitting, setCarrying, setHolding, setClimbing, setPraying, setLying,
-    setCradling, cradleAt, setDance,
+    setCradling, cradleAt, setDance, setSeed, setBend,
     get climbing() { return climbing; },
     get lie() { return lie; },
     get speed() { return speed; },

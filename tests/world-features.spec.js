@@ -1428,6 +1428,95 @@ test.describe('the garden\'s features', () => {
     }, { timeout: 90000, intervals: [250] }).toBe(true);
     expect(errors).toEqual([]);
   });
+
+  test('the trees he plants: the seed of a fruit he eats is left in his hand; stood still by the river, he plants it and a shoot springs up; water brought from the river makes it grow; and the garden remembers it on his next visit (v47, Genesis 1:29; Ecclesiastes 3:2; Psalm 92:12; 1 Corinthians 3:6)', async ({ page }) => {
+    test.setTimeout(300000);
+    const errors = watchPageErrors(page);
+    await gotoWorldReady(page);
+    const frame = appFrame(page);
+    const planting = async () => (await getState(page)).planting;
+
+    // A garden where nothing has been planted draws none of it.
+    const fresh = await planting();
+    expect(fresh).toMatchObject({ seed: null, stage: 'idle', trees: [], remembered: 0 });
+    expect(fresh.drawn).toEqual({ trunks: 0, crowns: 0, fruits: false });
+
+    // A fruit given under the tree nearest the heart of the garden, and
+    // eaten: its seed is left in his hand, and named.
+    const { trees } = (await getState(page)).gather;
+    const tree = [...trees].sort((a, b) => Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z))[0];
+    await frame.evaluate(([x, z]) => window.__world.teleport(x, z + 2.2, Math.PI), [tree.x, tree.z]);
+    await expect.poll(async () => frame.locator('.naming__name').textContent(), { timeout: 90000 }).toBe('Zera');
+    expect((await planting()).seed).toBe(tree.kind);
+
+    // Stood still on the grass by the river with it, he plants it there.
+    const spot = await frame.evaluate(([x, z]) => window.__world.plantingSpot(x, z), [tree.x, tree.z]);
+    expect(spot).not.toBeNull();
+    await frame.evaluate(s => window.__world.teleport(s.stand.x, s.stand.z, s.stand.facing), spot);
+    await expect.poll(async () => (await planting()).trees.length, { timeout: 60000 }).toBe(1);
+    await expect.poll(async () => frame.locator('.naming__name').textContent(), { timeout: 30000 }).toBe("Et lata'at");
+    let p = await planting();
+    expect(p.seed).toBeNull();
+    expect(p.trees[0]).toMatchObject({ kind: tree.kind, level: 1, w: 0 });
+    expect(dist2d(p.trees[0], spot.tree)).toBeLessThan(0.05);
+    // It springs up out of the ground to a shoot, and is drawn.
+    await expect.poll(async () => (await planting()).trees[0].shown, { timeout: 60000 }).toBeCloseTo(0.26, 2);
+    expect((await planting()).drawn).toMatchObject({ trunks: 1, crowns: 1 });
+
+    // Water taken up at the river's brink and brought to it: poured out at
+    // its root, and it grows.
+    await frame.evaluate(w => window.__world.teleport(w.x, w.z), spot.water);
+    await expect.poll(async () => (await getState(page)).watering.carrying, { timeout: 60000 }).toBe(true);
+    await frame.evaluate(s => window.__world.teleport(s.stand.x, s.stand.z, s.stand.facing), spot);
+    await expect.poll(async () => (await planting()).trees[0].level, { timeout: 60000 }).toBe(2);
+    expect((await getState(page)).watering.carrying).toBe(false);
+    await expect.poll(async () => frame.locator('.naming__name').textContent(), { timeout: 30000 }).toBe('Yisgeh');
+    await expect.poll(async () => (await planting()).trees[0].shown, { timeout: 60000 }).toBeCloseTo(0.44, 2);
+
+    // The next visit, on this device: it stands where he planted it, as
+    // tall as he left it.
+    await gotoWorldReady(page);
+    p = (await getState(page)).planting;
+    expect(p.remembered).toBe(1);
+    expect(p.trees).toHaveLength(1);
+    expect(p.trees[0]).toMatchObject({ kind: tree.kind, level: 2, w: 1, shown: 0.44 });
+    expect(dist2d(p.trees[0], spot.tree)).toBeLessThan(0.05);
+    expect(errors).toEqual([]);
+  });
+
+  test('a tree he planted grows while he is away, and once grown gives him its own fruit, and its seed again; what the garden cannot read of its memory it lets go (v47, Mark 4:27; Isaiah 65:21)', async ({ page }) => {
+    test.setTimeout(300000);
+    const errors = watchPageErrors(page);
+    await gotoWorldReady(page);
+    let frame = appFrame(page);
+    const spot = await frame.evaluate(() => window.__world.plantingSpot(0, 0));
+    expect(spot).not.toBeNull();
+    // A pomegranate planted four and a half days ago and never watered, among
+    // things that are not trees at all.
+    await frame.evaluate(t => localStorage.setItem('camino_planted', JSON.stringify([
+      { x: t.x, z: t.z, k: 'pomegranate', at: Date.now() - 4.5 * 24 * 3600e3, w: 0 },
+      { x: 'here', z: 1, k: 'fig', at: 1, w: 0 }, null, 7, { x: 3, z: 3, k: 'thorn', at: 1, w: 0 },
+    ])), spot.tree);
+
+    await gotoWorldReady(page);
+    frame = appFrame(page);
+    const p = (await getState(page)).planting;
+    expect(p.remembered).toBe(1);
+    expect(p.trees).toHaveLength(1);
+    expect(p.trees[0]).toMatchObject({ kind: 'pomegranate', level: 5, shown: 1, fruit: 1 });
+    expect(p.bearing).toBe(1);
+    expect(p.drawn).toEqual({ trunks: 1, crowns: 1, fruits: true });
+    const s0 = await getState(page);
+    expect(s0.gather.own).toBe(1);
+    expectInBudget(s0, 'with a grown tree of his own');
+
+    // Under it, it gives him its fruit, with its own word; eaten, its seed
+    // is left in his hand.
+    await frame.evaluate(t => window.__world.teleport(t.x, t.z + 1.6, Math.PI), spot.tree);
+    await expect.poll(async () => frame.locator('.naming__name').textContent(), { timeout: 90000 }).toBe("Ve'akhlu piryam");
+    await expect.poll(async () => (await getState(page)).planting.seed, { timeout: 60000 }).toBe('pomegranate');
+    expect(errors).toEqual([]);
+  });
 });
 
 // AB#164: how the touches are read (the default since the owner tried it on

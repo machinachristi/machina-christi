@@ -298,6 +298,18 @@ function updateCompanion(dt) {
     return;
   }
   companion.setPraying(false);
+  // v47 (Song of Solomon 6:11, "to see whether the vine flourished, and the
+  // pomegranates budded"): when a tree he planted springs up within sight of
+  // her, she stops where she is and turns to watch it grow.
+  const grows = garden.plantingGrowing();
+  if (grows && !companion.wading && Math.hypot(q.x - grows.x, q.z - grows.z) < 18) {
+    const yaw = Math.atan2(grows.x - q.x, grows.z - q.z);
+    companion.group.rotation.y += shortestAngle(companion.group.rotation.y, yaw) * (1 - Math.exp(-5 * dt));
+    companion.update(dt, { x: 0, z: 0 }, null, garden.heightAt, garden.radius, footing.keepOut);
+    companionWander.until = companionWander.mode === 'walk' ? 1.5 : Math.max(companionWander.until, 1.5);
+    companionWander.mode = 'pause';
+    return;
+  }
   const w = companionWander;
   w.until -= dt;
   let move = { x: 0, z: 0 };
@@ -369,6 +381,10 @@ let heardCalls = 0;
 let heardNotes = 0;
 let heardWater = 0;
 let heardFruit = 0;
+// v47: the harp climbing as a tree he planted springs up, and the chime as
+// the seed goes into the ground and as a tree comes into fruit.
+let heardGrowth = 0;
+let heardPlantChimes = 0;
 let heardPipe = 0;
 // v36: the carried lamb's voice, and its mother's calling up to it.
 let heardBleats = 0;
@@ -514,7 +530,8 @@ function eagleTap(tx, ty) {
 // in the garden, on his own feet, his hands empty, nothing else under way.
 function eagleFree() {
   return realm.idle && realm.now === 'eden' && stations.idle && !dance.dancing && !consider.lying
-    && character.lie === 0 && !garden.carrying && !garden.gathering && !garden.cradling && !behold.on;
+    && character.lie === 0 && !garden.carrying && !garden.gathering && !garden.cradling && !behold.on
+    && !garden.plantingBusy;
 }
 
 // Down onto the grass where he stands: any walk he was on is let go, and
@@ -551,7 +568,7 @@ function mayDance() {
   const p = character.group.position;
   const inWater = garden.heightAt(p.x, p.z) < -0.6 && riverEdgeDist(p.x, p.z) < 0.01;
   return realm.idle && realm.now === 'eden' && !consider.lying && character.lie === 0
-    && !inWater && !garden.carrying && !garden.gathering && !garden.cradling;
+    && !inWater && !garden.carrying && !garden.gathering && !garden.cradling && !garden.plantingBusy;
 }
 
 // He dances where he stands: any walk he was on is let go, and if he was
@@ -573,8 +590,8 @@ function updateStillness(dt, v) {
     character.setSitting(false);
     return;
   }
-  // Dancing (v38) is not sitting still.
-  const moving = Math.hypot(v.x, v.z) > 0.001 || dance.dancing;
+  // Dancing (v38) is not sitting still — nor bending down to plant (v47).
+  const moving = Math.hypot(v.x, v.z) > 0.001 || dance.dancing || garden.plantingBusy;
   if (moving) forceSit = false;   // the first touch of input always rises
   const pos = character.group.position;
   const edge = riverEdgeDist(pos.x, pos.z);
@@ -656,6 +673,9 @@ function frame() {
     character.setCarrying(false);
     character.setHolding(null);
     character.setCradling(false);
+    // v47: a seed from the garden stays the garden's until he comes back.
+    character.setSeed(false);
+    character.setBend(0);
     // v45: he may dance on the sea of glass; on the ladder he may not.
     if (!realm.idle) dance.stop();
     dance.update(dt, 0);
@@ -801,6 +821,41 @@ function danceSounds() {
   }
 }
 
+// v47 (1 Corinthians 3:6): a harp note climbing with each step a tree he
+// planted grows, and a chime as the seed goes into the ground and as a tree
+// comes into fruit.
+function plantingSounds() {
+  const song = garden.plantSong();
+  if (song.notes !== heardGrowth) {
+    heardGrowth = song.notes;
+    ambience.harp(song.note);
+  }
+  if (song.chimes !== heardPlantChimes) {
+    heardPlantChimes = song.chimes;
+    ambience.chime();
+  }
+}
+
+// v47: a few quiet words the first time he holds a seed, and after the first
+// tree he plants — only on a device that has planted nothing before. If
+// other words are up just then (how to go about, say), these wait for them
+// to go; a later word replaces one still waiting.
+const PLANT_WORDS = {
+  seed: 'He keeps its seed. Stand still on the grass near the river, and he will plant it.',
+  water: 'Bring it water from the river, and it will grow.',
+};
+let plantWordsWaiting = null;
+let plantWordsCheck = 0;
+function plantingHint(dt) {
+  const h = garden.plantHint();
+  if (h) plantWordsWaiting = h;
+  if (!plantWordsWaiting || (plantWordsCheck -= dt) > 0) return;
+  plantWordsCheck = 0.5;
+  if (document.querySelector('.howto')) return;
+  showNote(PLANT_WORDS[plantWordsWaiting], 9000);
+  plantWordsWaiting = null;
+}
+
 // Everything the garden does in a frame while he is in it.
 function edenFrame(dt) {
   // Sitting by the water, or lying back in the grass (v34), he is still
@@ -826,6 +881,11 @@ function edenFrame(dt) {
   character.setCarrying(garden.carrying);
   // …and a fruit given him under the tree, until it is eaten (v30).
   character.setHolding(garden.holding());
+  // …and its seed, until he plants it, and how far he bends to plant it (v47).
+  character.setSeed(garden.seedHeld);
+  character.setBend(garden.bend);
+  plantingSounds();
+  plantingHint(dt);
   // …and the flock's lamb, in his arms at his breast (v36, Isaiah 40:11).
   character.setCradling(garden.cradling, garden.stoop, garden.shoulder);
   ambience.update(dt, hour.night, character.group.position, hour.rain, garden.wind, Math.max(garden.rush, wings.rush), 'eden');
@@ -1175,6 +1235,13 @@ window.__world = {
       // idle|falling|holding|eating, `given`/`eaten` this visit.
       living: garden.living(),
       gather: garden.gather(),
+      // v47: the trees he plants (Genesis 1:29; 1 Corinthians 3:6) — `seed`
+      // the kind in his hand or null, `stage` idle|looking|kneeling|rising,
+      // `trees` each with its `level` (1 a shoot … 5 grown, in fruit),
+      // `shown` how tall it is drawn now (0..1 of grown) and `fruit` how
+      // much fruit; `planted`/`watered` this visit, `remembered` how many
+      // were kept from earlier visits, `bearing` how many give fruit.
+      planting: garden.planting(),
       flags: garden.flags(),
       fry: garden.fry(),
       // v36: the doves washing in their shallow (Song of Solomon 5:12) —
@@ -1357,6 +1424,11 @@ window.__world = {
   // tap at a screen point would be taken as meant for (new scheme) — so the
   // tests can aim a tap a little wide of a creature and see it still land.
   screenOf(x, z, lift = 0) { return screenOf(x, z, lift); },
+  // v47: the nearest good ground for a tree he plants, searched outward
+  // from (x, z): { tree: {x, z}, stand: {x, z, facing}, water: {x, z} } —
+  // where it would stand, where to stand to plant it there, and the brink
+  // of the river nearest it, to take up water for it — or null.
+  plantingSpot(x, z) { return garden.plantingSpot(x, z); },
   snapFor(x, y) { return snapTap(x, y); },
   // Drop the character anywhere, for tests and debugging — lets the smoke
   // suite probe far terrain (the river's four heads, the rim) without
