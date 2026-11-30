@@ -13,6 +13,11 @@
 // belongs to the figure (character.js), which is handed its colour and how
 // much of it is left. Nothing is placed at build time and nothing is drawn
 // from any seeded stream, so the garden's planting is untouched.
+//
+// v47 (Isaiah 65:21, "they shall plant ... and eat the fruit of them"): a
+// tree he planted himself (planting.js) gives its fruit the same way once it
+// is grown, with its own word, and the kind of the fruit last eaten is kept,
+// so that its seed can be left in his hand.
 
 import * as THREE from 'three';
 import { clamp, damp, smoothstep } from '../util.js';
@@ -58,6 +63,10 @@ export function createGather(scene, trees) {
   let last = null;
   let given = 0;
   let eaten = 0;
+  let givenKind = 'fig';          // the kind of the fruit given last…
+  let givenCaption = CAPTION;     // …and what is said as it comes
+  let lastKind = 'fig';           // the kind of the fruit eaten last
+  const own = [];                 // v47: trees he planted, once grown
   let color = COLORS.fig;
   let left = 0;                   // how much of the fruit in his hands is left
   let caption = null;
@@ -74,6 +83,10 @@ export function createGather(scene, trees) {
     near.tree = null;
     near.d = Infinity;
     for (const t of trees) {
+      const d = Math.hypot(t.pos.x - w.x, t.pos.z - w.z);
+      if (d < near.d) { near.d = d; near.tree = t; }
+    }
+    for (const t of own) {
       const d = Math.hypot(t.pos.x - w.x, t.pos.z - w.z);
       if (d < near.d) { near.d = d; near.tree = t; }
     }
@@ -114,6 +127,8 @@ export function createGather(scene, trees) {
         const a = Math.atan2(walker.z - t.z, walker.x - t.x) + ((given * 0.618) % 1 - 0.5) * 0.8;
         from.set(t.x + Math.cos(a) * 1.5, Math.max(t.y, walker.y + HANDS_UP + 0.6), t.z + Math.sin(a) * 1.5 * 0.8);
         color = COLORS[tree.kind] || COLORS.fig;
+        givenKind = tree.kind;
+        givenCaption = tree.caption || CAPTION;
         fruit.material.color.setHex(color);
         fruit.position.copy(from);
         fruit.scale.setScalar(1.3);
@@ -138,7 +153,7 @@ export function createGather(scene, trees) {
         stage = 'holding';
         stageT = 0;
         left = 1;
-        caption = CAPTION;
+        caption = givenCaption;
         captionLeft = CAPTION_FOR;
         note = 7;
         notes++;
@@ -154,6 +169,7 @@ export function createGather(scene, trees) {
         left = 0;
         stage = 'idle';
         stageT = 0;
+        lastKind = givenKind;
         eaten++;
         note = 9;
         notes++;
@@ -171,6 +187,12 @@ export function createGather(scene, trees) {
     caption: () => caption,
     // Whether a fruit is on its way to his hands or in them (v36).
     get busy() { return stage !== 'idle'; },
+    // v47: how many fruits he has eaten this visit, and the kind of the last.
+    get eatenCount() { return eaten; },
+    get lastKind() { return lastKind; },
+    // v47: a tree he planted, grown and in fruit — { pos: {x, y, z}, kind,
+    // caption } — gives its fruit from now on, as the garden's own do.
+    bear(spot) { own.push(spot); },
     song: () => { sung.notes = notes; sung.note = note; return sung; },
     // What he holds: its colour and how much is left, or null.
     holding: () => {
@@ -182,6 +204,8 @@ export function createGather(scene, trees) {
     state: () => ({
       stage, given, eaten,
       trees: trees.map(t => ({ x: t.pos.x, z: t.pos.z, kind: t.kind })),
+      // v47: how many of his own trees give fruit too.
+      own: own.length,
     }),
   };
 }

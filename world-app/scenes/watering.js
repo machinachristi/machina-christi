@@ -258,8 +258,21 @@ export function createWatering(scene, treeSpots, avoid) {
     say(GROUND);
   }
 
+  // v47: water poured out at the root of a tree he planted (planting.js),
+  // which says its own word: the mist goes up there, and his hands are free.
+  // Returns whether there was water in them to pour.
+  function pourAt(x, z) {
+    if (!carrying) return false;
+    carrying = false;
+    mistAt = { x, z };
+    mistT = 0;
+    return true;
+  }
+
   // busy: his hands are already full (a lamb in his arms, v36).
-  function update(dt, walker, busy = false) {
+  // wanted (v47): a tree he planted would take water, so it is worth
+  // carrying even when every patch is green.
+  function update(dt, walker, busy = false, wanted = false) {
     clock += dt;
     if (walker) {
       if (last) speed = damp(speed, Math.hypot(walker.x - last.x, walker.z - last.z) / Math.max(dt, 1e-4), 10, dt);
@@ -272,7 +285,7 @@ export function createWatering(scene, treeSpots, avoid) {
       if (wading || (edge < BRINK && still >= DIP_AFTER)) {
         // Only while some ground is still dry: with every patch green there
         // is nothing to carry water to, and his hands stay free.
-        if (!carrying && !busy && patches.some(P => P.want < 0.5)) { carrying = true; dips++; say(WATER); }
+        if (!carrying && !busy && (wanted || patches.some(P => P.want < 0.5))) { carrying = true; dips++; say(WATER); }
       } else if (carrying && still >= POUR_AFTER) {
         for (let i = 0; i < patches.length; i++) {
           const P = patches[i];
@@ -322,6 +335,9 @@ export function createWatering(scene, treeSpots, avoid) {
 
   return {
     update,
+    pourAt,
+    // v47: where the dry patches lie, so nothing is planted on them.
+    spots: patches.map(P => ({ x: P.x, z: P.z })),
     get carrying() { return carrying; },
     caption: () => caption,
     state: () => ({

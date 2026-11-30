@@ -1,5 +1,5 @@
 {
-  "version": 46,
+  "version": 47,
   "threeVersion": "0.185.1",
   "log": [
     {
@@ -601,13 +601,30 @@
         { "text": "Her cry is two falling whistles; the air rushes past while he flies, and a chime sounds when she sets him down. On the way to her, a creature named as he passes no longer stops him beside it.", "source": null },
         { "text": "Most of the garden's birds and beasts, its fish, butterflies and bees are now drawn together: their moving bodies, heads, legs, wings and tails are gathered into a few troupes and drawn at once instead of one by one. They look exactly as before, and the opening view drops from 190 draws to 139 of the 200 allowed, the great eagle and her rider included.", "source": null }
       ]
+    },
+    {
+      "version": 47,
+      "date": "2026-11-30",
+      "realm": "eden",
+      "focus": "a time to plant",
+      "changes": [
+        { "text": "When he has eaten a fruit given him under a fig or a pomegranate, its seed is left in his hand: he holds it up a moment to look at it, and its name is given — Zera, seed — and then carries it, a small gold light in his hand.", "source": "Genesis 1:29" },
+        { "text": "Stand still with it on the grass by the river and he bends down and sets it in the ground before him, and as he straightens a shoot springs up out of it in a cloud of rising gold motes: Et lata'at, a time to plant. The first time, a few quiet words say where to plant it, and then how to make it grow.", "source": "Ecclesiastes 3:2" },
+        { "text": "Bring it water from the river in his cupped hands and stand by it, and he pours it out at its root: the mist goes up, the tree springs up taller, and the harp climbs with it — Yisgeh, it shall grow. If he comes to plant with water already in his hands, it is watered as it is set; and water is now worth taking up whenever a tree of his would drink it, even when every dry patch is green.", "source": "1 Corinthians 3:6" },
+        { "text": "At the fourth watering it is grown and in fruit after its kind — purple figs on the fig, red pomegranates on the pomegranate — and the time before, the fig puts forth her green figs and the pomegranate its scarlet flowers: Me'asot peri, yielding fruit.", "source": "Genesis 1:12" },
+        { "text": "Once it is grown, stand under it and it gives him its own fruit as the garden's fruiting trees do — Ve'akhlu piryam, and eat the fruit of them — and when that is eaten its seed is in his hand again, to plant another. Seven trees at most.", "source": "Isaiah 65:21" },
+        { "text": "The garden remembers what he plants: on his next visit each tree stands where he left it, and it has grown on its own while he was away, a step for every day since it was planted. It is kept in this browser only (camino_planted); where it cannot be kept, the garden forgets between visits and nothing else changes.", "source": "Mark 4:27" },
+        { "text": "When a tree springs up within sight of his companion, she stops and turns to watch it grow.", "source": "Song of Solomon 6:11" },
+        { "text": "A tree is never set in the water or on the stones, nor on or beside any tree, rock, landmark or named thing, nor on the dry ground he waters; if the spot just before him will not do, he reaches a little to the side. The great eagle keeps clear of his trees when she comes down.", "source": null },
+        { "text": "On a visit where nothing has been planted none of this is drawn, and the garden's opening view stays at 139 draws of the 200 allowed. All his trees' trunks are one draw call, their crowns another and their fruit a third (142 with seven grown), and the motes and the seed's light are drawn only while they are there.", "source": null }
+      ]
     }
   ],
   "next": [
-    "The ninety and nine: now and then the lamb strays off alone toward the hills, and when he goes after it and finds it he carries it home on his shoulders, and the flock comes running to meet them (Luke 15:4-6)",
-    "Still waters: where he sits by the river with the flock lying round him, the water before them stills to a mirror with the sky and the sheep in it (Psalm 23:2)",
-    "Run, and not be weary: set down again by the eagle, for a while he runs light-footed and is not weary, and his companion runs with him (Isaiah 40:31; Psalm 103:5)",
+    "With the saints: dancing near the ranks in heaven, the saints nearest him turn toward him and their lights brighten in time with the timbrel (Psalm 149:5)",
+    "Planted in the house of the LORD: every tree he has planted in the garden stands also on the banks of heaven's river, grown and in fruit, wherever he planted it below (Psalm 92:13; Revelation 22:2)",
     "A leaf carried home: take a leaf of heaven's Tree of Life down the ladder and lay it at the foot of Eden's own, and the garden's praise goes out from it at once, brighter than ever (Revelation 22:2; Psalm 150:6)",
-    "With the saints: dancing near the ranks in heaven, the saints nearest him turn toward him and their lights brighten in time with the timbrel (Psalm 149:5)"
+    "Under his own fig tree: sit in the shade of a tree he planted once it is grown, and his companion comes and sits with him there, and the birds come to sing among its branches (Micah 4:4; Psalm 104:12)",
+    "The ninety and nine: now and then the lamb strays off alone toward the hills, and when he goes after it and finds it he carries it home on his shoulders, and the flock comes running to meet them (Luke 15:4-6)"
   ]
 }
