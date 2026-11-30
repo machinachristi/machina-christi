@@ -434,7 +434,7 @@
     <p class="foot"><a href="about-logos.html">About Logos &rsaquo;</a></p>
   </div>
 
-  <script src="/assets/logos.js?v=2"></script>
+  <script src="/assets/logos.js?v=3"></script>
   <script>
     (() => {
       'use strict';
@@ -523,8 +523,10 @@
       }
 
       // Turning a card over: a quarter turn, the other face, back again.
+      // Its sounds are fetched as it turns, so a tap on play needn't wait.
       function flip(btn, toBack = btn.getAttribute('aria-pressed') !== 'true') {
         const holder = btn.closest('.item, .pc');
+        if (toBack) L.prepare([...holder.querySelectorAll('.play[data-file]')].map(b => b.dataset.file));
         const show = () => {
           btn.querySelector('.front').hidden = toBack;
           btn.querySelector('.back').hidden = !toBack;
@@ -677,12 +679,21 @@
       }
 
       // Listen & pick: hear a sound, find what says it. The letters no
-      // longer used are left out.
+      // longer used are left out. Its sound plays the moment a question
+      // appears, so each question is chosen one question early and its
+      // sound made ready while the one before is answered.
       const pool = () => deck().filter(i => i.use !== 'obsolete');
       const soundOf = item => ({ audio: item.audio, say: item.say });
+      let upcoming = null;
+      function ahead(all, last) { // never the same one twice in a row
+        upcoming = L.shuffle(all.filter(i => i !== last))[0] || null;
+        if (upcoming) L.prepare([upcoming.audio]);
+      }
       function listenStart() {
-        const n = Math.min(PICK_ROUND, pool().length);
+        const all = pool();
+        const n = Math.min(PICK_ROUND, all.length);
         $('pstage').innerHTML = `<p class="status">${n} questions</p><div class="row"><button type="button" class="btn" id="pick-start">Start</button></div>`;
+        ahead(all, null);
       }
       function nextQuestion() {
         const all = pool();
@@ -690,10 +701,11 @@
         pick ??= { asked: 0, right: 0, item: null };
         if (pick.asked >= n) {
           $('pstage').innerHTML = `<p class="status pscore">${pick.right} of ${pick.asked} right</p><div class="row"><button type="button" class="btn" id="pick-start">Play again</button></div>`;
+          ahead(all, pick.item);
           pick = null;
           return;
         }
-        const item = L.shuffle(all.filter(i => i !== pick.item))[0];
+        const item = upcoming && upcoming !== pick.item && all.includes(upcoming) ? upcoming : L.shuffle(all.filter(i => i !== pick.item))[0];
         let others;
         if (isVowel(item)) {
           // Its short or long partner is always there: hearing length is the point.
@@ -717,6 +729,7 @@
           </div>
           <p class="status" id="pick-said">Question ${pick.asked} of ${n}</p>`;
         L.play(soundOf(item)); // inside the tap that brought this question
+        if (pick.asked < n) ahead(all, item);
       }
       function answer(choice) {
         const item = pick.item;

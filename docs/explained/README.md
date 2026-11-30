@@ -14,6 +14,7 @@ afterthought: every phase of work adds to them.
   - [Phase 5 — the site learns to find things](phase-5-search.md)
   - [Logos — learning Thai, letter by letter](logos-thai-cards.md)
   - [Logos — the vowels, the phone guide's card page, and why the tones waited](logos-vowels-and-tones.md)
+  - [Logos — a sound that starts when you tap: fetched as the card turns, played from just before the voice](logos-instant-sound.md)
   - [Pray — the Thai voice, checked by machine and taught eight words](pray-voice-check.md)
   - [Pray — The Mass, line by line: one prayer made of others](pray-the-mass.md)
   - [Ordo — a daily page: the Gospel itself, and a prayer for the day](ordo-daily-page.md)

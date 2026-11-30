@@ -27,7 +27,7 @@
       "touches": ["swa"] },
     { "id": "webaudio", "tier": "hands", "name": "Web Audio", "status": "live",
       "what": "The browser's sound engine.",
-      "here": "Camino's chant, Eden's ambience and heaven's held chord are composed live in code. There are no recordings.",
+      "here": "Camino's chant, Eden's ambience and heaven's held chord are composed live in code. On Logos it plays the Thai recordings, made ready as each card turns, so a tap speaks at once.",
       "touches": ["swa"] },
     { "id": "speech", "tier": "hands", "name": "Speech synthesis", "status": "live",
       "what": "The voices built into your device.",

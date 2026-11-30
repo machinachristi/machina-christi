@@ -1,9 +1,12 @@
 // Logos: the Thai cards. These check the card data against the workbook's
 // shape (44 consonants in three classes, 32 vowels, every sound present,
 // and no tones: they were left off until they can be trusted), the page's
-// three pages (Cards, Alphabet, Practice) and Listen &
-// pick. The page's audio player and device voice are swapped for stand-ins
-// that record what would have been heard, so nothing plays during a test.
+// three pages (Cards, Alphabet, Practice), Listen & pick, and how its
+// sounds are made ready before a tap (AB#180). The browser's sound engine,
+// its audio player and the device voice are swapped for stand-ins that
+// record what would have been heard, so nothing plays during a test (one
+// check uses the real engine, with only its last step, the sound itself,
+// stood in for).
 const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
@@ -20,30 +23,79 @@ function watchErrors(page) {
   return errors;
 }
 
-// Every play() is recorded (with the file it would play) and resolves at
-// once; the device voice records what it was asked to say.
-function stubSound(page) {
-  return page.addInitScript(() => {
+// Every sound that would be heard is recorded: __played has its address,
+// __heard says how (via the "engine", Web Audio, or the <audio> "player")
+// and from where in it. The device voice records what it was asked to say.
+//
+// The engine is a stand-in too, unless { engine: false } takes it away (as
+// in a browser without one). A recording's download is noted in __fetched
+// and "unpacks" into a pretend sound that remembers its address, with 0.19 s
+// of quiet before its voice, like the real ones. A test can hold every
+// download back with window.__hold (a promise), and end the sound now
+// playing with window.__end().
+function stubSound(page, { engine = true } = {}) {
+  return page.addInitScript(engine => {
     window.__played = [];
+    window.__heard = [];
     window.__said = [];
-    HTMLMediaElement.prototype.play = function () { window.__played.push(new URL(this.src).pathname); return Promise.resolve(); };
+    window.__fetched = [];
+    window.__unpacked = 0;
+    HTMLMediaElement.prototype.play = function () {
+      const file = new URL(this.src).pathname;
+      window.__played.push(file);
+      window.__heard.push({ file, via: 'player' });
+      return Promise.resolve();
+    };
     HTMLMediaElement.prototype.pause = function () {};
     const synth = { speaking: false, pending: false, getVoices: () => [{ name: 'Kanya', lang: 'th-TH' }], speak(u) { window.__said.push(u.text); }, cancel() {} };
     Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true });
     window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
-  });
+    if (!engine) { delete window.AudioContext; delete window.webkitAudioContext; return; }
+
+    const realFetch = window.fetch.bind(window);
+    window.__hold = null;
+    window.fetch = (input, init) => {
+      const where = new URL(typeof input === 'string' ? input : input.url, location.href).pathname;
+      if (!where.startsWith('/logos/audio/')) return realFetch(input, init);
+      window.__fetched.push(where);
+      const body = () => new Response(new TextEncoder().encode(where), { headers: { 'Content-Type': 'audio/mpeg' } });
+      return window.__hold ? window.__hold.then(body) : Promise.resolve(body());
+    };
+    const RATE = 48000;
+    class Sound {
+      constructor(file) { this.file = file; this.sampleRate = RATE; this.length = RATE; this.duration = 1; this.numberOfChannels = 1; }
+      getChannelData() { const d = new Float32Array(RATE); for (let i = Math.round(0.19 * RATE); i < RATE; i++) d[i] = 0.3 * Math.sin(i / 8); return d; }
+    }
+    window.__sources = [];
+    class Source {
+      constructor(context) { this.context = context; this.buffer = null; this.onended = null; this.stopped = false; window.__sources.push(this); }
+      connect() {}
+      start(when, offset) { window.__played.push(this.buffer.file); window.__heard.push({ file: this.buffer.file, via: 'engine', offset }); }
+      stop() { this.stopped = true; }
+    }
+    window.__end = () => { const s = window.__sources.at(-1); if (s && s.onended) s.onended(); };
+    window.AudioContext = class extends EventTarget {
+      constructor() { super(); this.state = 'suspended'; this.destination = {}; this.sampleRate = RATE; window.__engines = (window.__engines || 0) + 1; }
+      resume() { if (this.state !== 'running') { this.state = 'running'; this.dispatchEvent(new Event('statechange')); } return Promise.resolve(); }
+      createBufferSource() { return new Source(this); }
+      decodeAudioData(bytes) { window.__unpacked++; return Promise.resolve(new Sound(new TextDecoder().decode(bytes))); }
+    };
+  }, engine);
 }
 
 // Cards turn at once (no quarter turn) so a test needn't wait for it.
-async function openLogos(page, hash = '') {
+async function openLogos(page, hash = '', sound = {}) {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await stubSound(page);
+  await stubSound(page, sound);
   await page.goto(`/logos.html${hash}`);
   await expect(page.locator('#sec-middle')).toBeAttached();
 }
 
 const played = page => page.evaluate(() => window.__played);
 const lastPlayed = async page => (await played(page)).at(-1);
+const heard = page => page.evaluate(() => window.__heard);
+const lastHeard = async page => (await heard(page)).at(-1);
+const fetched = page => page.evaluate(() => window.__fetched);
 const url = file => `/logos/audio/${file}`;
 const consonant = id => DATA.consonants.find(c => c.id === id);
 const vowel = id => DATA.vowels.find(v => v.id === id);
@@ -108,7 +160,7 @@ test.describe('logos data', () => {
     const MY = new RegExp(['my', 'teacher'].join('\\s+'), 'i');
     const THEIRS = new RegExp(`teacher(['’]s)?\\s+(workbook|recordings?|voice)`, 'i');
     const LOGOS = /teacher|อาจารย์|คุณครู/i;
-    const logosFiles = new Set(['logos.html', 'about-logos.html', 'logos/thai.json', 'assets/logos.js', 'docs/explained/logos-thai-cards.md', 'docs/explained/logos-vowels-and-tones.md', 'functions/scripts/record-logos.js']);
+    const logosFiles = new Set(['logos.html', 'about-logos.html', 'logos/thai.json', 'assets/logos.js', 'docs/explained/logos-thai-cards.md', 'docs/explained/logos-vowels-and-tones.md', 'docs/explained/logos-instant-sound.md', 'functions/scripts/record-logos.js']);
     const found = [];
     const walk = dir => {
       for (const f of fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true })) {
@@ -360,6 +412,244 @@ test.describe('logos practice', () => {
       await page.locator(`.choice[data-id="${answer.id}"]`).click();
       await page.locator('#pick-next').click();
     }
+  });
+});
+
+// A play button speaks almost at once (AB#180): a card's sounds are fetched
+// and unpacked for the browser's sound engine as the card turns, and a tap
+// starts the sound just before its voice. Where the engine can't be used,
+// the <audio> player plays as it did before.
+test.describe('logos sounds, made ready before the tap', () => {
+  const IPHONE_16_3 = 'Mozilla/5.0 (iPhone; CPU iPhone OS 16_3 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.3 Mobile/15E148 Safari/604.1';
+  const IPHONE_17 = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1';
+  const IPAD_AS_MAC = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.3 Safari/605.1.15';
+  const vowelCard = page => page.locator('#sec-vowels .item').first();
+
+  test('a turned card fetches its sounds once; a tap plays the ready sound from just before its voice', async ({ page }) => {
+    const errors = watchErrors(page);
+    await openLogos(page);
+    const a = vowel('ah-short');
+    await page.locator('#sec-vowels > summary').click();
+    const item = vowelCard(page);
+    expect(await fetched(page)).toEqual([]); // nothing before a card turns
+    await item.locator('.card').click();
+    // Both its sounds, the vowel and its word, are fetched and unpacked as it turns.
+    await expect.poll(() => fetched(page)).toEqual([url(a.audio), url(a.word_audio)]);
+    await expect.poll(() => page.evaluate(() => window.__unpacked)).toBe(2);
+
+    const play = item.locator('.extras .play').first();
+    await play.click();
+    await expect.poll(() => lastHeard(page)).toMatchObject({ file: url(a.audio), via: 'engine' });
+    // The pretend voice begins 0.19 s in: the sound starts a little before it.
+    const { offset } = await lastHeard(page);
+    expect(offset).toBeGreaterThan(0.15);
+    expect(offset).toBeLessThan(0.19);
+    await expect(play).toHaveClass(/is-playing/);
+    await page.evaluate(() => window.__end());
+    await expect(play).not.toHaveClass(/is-playing/);
+
+    // Again, and the word: nothing more is fetched or unpacked.
+    await play.click();
+    await item.locator('.extras .play').nth(1).click();
+    await expect.poll(() => lastHeard(page)).toMatchObject({ file: url(a.word_audio), via: 'engine' });
+    expect(await fetched(page)).toHaveLength(2);
+    expect(await page.evaluate(() => window.__unpacked)).toBe(2);
+    // Turning the card back stops its sound; one engine served the whole page.
+    await item.locator('.extras .back-link').click();
+    expect(await page.evaluate(() => window.__sources.at(-1).stopped)).toBe(true);
+    expect(await page.evaluate(() => window.__engines)).toBe(1);
+    expect(errors).toEqual([]);
+  });
+
+  test('a tap while its sound is on its way plays it when it comes, unless a newer tap comes first', async ({ page }) => {
+    await openLogos(page);
+    const a = vowel('ah-short');
+    await page.evaluate(() => { window.__hold = new Promise(go => { window.__release = go; }); });
+    await page.locator('#sec-vowels > summary').click();
+    const item = vowelCard(page);
+    await item.locator('.card').click();
+    const [vowelPlay, wordPlay] = [item.locator('.extras .play').nth(0), item.locator('.extras .play').nth(1)];
+    await vowelPlay.click();
+    await expect(vowelPlay).toHaveClass(/is-playing/); // the ring shows it is coming
+    await wordPlay.click(); // a change of mind before it came
+    await expect(vowelPlay).not.toHaveClass(/is-playing/);
+    expect(await heard(page)).toEqual([]);
+    await page.evaluate(() => window.__release());
+    await expect.poll(async () => (await heard(page)).length).toBe(1);
+    await page.evaluate(() => new Promise(r => setTimeout(r, 100)));
+    expect(await heard(page)).toEqual([{ file: url(a.word_audio), via: 'engine', offset: expect.any(Number) }]);
+    expect(await fetched(page)).toEqual([url(a.audio), url(a.word_audio)]); // once each, however often asked for
+  });
+
+  test('a sound the engine can\'t have (not downloaded, or not unpacked) goes to the <audio> player', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await stubSound(page);
+    await page.addInitScript(() => { // after the stand-ins, so it changes theirs
+      const unpack = window.AudioContext.prototype.decodeAudioData;
+      window.AudioContext.prototype.decodeAudioData = function (bytes) {
+        return /o-ang/.test(new TextDecoder().decode(bytes)) ? Promise.reject(new DOMException('not a sound', 'EncodingError')) : unpack.call(this, bytes);
+      };
+    });
+    await page.goto('/logos.html');
+    await expect(page.locator('#sec-middle')).toBeAttached();
+    await page.locator('#sec-middle > summary').click();
+    const item = id => page.locator(`#sec-middle .item[data-id="${id}"]`);
+    // This one can't be unpacked: the player plays it.
+    await item('o-ang').locator('.card').click();
+    await item('o-ang').locator('.extras .play').click();
+    await expect.poll(() => lastHeard(page)).toEqual({ file: url(consonant('o-ang').audio), via: 'player' });
+    // This one can't be downloaded (offline, say): the player plays it.
+    await page.evaluate(() => { const offline = Promise.reject(new TypeError('offline')); offline.catch(() => {}); window.__hold = offline; });
+    await item('ko-kai').locator('.card').click();
+    await item('ko-kai').locator('.extras .play').click();
+    await expect.poll(() => lastHeard(page)).toEqual({ file: url(consonant('ko-kai').audio), via: 'player' });
+    // Back online: the next tap fetches it again, and the engine plays it.
+    await page.evaluate(() => { window.__hold = null; });
+    await item('ko-kai').locator('.extras .play').click();
+    await expect.poll(() => lastHeard(page)).toMatchObject({ file: url(consonant('ko-kai').audio), via: 'engine' });
+  });
+
+  test('without the engine, the <audio> player plays as before, fetching at the tap', async ({ page }) => {
+    const audioRequests = [];
+    page.on('request', r => { const p = new URL(r.url()).pathname; if (p.startsWith('/logos/audio/')) audioRequests.push(p); });
+    await openLogos(page, '', { engine: false });
+    await page.locator('#sec-middle > summary').click();
+    const item = page.locator('#sec-middle .item').first();
+    await item.locator('.card').click();
+    await item.locator('.extras .play').click();
+    await expect.poll(() => lastHeard(page)).toEqual({ file: url(consonant('ko-kai').audio), via: 'player' });
+    expect(audioRequests).toEqual([]); // nothing fetched ahead
+  });
+
+  test('Listen & pick: each question\'s sound is fetched before its tap, and none comes twice in a row', async ({ page }) => {
+    const errors = watchErrors(page);
+    await openLogos(page, '#practice');
+    await page.locator('[data-mode="pick"]').click();
+    // The first question's sound is fetched while Start waits to be tapped.
+    await expect.poll(async () => (await fetched(page)).length).toBe(1);
+    let ready = await fetched(page);
+    let last = null;
+    for (let q = 1; q <= 11; q++) {
+      if (q === 11) {
+        await page.locator('#pick-next').click();
+        await expect(page.locator('.pscore')).toBeVisible();
+        ready = await fetched(page); // the next round's first, fetched with the score
+      }
+      await page.locator(q === 1 || q === 11 ? '#pick-start' : '#pick-next').click();
+      await expect.poll(async () => (await heard(page)).length).toBe(q);
+      const h = await lastHeard(page);
+      expect(h.via, `question ${q}`).toBe('engine');
+      expect(ready, `question ${q}'s sound was fetched before its tap`).toContain(h.file);
+      expect(h.file, `question ${q} is not the one before`).not.toBe(last);
+      last = h.file;
+      await page.locator('.choice').first().click();
+      ready = await fetched(page); // the next question's, fetched while this one is answered
+    }
+    expect(errors).toEqual([]);
+  });
+
+  test('only the 20 most recent sounds stay unpacked; an older one is unpacked again, not fetched again', async ({ page }) => {
+    await openLogos(page);
+    const low = DATA.consonants.filter(c => c.class === 'low');
+    const files = [...new Set(low.map(c => url(c.audio)))];
+    await page.locator('#sec-low > summary').click();
+    const items = page.locator('#sec-low .item');
+    await expect(items).toHaveCount(24);
+    for (let i = 0; i < 24; i++) await items.nth(i).locator('.card').click();
+    await expect.poll(() => page.evaluate(() => window.__unpacked)).toBe(files.length);
+    // The first card's sound was unpacked longest ago, so it was let go.
+    await items.first().locator('.extras .play').click();
+    await expect.poll(() => lastHeard(page)).toMatchObject({ file: url(low[0].audio), via: 'engine' });
+    expect(await page.evaluate(() => window.__unpacked)).toBe(files.length + 1);
+    // The last card's is still kept.
+    await items.last().locator('.extras .play').click();
+    await expect.poll(() => lastHeard(page)).toMatchObject({ file: url(low.at(-1).audio), via: 'engine' });
+    expect(await page.evaluate(() => window.__unpacked)).toBe(files.length + 1);
+    expect([...new Set(await fetched(page))].sort()).toEqual(files.sort());
+    expect(await fetched(page)).toHaveLength(files.length);
+  });
+
+  // The real engine and the real recording; only starting the sound is stood
+  // in for, so nothing is heard.
+  test('the real engine: a recording is fetched once as its card turns, and starts just before its voice', async ({ page }) => {
+    const errors = watchErrors(page);
+    const audioRequests = [];
+    page.on('request', r => { const p = new URL(r.url()).pathname; if (p.startsWith('/logos/audio/')) audioRequests.push(p); });
+    await page.addInitScript(() => {
+      window.__starts = [];
+      HTMLMediaElement.prototype.play = function () { window.__starts.push({ via: 'player' }); return Promise.resolve(); };
+      const proto = Object.getOwnPropertyDescriptor(AudioBufferSourceNode.prototype, 'start') ? AudioBufferSourceNode.prototype : AudioScheduledSourceNode.prototype;
+      proto.start = function (when, offset) { window.__starts.push({ via: 'engine', offset, duration: this.buffer.duration }); };
+    });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/logos.html');
+    const ko = consonant('ko-kai');
+    await page.locator('#sec-middle > summary').click();
+    const item = page.locator('#sec-middle .item').first();
+    await item.locator('.card').click();
+    await expect.poll(() => audioRequests).toEqual([url(ko.audio)]);
+    await item.locator('.extras .play').click();
+    await expect.poll(() => page.evaluate(() => window.__starts.length)).toBe(1);
+    const [s] = await page.evaluate(() => window.__starts);
+    expect(s.via).toBe('engine');
+    // Its voice begins about 0.19 s in, after a faint click at 0.1 s: the
+    // sound starts 20–30 ms before the voice, not at the click.
+    expect(s.offset).toBeGreaterThan(0.14);
+    expect(s.offset).toBeLessThan(0.19);
+    expect(s.duration).toBeGreaterThan(1);
+    await item.locator('.extras .play').click();
+    await expect.poll(() => page.evaluate(() => window.__starts.length)).toBe(2);
+    expect(audioRequests).toEqual([url(ko.audio)]);
+    expect(errors).toEqual([]);
+  });
+
+  test.describe('on an iPhone before iOS 16.4', () => {
+    test.use({ userAgent: IPHONE_16_3 });
+    test('the silent switch would mute the engine, so the <audio> player plays', async ({ page }) => {
+      await page.addInitScript(() => { delete Navigator.prototype.audioSession; });
+      await openLogos(page);
+      await page.locator('#sec-middle > summary').click();
+      const item = page.locator('#sec-middle .item').first();
+      await item.locator('.card').click();
+      await item.locator('.extras .play').click();
+      await expect.poll(() => lastHeard(page)).toEqual({ file: url(consonant('ko-kai').audio), via: 'player' });
+      expect(await fetched(page)).toEqual([]);
+      expect(await page.evaluate(() => window.__engines)).toBeUndefined();
+    });
+  });
+
+  test.describe('on an iPad, which says it is a Mac', () => {
+    test.use({ userAgent: IPAD_AS_MAC });
+    test('its touch screen gives it away: without the setting, the <audio> player plays', async ({ page }) => {
+      await page.addInitScript(() => {
+        delete Navigator.prototype.audioSession;
+        Object.defineProperty(Navigator.prototype, 'maxTouchPoints', { get: () => 5, configurable: true });
+      });
+      await openLogos(page);
+      await page.locator('#sec-middle > summary').click();
+      const item = page.locator('#sec-middle .item').first();
+      await item.locator('.card').click();
+      await item.locator('.extras .play').click();
+      await expect.poll(() => lastHeard(page)).toEqual({ file: url(consonant('ko-kai').audio), via: 'player' });
+      expect(await page.evaluate(() => window.__engines)).toBeUndefined();
+    });
+  });
+
+  test.describe('on an iPhone with iOS 16.4 or later', () => {
+    test.use({ userAgent: IPHONE_17 });
+    test('the page asks for "playback" sound before the first, which the silent switch leaves alone', async ({ page }) => {
+      await page.addInitScript(() => {
+        Object.defineProperty(Navigator.prototype, 'audioSession', { value: { type: 'auto' }, configurable: true, writable: true });
+      });
+      await openLogos(page);
+      expect(await page.evaluate(() => navigator.audioSession.type)).toBe('auto'); // nothing asked before a tap
+      await page.locator('#sec-middle > summary').click();
+      const item = page.locator('#sec-middle .item').first();
+      await item.locator('.card').click();
+      await expect.poll(() => page.evaluate(() => navigator.audioSession.type)).toBe('playback');
+      await item.locator('.extras .play').click();
+      await expect.poll(() => lastHeard(page)).toMatchObject({ file: url(consonant('ko-kai').audio), via: 'engine' });
+    });
   });
 });
 
