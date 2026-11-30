@@ -63,6 +63,7 @@ const SET_AT = 0.7;             // …when it leaves his hand
 const RISE = 0.55;              // and up again
 const POUR_AFTER = 0.6;         // seconds standing by his tree with water
 const POUR_REACH = 2.0;         // this near its trunk is by it
+const POUR_AWAY = 1.0;          // …and this far from the water: past the brink where he dips (0.9)
 const SURGE = 2.6;              // seconds a step of growth takes to show
 const CAPTION_FOR = 3.5;
 
@@ -431,8 +432,11 @@ export function createPlanting(scene, { gather, watering, avoid, radius, onTree 
           break;
         }
       }
-      // Water brought to a tree he planted is poured out at its root.
-      if (stage === 'idle' && carrying && !busy && still >= POUR_AFTER) {
+      // Water brought to a tree he planted is poured out at its root —
+      // brought, so never where he stands to take it up: at the brink (or
+      // in the river) the next dip would follow every pour, frame on frame.
+      if (stage === 'idle' && carrying && !busy && still >= POUR_AFTER
+        && riverEdgeDist(walker.x, walker.z) >= POUR_AWAY) {
         let best = null, bestD = POUR_REACH;
         for (const t of trees) {
           const d = Math.hypot(t.x - walker.x, t.z - walker.z);
@@ -441,6 +445,7 @@ export function createPlanting(scene, { gather, watering, avoid, radius, onTree 
         if (best && watering.pourAt(best.x, best.z)) {
           best.w++;
           watered++;
+          still = 0;
           const level = levelOf(best, Date.now());
           surge(best, level);
           writeMemory(trees);
