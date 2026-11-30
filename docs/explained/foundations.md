@@ -197,6 +197,40 @@ speech, so it sounds natural, unlike the older robotic voices.
 exact moment it reaches each one. *Here:* one at the start of each line, which
 gives the timings the Pray highlight follows.
 
+**Web Audio (the browser's sound engine).** Browsers have two ways to make
+sound. The *audio player* (`<audio>`) is like a CD player: give it a file's
+address and press play, and it fetches, unpacks and plays it in its own time.
+*Web Audio* is a mixing desk the page drives itself: the page hands it sound
+that is already unpacked, says exactly when and from where in it to start, and
+it starts within a few thousandths of a second.
+*Here:* Camino's chant and Eden's ambience are composed on it; since AB#180 it
+also plays the Logos recordings, ready before the tap.
+
+**Audio session (the phone's sound rules).** An iPhone sorts every app's sound
+into kinds. *Ambient* sound (a game's music, a page's background hum) mixes
+with whatever else is playing and goes quiet when the ring/silent switch is on
+silent. *Playback* sound (music, podcasts, a voice you asked to hear) plays
+even on silent and pauses other music. Safari's audio player counts as
+playback; its sound engine counts as ambient unless the page asks for playback,
+which iOS 16.4 and later allow (`navigator.audioSession`).
+*Here:* Logos asks for playback before its first sound, so the switch treats it
+as it always did. Eden and Camino don't ask yet, so on silent they stay quiet.
+
+**Tap to start sound (autoplay rules).** Browsers won't let a page make sound
+until the person has tapped or pressed something on it, so a page can't blare
+at you the moment it opens. A phone also puts a page's sound engine to sleep
+(a phone call, the lock screen), and only a tap wakes it again.
+*Here:* Logos makes its sound engine inside the first tap that needs it (turning
+a card, or a play button) and wakes it on every tap.
+
+**Feature detection (ask, don't guess).** Checking whether this browser has a
+feature before using it, rather than guessing from its name. A browser's name
+for itself (its *user agent*) can mislead: an iPad says it is a Mac, so that
+websites built for computers show their full pages. Its touch screen gives it
+away.
+*Here:* Logos uses its sound engine on an iPhone or iPad only where the
+"playback" setting exists; an older one keeps the audio player.
+
 **Accessible controls.** Buttons and tabs labelled so that everyone can use
 them, including people who listen to a page with a screen reader instead of
 looking at it. A play button that only shows a triangle is silent to a screen
@@ -296,6 +330,16 @@ trip to the site is often a tenth of a second or more.
 *Here:* Eden's garden is about 120 small files, so how many round trips its
 start takes matters more than how big they are.
 
+**Bandwidth versus latency (how wide, how far).** Two different things make a
+download slow. *Bandwidth* is how wide the pipe is: how much can flow at once.
+*Latency* is how long the pipe is: how long the first drop takes to arrive. A
+wide pipe doesn't help a thimbleful of water that has to travel across the
+world; only a shorter pipe, or setting off sooner, does. For small files,
+latency is nearly everything.
+*Here:* a Logos sound is 6 to 13 KB, a thimbleful. Through a VPN to the US, each
+trip took about 0.29 s whatever the size, and an iPhone made two trips per
+sound.
+
 **Import graph (a family tree of files).** A program split into many files
 says at the top of each one which others it needs ("import …"). Following
 those lines from the first file gives the whole family: everything the
@@ -318,6 +362,16 @@ for anyway and the same file may be fetched twice.
 AB#169, so they were found late). `world.html` prefetches the heaviest
 four while a visitor reads the intro. It no longer does when the visitor
 came through the gate (`#enter`), because the garden is already loading.
+
+**Working ahead (while they read).** Doing the slow part of a job before
+anyone asks for it, at a moment that shows what they'll ask for next, like a
+waiter who sees you open the menu and brings water before you ask. The wait
+doesn't vanish; it happens while the person is busy with something else. The
+skill is in choosing the moment: too early and you fetch things nobody wants,
+too late and they still wait.
+*Here:* turning a Logos card is the sign: its sounds are fetched and unpacked
+while it is read, so a tap on play speaks at once (AB#180). Listen & pick
+picks each question one early, for the same reason.
 
 **CORS (the permission slip).** Browsers are careful: a page from one website
 may only read answers from another web address if that address hands back a
@@ -395,6 +449,14 @@ file's contents: change anything and the fingerprint changes. Put it in the
 file's name and the file under that name can never change, so every cache may
 keep it forever ("immutable"). *Here:* `our-father/th-slow-5ea7f0c694.mp3`.
 
+**Cache rules are permission, not a promise.** When a site says "you may keep
+this for a year", each part of the browser still decides for itself whether to
+keep it, like a shop allowing you to keep the receipt: you may still throw it
+away. Measure what really happens before counting on a cache.
+*Here:* the Logos sounds may be kept for a year, yet iPhone Safari's audio
+player kept no copy: a sound played again after another one was fetched again.
+A file the page fetches for itself is kept as allowed.
+
 **Shared code (one switch for every room).** When many pages need the same
 behaviour, it lives in one file they all load, not copied into each, like
 one light switch wired to every room. Fix it once and every room behaves
@@ -434,6 +496,24 @@ before fixing anything.
 "first picture" are the phone working. A test computer can fake a slow
 network well, but not a slow phone, which is why the numbers that count come
 from real phones.
+
+**Packed and unpacked (compressed and decoded).** A sound file such as an MP3
+is packed small for the journey, like a vacuum-packed duvet. Before a speaker
+can play it, it must be unpacked into the full list of numbers the speaker
+moves to, many thousands a second, and that takes up far more room: a Logos
+sound is about 35 times bigger unpacked (about 0.4 MB instead of 11 KB).
+Unpacking takes a moment, so it is worth doing before the sound is wanted.
+*Here:* Logos unpacks a card's sounds as the card turns (AB#180).
+
+**Least recently used (a small fridge).** When there isn't room to keep
+everything ready, keep the things used most recently, and let the one untouched
+longest go first. It's a small fridge: what you had yesterday stays at the
+front; what you haven't touched in weeks goes back to the freezer, still there
+but slower to get at.
+*Here:* Logos keeps every sound it has downloaded (about 1.2 MB for all of
+them) but only the 20 most recently used unpacked. An older one is unpacked
+again from its download, in a few thousandths of a second, without fetching it
+again.
 
 ## Networks and security
 
@@ -627,6 +707,14 @@ switch over, then remove the old: blue-green, for an index.
 last person before closing its doors. The search page asks only after you stop
 typing for 0.3 seconds, rather than once for every letter.
 
+**Last tap wins (cancelling stale work).** When an answer takes a while, the
+person may ask for something else before it comes. Each request takes a
+numbered ticket, like the "now serving" sign at a deli counter; when a slow
+answer finally arrives, it is used only if its ticket is still the newest.
+Otherwise an old answer could arrive late and trample the new one.
+*Here:* a Logos tap while its sound is still on the way waits for it, unless
+another tap comes first; then only the newest is played (AB#180).
+
 **Link to a place in a page (anchor).** A web address can end with `#` and a
 name, which opens the page at that spot instead of at the top, like a ribbon
 bookmark in a book.
@@ -753,6 +841,15 @@ listening service is needed, and it judges things a scorer can't, such as
 whether a short vowel is really short.
 *Here:* every Logos vowel was measured on this Mac: each short one is shorter
 than its long twin, and sounds closest to it.
+
+**Averaging over a window (a click is not a voice).** One number out of
+thousands can be a fluke: a faint click, a crackle. Judging by the average over
+a short stretch (a *window*, say a hundredth of a second) ignores a blip that
+lasts an instant and still catches anything that lasts, the way you judge a
+room's noise by listening for a moment, not by one dropped pin.
+*Here:* most Logos recordings carry a faint click a tenth of a second before
+the voice. Looking for "the first loud moment" found the click; looking for
+"the first loud hundredth of a second" finds the voice (AB#180).
 
 **Calibration (testing the tester).** Before you trust a measuring tool, try it
 on something whose answer you already know, the way you'd check a kitchen scale
@@ -994,6 +1091,14 @@ is one you can trust.
 *Here:* the Workshop's card test opens all 33 cards on four phone sizes and taps
 each tier light while the last card is still open. Before the fix it failed on
 every size; after it, it passes (November 2026, AB#177).
+
+**Mutation testing (breaking it on purpose).** Checking the tests themselves:
+break the code in a small, deliberate way (leave out one step, change one
+number) and see whether a test notices. A test that still passes against
+broken code is a smoke alarm with no battery.
+*Here:* the new Logos sound tests were tried against four broken versions (a
+card that doesn't fetch its sounds, the click-finding start, Listen & pick not
+picking ahead, no memory limit); each was caught (AB#180).
 
 **Core tests vs feature tests.** Two kinds of exam. A *core* test checks what
 must stay true however much the project changes ("the page loads", "nothing
