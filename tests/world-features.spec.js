@@ -1336,6 +1336,76 @@ test.describe('the garden\'s features', () => {
     expect(s.realm).toMatchObject({ now: 'heaven', passage: null, failed: false });
   });
 
+  test('every thing shall live whither the river cometh: in heaven the river swims with fish after their kinds; stood still beside it, they come round him and leap over his head one after another toward the glory, and then he prays (v48, Ezekiel 47:9-10)', async ({ page }) => {
+    test.setTimeout(300000);
+    const errors = watchPageErrors(page);
+    await gotoWorldReady(page);
+    await enterHeaven(page);
+    const frame = appFrame(page);
+    let s = await getState(page);
+    // The river is full of fish of six kinds, a few of them great ones, and
+    // they swim; now and then one leaps and falls back in.
+    expect(s.heaven.fish.count).toBeGreaterThanOrEqual(400);
+    expect(s.heaven.fish.kinds).toBe(6);
+    expect(s.heaven.fish.great).toBeGreaterThan(0);
+    expect(s.heaven.fish.calling).toBe(false);
+    const lead0 = s.heaven.fish.lead;
+    const jumps0 = s.heaven.fish.jumps;
+    await expect.poll(async () => dist2d((await getState(page)).heaven.fish.lead, lead0), { timeout: 30000 })
+      .toBeGreaterThan(0.3);
+    await expect.poll(async () => (await getState(page)).heaven.fish.jumps, { timeout: 60000 }).toBeGreaterThan(jumps0);
+
+    // Stood still on the street of gold beside the river, clear of the
+    // saints, the fish come to him and go round before him, and their word
+    // is given.
+    await frame.evaluate(() => window.__world.teleport(1.9, 6, 0));
+    await expect.poll(async () => (await getState(page)).heaven.fish.calling, { timeout: 60000 }).toBe(true);
+    s = await getState(page);
+    expect(s.heaven.fish.followers).toBeGreaterThanOrEqual(60);
+    expect(s.heaven.fish.leapers).toBeGreaterThanOrEqual(24);
+    expect(s.heaven.fish.center.z).toBeCloseTo(6, 0);
+    await expect.poll(async () => (await getState(page)).caption, { timeout: 60000 })
+      .toEqual({ name: 'Rabbah me\'od', label: 'fish exceeding many, after their kinds' });
+
+    // Then they leap over him one after another, each falling in beyond him
+    // with a ring on the water, the harp sounding; the leap's word is given,
+    // he does not lift his hands while they leap, and it all stays within
+    // the budget.
+    let leapt = false, word = false, splashed = 0, prayed = false;
+    let most = { calls: 0, triangles: 0 };
+    await expect.poll(async () => {
+      const st = await getState(page);
+      const f = st.heaven.fish;
+      if (f.leaping) leapt = true;
+      if (st.caption && st.caption.name === 'Vachai kol') word = true;
+      splashed = Math.max(splashed, f.splashes);
+      if (f.rounds === 0 && st.heaven.song.praying) prayed = true;
+      most = { calls: Math.max(most.calls, st.render.calls), triangles: Math.max(most.triangles, st.render.triangles) };
+      return f.rounds;
+    }, { timeout: 150000 }).toBe(1);
+    s = await getState(page);
+    expect(leapt).toBe(true);
+    expect(word).toBe(true);
+    expect(splashed).toBeGreaterThan(0);
+    expect(prayed).toBe(false);
+    expect(s.heaven.fish.landed).toBe(s.heaven.fish.leapers);
+    expect(s.heaven.fish.notes).toBeGreaterThanOrEqual(12);
+    expectInBudget({ render: most }, 'while the fish leap');
+
+    // Kept standing there, now he lifts his hands, and they go round him still.
+    await expect.poll(async () => (await getState(page)).heaven.song.praying, { timeout: 60000 }).toBe(true);
+    expect((await getState(page)).heaven.fish.calling).toBe(true);
+
+    // Gone on elsewhere, they go back to their swimming.
+    await frame.evaluate(() => window.__world.teleport(-8, -12, 0));
+    await expect.poll(async () => {
+      const f = (await getState(page)).heaven.fish;
+      return !f.calling && f.gather === 0 && f.followers === 0;
+    }, { timeout: 30000 }).toBe(true);
+    expect((await getState(page)).realm).toMatchObject({ now: 'heaven', passage: null, failed: false });
+    expect(errors).toEqual([]);
+  });
+
   test('on eagles\' wings: stood still in the open, he sees a great eagle come down out of her wheel to the grass beside him; a tap on her and she bears him up over the garden, a tap in the air turns her for home, and she sets him down where he stood (v46, Exodus 19:4; Deuteronomy 32:11; Isaiah 40:31; Ezekiel 17:3)', async ({ page }) => {
     test.setTimeout(420000);
     const errors = watchPageErrors(page);

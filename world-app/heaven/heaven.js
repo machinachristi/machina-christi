@@ -31,6 +31,10 @@
 // the multitude's lights comes down to dance round him, fire kindles in the
 // glass at every stroke of the timbrel, the multitude sways with him, and
 // heaven answers when he bows).
+// v48, every thing shall live whither the river cometh: fish.js (the river
+// alive with fish after their kinds, darting from his feet; standing by it,
+// they come round him and leap over his head toward the glory), and their
+// rings on the water where they fall back in (sea.js).
 
 import * as THREE from 'three';
 import { breathe } from '../util.js';
@@ -48,6 +52,7 @@ import { createCity } from './city.js';
 import { createHealing } from './healing.js';
 import { createReed } from './reed.js';
 import { createChorus } from './chorus.js';
+import { createFish } from './fish.js';
 
 // Near the head of the ladder the line under the screen names the way down
 // (realm.js), so the new song keeps its words for the rest of heaven.
@@ -93,6 +98,8 @@ export async function createHeaven(scene, saintsData) {
   await breathe();
   const reed = createReed(scene, city.wall, city.gateSpots);
   const chorus = createChorus(scene, sea, glory);
+  await breathe();
+  const fish = createFish(scene, sea);
 
   // v45: how far into his dance he is (seconds, or −1), which way he turns,
   // the timbrel's strokes so far, and how many dances he has danced right
@@ -142,7 +149,10 @@ export async function createHeaven(scene, saintsData) {
     const dancing = chorus.dancing();
     // (His prayer as it stood last frame: no leaf comes down into lifted hands.)
     healing.update(dt, time, walker, dancing ? DANCER_PACE : pace, facing, !!song.prayerWord() || dancing);
-    song.update(dt, time, walker, pace, facing, healing.busy() || dancing);
+    // v48: the river's fish come to him standing by it, unless he dances or
+    // a leaf of the tree is his; while they come and leap he does not pray.
+    fish.update(dt, time, walker, dancing ? DANCER_PACE : pace, dancing || healing.busy());
+    song.update(dt, time, walker, pace, facing, healing.busy() || dancing || fish.busy());
     sea.update(time);
     head.update(time);
     glory.update(time);
@@ -178,6 +188,9 @@ export async function createHeaven(scene, saintsData) {
     if (leaf) return leaf;
     const named = saints.caption();
     if (named || byHead) return named;
+    // The river's fish, come to him and leaping over him (v48).
+    const fished = fish.caption();
+    if (fished) return fished;
     return city.caption() || song.prayerWord() || (leaves.near(w) ? LEAF_WORD : null);
   }
 
@@ -218,6 +231,11 @@ export async function createHeaven(scene, saintsData) {
       // the tree is on its way down into his hand (he does not begin to
       // dance then).
       sung.danceAnswers = chorus.answers();
+      // v48: a harp note as each fish leaping over him falls in beyond him,
+      // and each time they have all leapt.
+      sung.fishNotes = fish.notes();
+      sung.fishNote = fish.note();
+      sung.fishRounds = fish.rounds();
       sung.leafComing = healing.busy() && !sung.leaf;
       return sung;
     },
@@ -270,6 +288,16 @@ export async function createHeaven(scene, saintsData) {
         // `danced` here and `answers` heaven gave, the `center` he dances
         // at, and how far the multitude `sway`s with him (0..1).
         chorus: chorus.state(),
+        // v48, the river's fish (Ezekiel 47:9-10): how many swim in it
+        // (`count`, of `kinds`, `great` ones among them), where the first
+        // (`lead`) is in the stream, how many leaps have fallen back in all
+        // told (`jumps`); standing by it, whether they are `calling` (come to
+        // him), how many `followers` came, how far gathered (`gather`, 0..1),
+        // the `leapers` among them, how many have `landed` beyond him,
+        // whether they are `leaping` now, the `rounds` they have all leapt
+        // and the `notes` struck, the rings' `center`, and the `splashes`
+        // running on the water.
+        fish: fish.state(),
       };
     },
   };
