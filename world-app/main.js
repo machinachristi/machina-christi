@@ -404,6 +404,10 @@ let heardTune = 0;
 let heardLeaps = 0;
 // v45: heaven's alleluia when his dance before the glory is done.
 let heardDanceAnswers = 0;
+// v48: the river's fish in heaven, leaping over him — a note as each falls
+// in beyond him, a chime when all have leapt.
+let heardFishNotes = 0;
+let heardFishRounds = 0;
 // v43: the harp as the golden reed passes each gate, and the city measured.
 let heardReed = 0;
 let heardMeasured = 0;
@@ -800,6 +804,15 @@ function heavenSong() {
   if (song.danceAnswers !== heardDanceAnswers) {
     heardDanceAnswers = song.danceAnswers;
     if (!ambience.alleluia()) ambience.chime();
+  }
+  // v48: the fish of the river leaping over him (Ezekiel 47:9).
+  if (song.fishNotes !== heardFishNotes) {
+    heardFishNotes = song.fishNotes;
+    ambience.harp(song.fishNote);
+  }
+  if (song.fishRounds !== heardFishRounds) {
+    heardFishRounds = song.fishRounds;
+    ambience.chime();
   }
 }
 

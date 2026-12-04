@@ -15,6 +15,10 @@
 // out round his foot and a glow where the foot fell, fading in a moment. The
 // last few footfalls are handed to the same shader, so the fire costs no
 // draw of its own.
+//
+// v48: where a fish of the river falls back in from its leap (fish.js), a
+// ring of white runs out over the water — the river's own, drawn here too,
+// and only on the river.
 
 import * as THREE from 'three';
 import { GLORY, LADDER_HEAD, RIVER, STREET } from './layout.js';
@@ -23,10 +27,15 @@ import { HEAVEN_HORIZON } from './sky.js';
 const RINGS = 8;               // footfalls burning at once, recycled oldest-first
 const FIRE_LIFE = 2.4;         // seconds each burns
 const FIRE_SPEED = 2.3;        // m/s its ring runs out through the glass
+const SPLASHES = 8;            // fish falling back in at once, recycled oldest-first
+const SPLASH_LIFE = 1.3;       // seconds each ring runs
+const SPLASH_SPEED = 0.95;     // m/s it runs out over the water
 
 export function createSea(scene) {
   const rings = [];
   for (let i = 0; i < RINGS; i++) rings.push(new THREE.Vector4(0, 0, -1e6, 0));
+  const splashes = [];
+  for (let i = 0; i < SPLASHES; i++) splashes.push(new THREE.Vector4(0, 0, -1e6, 0));
   const u = {
     uTime: { value: 0 },
     uGlass: { value: new THREE.Color(0xDCE9EC) },
@@ -44,6 +53,8 @@ export function createSea(scene) {
     uRings: { value: rings },
     uFire: { value: 0 },
     uHigh: { value: 0 },
+    uSplashes: { value: splashes },
+    uSplash: { value: 0 },
   };
   const material = new THREE.ShaderMaterial({
     uniforms: u,
@@ -74,6 +85,8 @@ export function createSea(scene) {
       uniform vec4 uRings[${RINGS}];
       uniform float uFire;
       uniform float uHigh;
+      uniform vec4 uSplashes[${SPLASHES}];
+      uniform float uSplash;
       varying vec3 vWorld;
       varying float vDepth;
       void main() {
@@ -114,6 +127,30 @@ export function createSea(scene) {
         vec3 water = mix(uRiver, vec3(1.0), 0.25 + 0.35 * flow);
         col = mix(col, water, river);
 
+        // Rings of white on the water where fish have fallen back in (v48),
+        // each with a shade just inside it. Only on the river, and skipped
+        // altogether while none runs.
+        if (uSplash > 0.5 && river > 0.01) {
+          float crest = 0.0;
+          float trough = 0.0;
+          for (int i = 0; i < ${SPLASHES}; i++) {
+            vec4 s = uSplashes[i];
+            float age = uTime - s.z;
+            if (age < 0.0 || age > ${SPLASH_LIFE.toFixed(2)}) continue;
+            float d = distance(p, s.xy);
+            float k = 1.0 - age / ${SPLASH_LIFE.toFixed(2)};
+            float rad = 0.12 + age * ${SPLASH_SPEED.toFixed(2)};
+            float band = (d - rad) / (0.05 + age * 0.07);
+            crest += exp(-band * band) * k * s.w;
+            float inner = (d - rad * 0.55) / (0.04 + age * 0.05);
+            crest += 0.5 * exp(-inner * inner) * k * s.w;
+            float under = (d - rad + 0.1) / 0.07;
+            trough += exp(-under * under) * k * s.w;
+          }
+          col *= 1.0 - 0.16 * clamp(trough, 0.0, 1.0) * river;
+          col = mix(col, vec3(1.0), clamp(crest, 0.0, 1.0) * 0.9 * river);
+        }
+
         // Fire in the glass where he has stepped: a ring running out from each
         // footfall and a glow where the foot fell, both fading. Skipped
         // altogether while nothing burns.
@@ -152,10 +189,13 @@ export function createSea(scene) {
 
   let next = 0;
   let lastKindled = -1e6;
+  let nextSplash = 0;
+  let lastSplash = -1e6;
   return {
     update(time) {
       u.uTime.value = time;
       u.uFire.value = time - lastKindled < FIRE_LIFE ? 1 : 0;
+      u.uSplash.value = time - lastSplash < SPLASH_LIFE ? 1 : 0;
     },
     // v43: how far the gold air lets him see (heaven.js clears it while he is
     // shown the city from on high).
@@ -170,6 +210,18 @@ export function createSea(scene) {
       rings[next].set(x, z, time, power);
       next = (next + 1) % RINGS;
       lastKindled = time;
+    },
+    // v48: a fish falling back into the river at (x, z), at heaven's time.
+    splash(x, z, time, power = 1) {
+      splashes[nextSplash].set(x, z, time, power);
+      nextSplash = (nextSplash + 1) % SPLASHES;
+      lastSplash = time;
+    },
+    // How many of those rings are running on the water at heaven's time.
+    splashes(time) {
+      let n = 0;
+      for (const s of splashes) if (time - s.z >= 0 && time - s.z <= SPLASH_LIFE) n++;
+      return n;
     },
     // How many footfalls are burning in the glass at heaven's time `time`.
     rings(time) {
