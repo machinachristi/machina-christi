@@ -1341,7 +1341,10 @@ today, so it's judged by eye in real pixels, not from a sketch or a
 description. Like holding a fabric sample against the sofa before buying the
 roll. Measurements go with it, so "too small" or "brighter" become numbers.
 *Here:* the homepage's 3D gate rooms (AB#115). Three were tried; none was
-built, and the three touches people liked came to today's page as CSS.
+built, and the three touches people liked came to today's page as CSS. For
+Cantate, the choir practice page (AB#184), three layouts were shot on a
+phone-sized screen in light and dark, playing a video and just opened; the
+owner picked tabs with a metronome bar.
 
 **Verification (check the result, not the report).** "Succeeded" means the
 steps ran, not that the outcome is right. After a change, look at the thing
@@ -1405,3 +1408,26 @@ of their own.
 *Here:* "from the 17th, use the special December Gospels" looked only at the
 day of the month, so 29 November 2027 got a Christmas-week reading. Comparing
 with a printed calendar found it, and a test now names that date.
+
+**Progressive disclosure (show a little, open for more).** Show the few
+things most people need first, and keep the rest one tap away, folded,
+instead of laying everything out at once. A restaurant menu does this:
+dishes by course, with the full list of ingredients only if you ask the
+waiter. Nothing is taken away; the page just stops shouting it all at once.
+Tabs, folds that open in place (a `<details>` element, which the browser
+knows how to open and close by itself), and "more" buttons are its usual
+tools.
+*Here:* Cantate, the choir practice page (AB#184), was one page 13 phone
+screens long. Now it has four tabs; each song is one line until it's
+tapped; the week's plan folds under Today; and "My notes" opens only when
+tapped, or at once when a note is already there.
+
+**Pinned controls (a bar that stays put).** A strip of buttons fixed to an
+edge of the screen, so the page scrolls underneath it and the buttons never
+move, like the control strip along the bottom of a car's dashboard. CSS
+"sticky" pins something once you scroll past it; "fixed" pins it all the
+time. Pinned bars should be few and slim, step aside for the keyboard, and
+leave room at the end of the page so nothing hides behind them.
+*Here:* Cantate's metronome sits in a bar at the foot of every tab, so it can
+keep time while a song's video plays above it; the four tabs stay pinned at
+the top once you scroll.

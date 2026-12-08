@@ -1,4 +1,4 @@
-# Choir practice — the coming Sunday's songs, a week's plan, and tools for every voice
+# Cantate (choir practice) — the coming Sunday's songs, a week's plan, and tools for every voice
 
 *Built December 2026 (board item AB#184). Words in **bold** are explained in
 [foundations.md](foundations.md).*
@@ -9,6 +9,14 @@ A page at `/choir/` for learning the songs a choir sings each Sunday: it opens
 on the coming Sunday, shares that week's new songs out over the days left,
 plays each song's video slower or round and round on one hard phrase, and has
 a metronome, and a warm-up and a held note for whichever part you sing.
+
+## Its name
+
+**Cantate** is Latin for "Sing!", the first word of the psalms that begin
+"Sing to the Lord a new song" (Psalms 96 and 98, *Cantate Domino canticum
+novum*). Like Camino and Logos beside it, it's one word. Only the name you
+see changed: the address is still `/choir/`, and what the phone keeps is
+still stored under `choir.…`, so nobody's ticks or notes were lost.
 
 ## Where it lives
 
@@ -85,15 +93,44 @@ are weak on low notes, so both use a buzzy tone whose higher overtones let
 your ear hear the low note anyway; headphones are better, above all for
 tenors and basses. The screen stays on while they play (**wake lock**).
 
-**Questions for the director.** A short list worth asking at rehearsal,
-whatever part you sing: which part to sing, which verses, whether the video
-is in the same key and speed as the choir, where to breathe, how to find the
-first note. When this Sunday has open questions of its own (a number on the
-list that doesn't match the sheet), they show at the top under "To confirm".
+**To confirm.** When this Sunday has open questions of its own (a number on
+the list that doesn't match the sheet), they show first, above everything
+else, under "To confirm".
 
 **On the home screen.** "Add to Home Screen" gives it a gold icon and opens it
 full-screen like an app (**home-screen app**). It follows the phone's light or
 dark setting (**light and dark mode**).
+
+## How it's laid out (the December 2026 redesign)
+
+The first version was one long page: 13 phone screens. On a phone, the owner
+found the metronome 8 screens down, the song library 11 screens down at the
+very bottom, and no way to use the metronome while a song's video played,
+because the two were far apart. Three layouts were tried as **look tests**
+(real pixels on a phone-sized screen, in light and dark), and the owner
+chose this one:
+
+- **Four tabs**, as on Logos: **Sunday** (this week), **Library** (every
+  song, with a search box), **Warm-up** (your part, the warm-up and the held
+  note) and **Guide** (how to practice). The address remembers the tab
+  (`/choir/#library`), so a reload or a saved link opens the same one, but
+  switching tabs doesn't add steps to the phone's Back button.
+- **Songs fold to one line** (**progressive disclosure**): the title, who
+  wrote it, its number and "New". A tap opens it in place: the video,
+  "Practiced", and "My notes". The week's plan folds under Today, and a song
+  named in Today opens its card and brings it up just under the tabs.
+- **A metronome bar** at the foot of every tab (**pinned controls**): the
+  speed, Tap and Start. Tap the speed for −/+, a slider and the beats in a
+  bar. Because it's always there, it keeps time while a video plays above
+  it; to match a video's speed, press Tap in time with it. The bar steps
+  aside while you type a note, so the keyboard has room.
+- **Things stop when they're put away.** Switching tabs or folding a song
+  stops its video. Leaving the Warm-up tab stops the warm-up and the held
+  note (they'd clash with a video). The metronome is the one thing that
+  keeps going, because keeping time beside a video is its point.
+
+The "Questions for the director" section was taken out at the owner's
+request; "To confirm" stays at the top.
 
 ## The one surprise: YouTube's "Error 153"
 
@@ -126,16 +163,27 @@ checks that:
 - the page opens on the right Sunday on a Tuesday, on the Sunday itself, the
   Monday after, and after the last Sunday in the list;
 - "New" tags and the week's plan come out right, including doubling up;
-- ticks and notes are kept, and the page works when storage is refused;
+- the four tabs show one at a time, the address remembers the tab without
+  adding Back steps, and the arrow keys move between them;
+- songs start folded; a link in Today, or an address naming a song, opens
+  that song's card under the tabs;
+- the library's search finds a song by title, composer or number;
+- ticks and notes are kept, "My notes" waits for a tap (or opens at once when
+  there is a note), and the page works when storage is refused;
 - nothing is asked of YouTube before a tap, and then speed, the loop, restart
-  and "Open in YouTube" all work;
+  and "Open in YouTube" all work; a video stops when its tab or its fold is
+  put away;
 - under the live site's own rules, the video frame breaks no rule and tells
   YouTube only the site's name;
 - the metronome's clicks are exactly evenly spaced, with beat one accented;
+  it keeps going beside a playing video and on every tab, and its settings
+  open from the bar;
 - each part's warm-up has its own range, the choice is kept, and the warm-up
-  waits until a part is chosen;
+  waits until a part is chosen; leaving the Warm-up tab stops it;
+- "Questions for the director" is gone;
 - Build is the one page that links to it, and its way back leads there;
-- every button is big enough for a thumb, and every word passes the reading
+- on every tab, with every fold open, every button is big enough for a thumb,
+  no words are smaller than 14 pixels, and every word passes the reading
   test in both light and dark mode.
 
 ## Keeping it up to date
@@ -152,6 +200,10 @@ the Sunday's name and the song list in one place.
 - **Separate the content from the page.** Every week only `songs.json`
   changes; the page that reads it doesn't. That's why a weekly update is
   small, safe and quick to check.
+- **Design for where it's used.** The page made sense read top to bottom;
+  on a phone, held in one hand while singing, it didn't. Trying it on the
+  real device, then comparing real pixels, found what a description never
+  would: the two tools you need together were 8 screens apart.
 - **Respect the visitor's privacy by default.** Nothing is sent to YouTube
   until it's asked for; ticks and notes never leave the phone.
 - **The rules you set for one reason can surprise you somewhere else.** The

@@ -1,7 +1,7 @@
 {
-  "name": "Choir practice",
-  "short_name": "Choir",
-  "description": "The coming Sunday's songs, a weekly plan, a metronome and a bass warm-up.",
+  "name": "Cantate · choir practice",
+  "short_name": "Cantate",
+  "description": "The coming Sunday's songs, a weekly plan, a metronome and a warm-up for your voice part.",
   "start_url": "/choir/",
   "scope": "/choir",
   "display": "standalone",

@@ -1,6 +1,6 @@
 // The Build page (three gates, step 1, AB#172): the Workshop, and a Projects
 // card with one line per side project (Camino, Logos, and since AB#184
-// choir practice). Until step 2 opens its
+// Cantate, the choir practice page). Until step 2 opens its
 // gate on the front door it is reached by its address alone.
 const { test, expect } = require('@playwright/test');
 
@@ -8,7 +8,7 @@ const ROOMS = [
   { name: 'Workshop', words: 'how it’s built', href: '/workshop.html', sel: '.card' },
   { name: 'Camino', words: 'the pilgrim road', href: '/game.html', sel: '.project' },
   { name: 'Logos', words: 'learning Thai, letter by letter', href: '/logos.html', sel: '.project' },
-  { name: 'Choir practice', words: 'learning Sunday’s songs, part by part', href: '/choir/', sel: '.project' },
+  { name: 'Cantate', words: 'choir practice, part by part', href: '/choir/', sel: '.project' },
 ];
 
 function watchErrors(page) {
@@ -43,7 +43,7 @@ async function smallText(page) {
     .map(e => `${e.tagName}.${e.className}: ${getComputedStyle(e).fontSize}`));
 }
 
-test('lists the Workshop, then Camino, Logos and choir practice under Projects', async ({ page }) => {
+test('lists the Workshop, then Camino, Logos and Cantate under Projects', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('/build.html');
   await expect(page.locator('h1')).toHaveText('Build');
@@ -58,7 +58,7 @@ test('lists the Workshop, then Camino, Logos and choir practice under Projects',
   // The projects sit together on the Projects card, in this order.
   await expect(page.locator('#projects-title')).toHaveText('Projects');
   await expect(page.locator('#projects .project')).toHaveCount(3);
-  await expect(page.locator('#projects .project__name')).toHaveText(['Camino', 'Logos', 'Choir practice']);
+  await expect(page.locator('#projects .project__name')).toHaveText(['Camino', 'Logos', 'Cantate']);
   expect(errors).toEqual([]);
 });
 
