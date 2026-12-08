@@ -76,6 +76,7 @@ const NOT_CHECKED = {
   canvas: 'part of the browser',
   webaudio: 'part of the browser',
   speech: "the device's own voices",
+  youtube: "YouTube's own player; the policy that lets it in is guarded by security-and-telemetry.spec.js",
   cloudflare: "set up in Cloudflare's dashboard, not Azure",
   headers: 'staticwebapp.config.json, guarded by security-and-telemetry.spec.js',
   swa: 'created once by hand in Azure; the site deploys through its own workflow, not infra/',

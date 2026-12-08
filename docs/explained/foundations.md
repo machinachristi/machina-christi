@@ -71,6 +71,21 @@ room: the same goods, arranged for the space.
 side; on an upright phone it rests at the foot of the screen, starting just past
 the tier lights so they stay in reach (AB#177).
 
+**Light and dark mode (following the phone's setting).** A phone can be set
+to show light pages or dark ones, and a page can ask which (`prefers-color-scheme`)
+and dress to match, like a shop that turns its sign to whichever side faces
+the street. Each set of colours has to pass the same reading test on its own.
+*Here:* choir practice is the first page with both: gold on near-black by
+night, dark ink on cream by day.
+
+**Home-screen app (web app manifest).** A small file that tells a phone how a
+web page should look when someone adds it to the home screen: its name, its
+icon, its colours, and that it should open full-screen without the browser's
+address bar. It is still the same web page, the way a bookmark with a picture
+is still a bookmark, but it opens like an app.
+*Here:* choir practice has one (`choir/manifest.webmanifest`), and an icon
+drawn for it.
+
 **Fonts and fallbacks (the same words, a different width).** A page names the
 typefaces it would like, in order of preference, and each device uses the first
 one it has, like a recipe that says "butter, or else oil". An iPhone or a Mac
@@ -222,6 +237,22 @@ at you the moment it opens. A phone also puts a page's sound engine to sleep
 (a phone call, the lock screen), and only a tap wakes it again.
 *Here:* Logos makes its sound engine inside the first tap that needs it (turning
 a card, or a play button) and wakes it on every tap.
+
+**Booking ahead (lookahead scheduling).** A page's own timers are a little
+unreliable: one set for "in 500 milliseconds" may fire a few milliseconds late
+when the phone is busy, and a metronome that wobbles is worse than none. The
+sound engine, though, keeps perfect time. So a helper wakes every 25
+milliseconds and books, on the engine's own clock, every click due in the next
+tenth of a second, like a stage manager calling each cue a moment early so the
+actor is never late.
+*Here:* the choir practice metronome and bass warm-up (`choir/tools.js`).
+
+**Keeping the screen awake (wake lock).** A page can ask the phone not to dim
+and lock its screen for a while (`navigator.wakeLock`), and the phone lets go
+as soon as the page is hidden. It's how a recipe site keeps the screen on while
+your hands are in the dough.
+*Here:* choir practice keeps the screen on only while a metronome, warm-up or
+held note is playing.
 
 **Feature detection (ask, don't guess).** Checking whether this browser has a
 feature before using it, rather than guessing from its name. A browser's name
@@ -540,6 +571,24 @@ failure (a stolen badge, a mistaken rule) isn't enough to get in.
 *Here:* to reach the saints, you must be inside our network *and* hold a badge
 with a database account; the API's badge can only read.
 
+**Content security policy (the guest list).** A list the site sends with each
+page, naming the only places that page may load anything from: scripts,
+pictures, sounds, frames. Anything else is refused by the browser itself, even
+if someone manages to slip a line of their own into the page. Like a party
+with a guest list at the door: being in the house isn't enough, your name has
+to be on the list.
+*Here:* every page's list is in `staticwebapp.config.json`. YouTube is on no
+page's list but one: choir practice may load YouTube's player script and
+show its videos in a frame, and a test fails if any other page could.
+
+**Rules for one path (route headers).** A site can send the same rules with
+every page, and then extra or different rules for one address and the pages
+under it, like a building whose house rules apply everywhere except one room
+with its own sign on the door. When both name the same rule, the room's sign
+wins.
+*Here:* `/choir*` has its own guest list (with YouTube on it), asks search
+engines not to list it, and asks browsers to check for a newer copy each time.
+
 **Certificate (the padlock).** A website's ID card, signed by an authority
 browsers trust. The browser checks it before showing the padlock: it proves
 you reached the real site, and it lets the two sides scramble everything sent
@@ -758,6 +807,15 @@ the rest of the house. Reorganizing a site's menus is the usual way pages get
 orphaned, by accident.
 *Here:* `tests/site-map.spec.js` walks from the front door, following every
 link, and fails if any page in the sitemap is never reached (AB#172).
+
+**Unlisted page (noindex).** A page that works for anyone who has its
+address, but that the site doesn't point to and asks search engines not to
+list: no link from any menu, no line in the sitemap, and a note in the page
+(and in its rules) saying `noindex`. Like an unlisted phone number: not
+secret, just not in the book. It is not a lock; anyone given the address can
+open it.
+*Here:* choir practice, at `/choir/`. A test fails if any page links to it or
+the sitemap names it.
 
 **Canonical address.** When the same page can be reached by more than one
 address, the page says which one is its real name, so a search engine files
@@ -1053,6 +1111,30 @@ everyone, like a folk song.
 *Here:* the traditional English of the older prayers, such as the Our Father
 and the Hail Mary.
 
+**Embedding (someone else's player in your page).** Showing a video that
+lives on another site through a frame in your own page, so it plays there
+without the visitor leaving. The video, its player and any adverts still come
+from the other site; your page only cuts the window.
+*Here:* choir practice shows YouTube's player. It uses YouTube's
+privacy-enhanced address (`youtube-nocookie.com`), which keeps no record of
+the visitor until a video is played.
+
+**Load on tap (a poster in the player's place).** Showing a simple button
+where an embedded player will go, and fetching the real player only when the
+button is tapped. Nothing is asked of the other site until then, and the page
+opens faster. Like a cinema poster in the lobby: the film only runs once you
+go in.
+*Here:* every video on choir practice is a "Play the video" button until it
+is tapped.
+
+**oEmbed (asking a site about a link).** A public way to ask a site such as
+YouTube "what is at this link?" and get back its title and who posted it,
+without opening the page. If the answer is "not found", the link is broken
+or private.
+*Here:* `scripts/check-choir-videos.mjs` asks this about every video on choir
+practice before a week's songs go up, and prints each title so a wrong video
+stands out (the Holy that turned out to be the Gloria was found this way).
+
 ## Making changes safely
 
 **Branch.** A photocopy of the whole project you can scribble on while the real
@@ -1162,7 +1244,9 @@ speakers; it can even skip announcing a line, to imitate an iPhone glitch.
 **Fake clock.** In a test, a stand-in for time itself that the test moves by
 hand ("now it's 4.2 seconds in"), so anything time-based can be checked at exact
 moments without waiting. *Here:* the Pray tests swap the audio player for one
-whose clock the test controls.
+whose clock the test controls. The choir practice tests set the phone's
+calendar to a Tuesday in Advent, a Friday or a Sunday, and check which Sunday
+the page opens on and how it shares out the week.
 
 **Setup step (a "pre" script).** A chore that has to happen before a job can
 start, written down so it's never forgotten, like a dishwasher that always

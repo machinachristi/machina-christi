@@ -1,0 +1,131 @@
+# Choir practice — the coming Sunday's songs, a week's plan, and tools for a bass
+
+*Built December 2026 (board item AB#184). Words in **bold** are explained in
+[foundations.md](foundations.md).*
+
+## What it is, in one sentence
+
+A page at `/choir/` for learning the songs a choir sings each Sunday: it opens
+on the coming Sunday, shares that week's new songs out over the days left,
+plays each song's video slower or round and round on one hard phrase, and has
+a metronome, a bass warm-up and a held note to sing against.
+
+## Why it isn't on the menu
+
+It's a personal practice page, not one of the site's rooms, so it is an
+**unlisted page**: it works for anyone with the address, but no menu links to
+it, the sitemap leaves it out, and search engines are asked not to list it.
+The page and its song list name no one in the choir (only the songs'
+composers), and no parish or city, because the whole project (the code, and
+its issues) is public.
+
+It keeps only what can be shared: each song's title, who wrote it (or the name
+of its tune), its number in the songbook, and the ID of a YouTube video. No
+words of songs and no pictures of songbook pages: those belong to their
+publishers (**copyright and credit**).
+
+## How it works, like you're five
+
+**One list of songs, read fresh each visit.** Everything the page shows comes
+from one file, `choir/songs.json` (**a file, not a database**). It names each
+song once, then each Sunday's songs by their moment in the Mass (Entrance,
+Offertory, Communion, Final), and the season's sung Mass parts (Lord, have
+mercy; Holy; and so on). A weekly update adds one Sunday to it, and nothing
+else changes.
+
+**Which Sunday.** The page looks at the phone's own calendar and opens on the
+first Sunday that is today or later. If that week's songs aren't in yet, it
+says so and shows the next Sunday that has them.
+
+**What's new.** A song is "New" on the first Sunday it's sung. Sung again a
+week later, it's one you know.
+
+**The week's plan.** The days from today until Saturday share the new songs
+out, one a day; with fewer days than songs, some days get two. Each day also
+reviews one song you already know, or a Mass part. Tick "Practiced" on a song
+and the plan moves on; skip a day and the song waits. The ticks and your notes
+are kept in **browser storage** on that phone only, and if the phone refuses
+storage the page still works, it just can't remember.
+
+**Videos that load only when you tap.** Each video is a plain "Play the
+video" button until it's tapped (**load on tap**). Only then does the page
+fetch YouTube's player and show the video in a frame (**embedding**), from
+YouTube's privacy-enhanced address. Under it: 0.5×, 0.75× and 1× speed;
+**Set A** and **Set B** around a hard phrase, and **Loop** to sing it again
+and again; and Restart. If a video's owner doesn't allow it to play on other
+sites, the player gives way to an "Open in YouTube" button, and that link is
+always there under every video too.
+
+**A metronome that keeps perfect time.** Clicks are booked a moment ahead on
+the sound engine's own clock (**booking ahead**), so they never wobble, with
+the first beat of each bar higher. Tap tempo sets the speed from your taps.
+The warm-up sings 1-2-3-4-5-4-3-2-1, starting on a low A and a half step
+higher each round up to D, then back down. The held note plays one note for as
+long as you like. Phone speakers can hardly play low notes, so both use a
+buzzy tone whose higher overtones let your ear hear the low note anyway;
+headphones are better. The screen stays on while they play (**wake lock**).
+
+**On the home screen.** "Add to Home Screen" gives it a gold icon and opens it
+full-screen like an app (**home-screen app**). It follows the phone's light or
+dark setting (**light and dark mode**).
+
+## The one surprise: YouTube's "Error 153"
+
+The first try at showing a video in the page failed with "Error 153". Here's
+why. When a page shows a YouTube frame, the browser tells YouTube which site
+the frame is on (the **referrer**), and YouTube's player now refuses to play
+without that note. But the site's front door, Cloudflare, tells browsers to
+keep that note inside machinachristi.com, for privacy. So YouTube got no note,
+and refused.
+
+The fix changes nothing for the rest of the site. The page makes the frame
+itself and gives that one frame its own rule: tell YouTube the site's name,
+"machinachristi.com", and nothing more (never which page). It was checked in a
+browser under the live site's own rules: a plain frame showed Error 153, and
+the page's own frame played.
+
+The site's **content security policy** also had to change, for this page
+only: YouTube's player script and its frames are on choir practice's guest
+list and on no other page's (**rules for one path**).
+
+## How it's checked
+
+`tests/choir.spec.js` sets the phone's calendar by hand (**fake clock**) and
+stands in for YouTube (**stand-in**), so no test ever reaches YouTube. It
+checks that:
+
+- the song list is well formed: every video ID is 11 characters, every Sunday
+  is a Sunday, every song a Sunday names exists, and nothing but titles,
+  credits, numbers and IDs is kept;
+- the page opens on the right Sunday on a Tuesday, on the Sunday itself, the
+  Monday after, and after the last Sunday in the list;
+- "New" tags and the week's plan come out right, including doubling up;
+- ticks and notes are kept, and the page works when storage is refused;
+- nothing is asked of YouTube before a tap, and then speed, the loop, restart
+  and "Open in YouTube" all work;
+- under the live site's own rules, the video frame breaks no rule and tells
+  YouTube only the site's name;
+- the metronome's clicks are exactly evenly spaced, with beat one accented;
+- every button is big enough for a thumb, every word passes the reading test
+  in both light and dark mode, and no page links to it.
+
+## Keeping it up to date
+
+[`choir/UPDATING.md`](../../choir/UPDATING.md) says how a week's songs go in:
+reuse a song's ID when it comes back, store video IDs only, check every video
+with `scripts/check-choir-videos.mjs` (it asks YouTube what each link is,
+using **oEmbed**), mark any video found rather than given as "found", and
+leave out names. A GitHub issue form, "Choir: add Sunday", collects the date,
+the Sunday's name and the song list in one place.
+
+## What it shows about software
+
+- **Separate the content from the page.** Every week only `songs.json`
+  changes; the page that reads it doesn't. That's why a weekly update is
+  small, safe and quick to check.
+- **Respect the visitor's privacy by default.** Nothing is sent to YouTube
+  until it's asked for; ticks and notes never leave the phone.
+- **The rules you set for one reason can surprise you somewhere else.** The
+  privacy rule about referrers was right for the whole site, and broke one
+  new thing. The fix was the smallest exception that works, made in one place,
+  with a test that fails if it ever spreads to other pages.
