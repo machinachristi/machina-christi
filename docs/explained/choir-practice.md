@@ -1,4 +1,4 @@
-# Choir practice — the coming Sunday's songs, a week's plan, and tools for a bass
+# Choir practice — the coming Sunday's songs, a week's plan, and tools for every voice
 
 *Built December 2026 (board item AB#184). Words in **bold** are explained in
 [foundations.md](foundations.md).*
@@ -8,13 +8,18 @@
 A page at `/choir/` for learning the songs a choir sings each Sunday: it opens
 on the coming Sunday, shares that week's new songs out over the days left,
 plays each song's video slower or round and round on one hard phrase, and has
-a metronome, a bass warm-up and a held note to sing against.
+a metronome, and a warm-up and a held note for whichever part you sing.
 
-## Why it isn't on the menu
+## Where it lives
 
-It's a personal practice page, not one of the site's rooms, so it is an
-**unlisted page**: it works for anyone with the address, but no menu links to
-it, the sitemap leaves it out, and search engines are asked not to list it.
+On the Build page, under Projects, beside Camino and Logos. Its "‹ build"
+link at the top leads back there (or to whichever page you came from).
+
+It started as an **unlisted page**, for one singer. After a first try on a
+phone it moved onto Build, and became a page any member of a choir could use:
+nothing on it assumes which part you sing. It still asks search engines not
+to list it, and stays out of the sitemap, until it's ready to share widely.
+
 The page and its song list name no one in the choir (only the songs'
 composers), and no parish or city, because the whole project (the code, and
 its issues) is public.
@@ -56,14 +61,35 @@ and again; and Restart. If a video's owner doesn't allow it to play on other
 sites, the player gives way to an "Open in YouTube" button, and that link is
 always there under every video too.
 
+**Your part.** Choose soprano, alto, tenor or bass once, and the phone
+remembers it. The warm-up and the held note move to your range, the way a
+hymnbook might print one tune in four keys:
+
+| Part | Warm-up starts on | and climbs to |
+|---|---|---|
+| Soprano | C4 (middle C) | F4 |
+| Alto | G3 | C4 |
+| Tenor | C3 | F3 |
+| Bass | A2 | D3 |
+
+Until a part is chosen, those two tools ask for one instead of guessing. A
+short guide, "Finding your part", says which part usually sings what, and
+which notes on the page are yours.
+
 **A metronome that keeps perfect time.** Clicks are booked a moment ahead on
 the sound engine's own clock (**booking ahead**), so they never wobble, with
 the first beat of each bar higher. Tap tempo sets the speed from your taps.
-The warm-up sings 1-2-3-4-5-4-3-2-1, starting on a low A and a half step
-higher each round up to D, then back down. The held note plays one note for as
-long as you like. Phone speakers can hardly play low notes, so both use a
-buzzy tone whose higher overtones let your ear hear the low note anyway;
-headphones are better. The screen stays on while they play (**wake lock**).
+The warm-up sings 1-2-3-4-5-4-3-2-1, a half step higher each round, then back
+down. The held note plays one note for as long as you like. Phone speakers
+are weak on low notes, so both use a buzzy tone whose higher overtones let
+your ear hear the low note anyway; headphones are better, above all for
+tenors and basses. The screen stays on while they play (**wake lock**).
+
+**Questions for the director.** A short list worth asking at rehearsal,
+whatever part you sing: which part to sing, which verses, whether the video
+is in the same key and speed as the choir, where to breathe, how to find the
+first note. When this Sunday has open questions of its own (a number on the
+list that doesn't match the sheet), they show at the top under "To confirm".
 
 **On the home screen.** "Add to Home Screen" gives it a gold icon and opens it
 full-screen like an app (**home-screen app**). It follows the phone's light or
@@ -106,8 +132,11 @@ checks that:
 - under the live site's own rules, the video frame breaks no rule and tells
   YouTube only the site's name;
 - the metronome's clicks are exactly evenly spaced, with beat one accented;
-- every button is big enough for a thumb, every word passes the reading test
-  in both light and dark mode, and no page links to it.
+- each part's warm-up has its own range, the choice is kept, and the warm-up
+  waits until a part is chosen;
+- Build is the one page that links to it, and its way back leads there;
+- every button is big enough for a thumb, and every word passes the reading
+  test in both light and dark mode.
 
 ## Keeping it up to date
 

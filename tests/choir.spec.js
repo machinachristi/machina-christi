@@ -14,7 +14,9 @@
 //    "referrer only within the site"), the frame is allowed and tells YouTube
 //    just "machinachristi.com", which its player needs (else: Error 153);
 //  - the metronome's clicks are booked exactly on the beat;
-//  - the page stays unlisted.
+//  - a voice part sets the warm-up's and held note's notes, and is kept;
+//  - it is on Build's Projects card, with a way back there, and still asks
+//    search engines not to list it.
 //
 // YouTube is never reached: a stand-in player answers for it.
 const { test, expect } = require('@playwright/test');
@@ -460,8 +462,39 @@ test.describe('practice tools', () => {
     await expect(page.locator('#bpm')).toContainText('100');
   });
 
-  test('the warm-up climbs a half step a round from A2 to D3 and comes back down', async ({ page }) => {
+  test('until a part is chosen, the warm-up and the held note ask for one', async ({ page }) => {
     await openOn(page, TUESDAY);
+    await expect(page.locator('[data-part][aria-pressed="true"]')).toHaveCount(0);
+    await expect(page.locator('#warm [data-need-part]')).toBeVisible();
+    await expect(page.locator('#hold [data-need-part]')).toBeVisible();
+    await expect(page.locator('[data-t="warm"]')).toBeHidden();
+    await expect(page.locator('[data-t="drone"]')).toBeHidden();
+    await expect(page.locator('[data-t="metro"]')).toBeVisible(); // the metronome needs no part
+  });
+
+  test('each part warms up in its own range, and the choice is kept', async ({ page }) => {
+    await openOn(page, TUESDAY);
+    const rounds = () => page.evaluate(() => window.mcChoirTools.warmup.rounds.map(window.mcChoirTools.noteName));
+    const want = {
+      Soprano: ['C4', 'F4', 'C4'], Alto: ['G3', 'C4', 'G3'], Tenor: ['C3', 'F3', 'C3'], Bass: ['A2', 'D3', 'A2'],
+    };
+    for (const [name, [low, high]] of Object.entries(want)) {
+      await page.getByRole('button', { name, exact: true }).click();
+      await expect(page.getByRole('button', { name, exact: true })).toHaveAttribute('aria-pressed', 'true');
+      const r = await rounds();
+      expect([r[0], r[5], r[10]], name).toEqual([low, high, low]);
+      await expect(page.locator('#warm-range')).toHaveText(`, from ${low} up to ${high}`);
+      await expect(page.locator('#note')).toContainText(low);   // the held note starts on the part's first note
+    }
+    await page.getByRole('button', { name: 'Alto', exact: true }).click();
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'Alto', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#warm-range')).toHaveText(', from G3 up to C4');
+    await expect(page.locator('[data-t="warm"]')).toBeVisible();
+  });
+
+  test('the bass warm-up climbs a half step a round from A2 to D3 and comes back down', async ({ page }) => {
+    await openOn(page, TUESDAY, { storage: { 'choir.tools': { part: 'bass' } } });
     const plan = await page.evaluate(() => {
       const w = window.mcChoirTools.warmup;
       return { rounds: w.rounds.map(window.mcChoirTools.noteName), pattern: w.pattern };
@@ -477,6 +510,7 @@ test.describe('practice tools', () => {
 
   test('the held note plays the chosen note and moves by half steps', async ({ page }) => {
     await openOn(page, TUESDAY);
+    await page.getByRole('button', { name: 'Bass', exact: true }).click();
     await expect(page.locator('#note')).toContainText('A2');
     await page.locator('[data-t="note-up"]').click();
     await page.locator('[data-t="note-up"]').click();
@@ -490,9 +524,9 @@ test.describe('practice tools', () => {
   });
 });
 
-// ── Unlisted, and ready for the home screen ────────────────────────────────
-test.describe('unlisted, and ready for the home screen', () => {
-  test('search engines are asked not to list it, and nothing on the site links to it', () => {
+// ── On Build's Projects card, and ready for the home screen ───────────────
+test.describe("on Build's Projects card, and ready for the home screen", () => {
+  test('Build is the one page that links to it; search engines are still asked not to list it', () => {
     const html = fs.readFileSync(path.join(ROOT, 'choir', 'index.html'), 'utf8');
     expect(html).toContain('<meta name="robots" content="noindex" />');
     expect(fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8')).not.toMatch(/choir/i);
@@ -503,7 +537,19 @@ test.describe('unlisted, and ready for the home screen', () => {
       ...fs.readdirSync(path.join(ROOT, 'assets')).filter(f => f.endsWith('.js')).map(f => `assets/${f}`),
       'workshop/glass.json',
     ];
-    for (const f of pages) expect(fs.readFileSync(path.join(ROOT, f), 'utf8'), f).not.toMatch(/\/choir\b/);
+    const linking = pages.filter(f => /href="\/choir\//.test(fs.readFileSync(path.join(ROOT, f), 'utf8')));
+    expect(linking).toEqual(['build.html']);
+  });
+
+  test('opens from Build, and its way back leads there', async ({ page }) => {
+    await page.clock.setFixedTime(new Date(TUESDAY));
+    await page.goto('/build.html');
+    await page.locator('#projects .project[href="/choir/"]').click();
+    await page.waitForURL('**/choir/');
+    const back = page.locator('a[data-back]');
+    await expect(back).toHaveText('‹ build');
+    await back.click();
+    await page.waitForURL('**/build.html');
   });
 
   test('the home-screen settings and icons are in place', async ({ request, page }) => {
@@ -519,8 +565,8 @@ test.describe('unlisted, and ready for the home screen', () => {
   });
 
   test('big thumbs: every button answers a tap anywhere in a 44px square', async ({ page }) => {
-    await openOn(page, TUESDAY);
-    const small = await page.$$eval('button, summary, .practiced, a.yt, input[type="search"]', els => els
+    await openOn(page, TUESDAY, { storage: { 'choir.tools': { part: 'soprano' } } });
+    const small = await page.$$eval('button, summary, .practiced, a.yt, a.back, input[type="search"]', els => els
       .filter(el => el.offsetParent !== null)
       .map(el => { const r = el.getBoundingClientRect(); return { name: (el.getAttribute('aria-label') || el.textContent).trim().slice(0, 30), w: r.width, h: r.height }; })
       .filter(b => b.h < 44 || b.w < 44)
@@ -531,7 +577,7 @@ test.describe('unlisted, and ready for the home screen', () => {
   for (const scheme of ['dark', 'light']) {
     test(`weak eyes (${scheme}): every word stands out at least 4.5 to 1`, async ({ page }) => {
       await page.emulateMedia({ colorScheme: scheme });
-      await openOn(page, TUESDAY);
+      await openOn(page, TUESDAY, { storage: { 'choir.tools': { part: 'tenor' } } }); // every tool showing
       for (const d of await page.locator('details').all()) await d.evaluate(el => { el.open = true; });
       const faint = await page.evaluate(() => {
         const rgb = s => (s.match(/rgba?\(([^)]+)\)/) || [, '0,0,0,0'])[1].split(',').map(Number);

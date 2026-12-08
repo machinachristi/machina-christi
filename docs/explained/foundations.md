@@ -814,8 +814,10 @@ list: no link from any menu, no line in the sitemap, and a note in the page
 (and in its rules) saying `noindex`. Like an unlisted phone number: not
 secret, just not in the book. It is not a lock; anyone given the address can
 open it.
-*Here:* choir practice, at `/choir/`. A test fails if any page links to it or
-the sitemap names it.
+*Here:* choir practice began unlisted. Now that it sits on Build's Projects
+card it is no longer hidden from visitors, but it still asks search engines
+not to list it and stays out of the sitemap, until it is ready to share
+widely. A test fails if any page but Build links to it.
 
 **Canonical address.** When the same page can be reached by more than one
 address, the page says which one is its real name, so a search engine files

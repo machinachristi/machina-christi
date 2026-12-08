@@ -1,8 +1,9 @@
 // Choir practice: the practice tools (choir/index.html).
 //
 //   window.mcChoirTools.metronome   → { start(), stop(), running, bpm, beats, onBeat }
-//   window.mcChoirTools.warmup      → { start(), stop(), running, bpm, rounds, onNote, onEnd }
+//   window.mcChoirTools.warmup      → { start(), stop(), running, bpm, rounds, setRange(low, high), onNote, onEnd }
 //   window.mcChoirTools.drone       → { start(), stop(), running, midi, setMidi(m) }
+//   window.mcChoirTools.PARTS       → each voice part's warm-up range (MIDI note numbers)
 //   window.mcChoirTools.tapTempo()  → the tempo of the last few taps, or null
 //   window.mcChoirTools.noteName(m) / freq(m) / stopAll()
 //
@@ -16,9 +17,10 @@
 // due in the next 120 ms on the sound engine's own clock, which is exact.
 // This is the "lookahead" scheduler.
 //
-// Phone speakers barely play bass notes, so the warm-up and the held note use
+// Phone speakers barely play low notes, so the warm-up and the held note use
 // a buzzy tone rich in overtones (a softened sawtooth wave): the ear still
-// hears the low pitch from the overtones above it. Headphones are better.
+// hears the low pitch from the overtones above it. Headphones are better,
+// above all for tenors and basses.
 (() => {
   'use strict';
 
@@ -159,21 +161,33 @@
     return Math.min(160, Math.max(40, Math.round(60000 / avg)));
   }
 
-  // ── Bass warm-up ─────────────────────────────────────────────────────────
-  // 1-2-3-4-5-4-3-2-1 of a major scale, starting on A2, a half step higher
-  // each round up to D3, then back down to A2.
+  // ── Warm-up ──────────────────────────────────────────────────────────────
+  // 1-2-3-4-5-4-3-2-1 of a major scale, a half step higher each round from
+  // the part's lowest start to its highest, then back down. Each part starts
+  // where that voice is easy (the bass one: A2 up to D3 and back), and the
+  // top note of the top round stays well inside the part's range.
   const PATTERN = [0, 2, 4, 5, 7, 5, 4, 2, 0];
-  const LOW = 45;  // A2
-  const HIGH = 50; // D3
+  const PARTS = Object.freeze({
+    soprano: Object.freeze({ name: 'Soprano', low: 60, high: 65 }), // C4 → F4
+    alto: Object.freeze({ name: 'Alto', low: 55, high: 60 }),       // G3 → C4
+    tenor: Object.freeze({ name: 'Tenor', low: 48, high: 53 }),     // C3 → F3
+    bass: Object.freeze({ name: 'Bass', low: 45, high: 50 }),       // A2 → D3
+  });
   const ROUNDS = [];
-  for (let m = LOW; m <= HIGH; m++) ROUNDS.push(m);
-  for (let m = HIGH - 1; m >= LOW; m--) ROUNDS.push(m);
+  function setRange(low, high) {
+    ROUNDS.length = 0;
+    for (let m = low; m <= high; m++) ROUNDS.push(m);
+    for (let m = high - 1; m >= low; m--) ROUNDS.push(m);
+  }
+  setRange(PARTS.bass.low, PARTS.bass.high);
   // Each round: the nine notes, the last held for two beats, then two beats to breathe.
   const ROUND_BEATS = PATTERN.length + 1 + 2;
 
   const warmup = {
     bpm: 80, running: false, rounds: ROUNDS, pattern: PATTERN, onNote: null, onEnd: null,
     _queue: [], _i: 0, _pics: new Set(),
+    // A new range (a new part) takes effect from the next start.
+    setRange(low, high) { if (this.running) this.stop(); setRange(low, high); },
     _loop: scheduler(() => {
       const w = warmup;
       while (w._i < w._queue.length && w._queue[w._i].when < ctx.currentTime + LOOKAHEAD) {
@@ -214,10 +228,11 @@
   };
 
   // ── Held note (drone) ────────────────────────────────────────────────────
+  const LOWEST = 36; // C2
   const drone = {
     midi: 45, running: false, _v: null,
     setMidi(m) {
-      this.midi = Math.min(64, Math.max(36, m));
+      this.midi = Math.min(LOWEST + 43, Math.max(LOWEST, m)); // C2 to G5
       if (this._v && ctx) this._v.o.frequency.setTargetAtTime(freq(this.midi), ctx.currentTime, 0.03);
       return this.midi;
     },
@@ -255,5 +270,5 @@
   }
   window.addEventListener('pagehide', stopAll);
 
-  window.mcChoirTools = { metronome, warmup, drone, tapTempo, noteName, freq, stopAll, ROUND_BEATS };
+  window.mcChoirTools = { metronome, warmup, drone, PARTS, tapTempo, noteName, freq, stopAll, ROUND_BEATS };
 })();

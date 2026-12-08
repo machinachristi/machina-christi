@@ -1,5 +1,6 @@
 // The Build page (three gates, step 1, AB#172): the Workshop, and a Projects
-// card with one line per side project (Camino, Logos). Until step 2 opens its
+// card with one line per side project (Camino, Logos, and since AB#184
+// choir practice). Until step 2 opens its
 // gate on the front door it is reached by its address alone.
 const { test, expect } = require('@playwright/test');
 
@@ -7,6 +8,7 @@ const ROOMS = [
   { name: 'Workshop', words: 'how it’s built', href: '/workshop.html', sel: '.card' },
   { name: 'Camino', words: 'the pilgrim road', href: '/game.html', sel: '.project' },
   { name: 'Logos', words: 'learning Thai, letter by letter', href: '/logos.html', sel: '.project' },
+  { name: 'Choir practice', words: 'learning Sunday’s songs, part by part', href: '/choir/', sel: '.project' },
 ];
 
 function watchErrors(page) {
@@ -41,7 +43,7 @@ async function smallText(page) {
     .map(e => `${e.tagName}.${e.className}: ${getComputedStyle(e).fontSize}`));
 }
 
-test('lists the Workshop, then Camino and Logos under Projects', async ({ page }) => {
+test('lists the Workshop, then Camino, Logos and choir practice under Projects', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('/build.html');
   await expect(page.locator('h1')).toHaveText('Build');
@@ -53,10 +55,10 @@ test('lists the Workshop, then Camino and Logos under Projects', async ({ page }
     await expect(link).toContainText(r.name);
     await expect(link).toContainText(r.words);
   }
-  // Camino and Logos sit together on the Projects card, in that order.
+  // The projects sit together on the Projects card, in this order.
   await expect(page.locator('#projects-title')).toHaveText('Projects');
-  await expect(page.locator('#projects .project')).toHaveCount(2);
-  await expect(page.locator('#projects .project__name')).toHaveText(['Camino', 'Logos']);
+  await expect(page.locator('#projects .project')).toHaveCount(3);
+  await expect(page.locator('#projects .project__name')).toHaveText(['Camino', 'Logos', 'Choir practice']);
   expect(errors).toEqual([]);
 });
 
@@ -89,7 +91,7 @@ for (const size of [{ width: 390, height: 844 }, { width: 375, height: 667 }]) {
     test('every line answers a thumb, every word is 14px or more, and nothing scrolls sideways', async ({ page }) => {
       const errors = watchErrors(page);
       await page.goto('/build.html');
-      await expect(page.locator('.project')).toHaveCount(2);
+      await expect(page.locator('.project')).toHaveCount(3);
       for (const sel of ['.card', '.project', '.back', '.find']) {
         expect(await thumbMisses(page, sel), sel).toEqual([]);
       }
