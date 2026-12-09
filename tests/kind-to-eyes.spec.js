@@ -63,6 +63,8 @@ const READING = [
   '/ordo.html?date=2026-11-19', '/pray.html', '/pray/our-father.html', '/search.html',
   '/build.html',
 ];
+// Choir practice keeps the same two promises in tests/choir.spec.js, in both
+// dark and light mode (it follows the phone's setting) and over its cards.
 
 for (const url of READING) {
   test(`weak eyes: every word on ${url} stands out at least 4.5 to 1`, async ({ page }) => {

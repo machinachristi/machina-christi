@@ -33,6 +33,7 @@ afterthought: every phase of work adds to them.
   - [Three gates — Pray, Wander, Build: moving the rooms without losing a door](three-gates.md) (built in steps; grows with each one)
   - [The photocopy that wasn't there — why five API tests seemed to blame Node 26](api-tests-fresh-checkout.md)
   - [The way back — every back button returns where you came from](site-navigation.md)
+  - [Cantate (choir practice) — the coming Sunday's songs, a week's plan, and tools for every voice](choir-practice.md)
 
 How to read them: you don't need to read code. Where a file is named, it's only
 so you can find it later; the explanation never depends on it.

@@ -1,0 +1,98 @@
+{
+  "_about": "Choir practice (/choir/): the songs for each Sunday. Weekly updates touch only this file; choir/UPDATING.md says how. Titles, composers or tune names, songbook numbers and YouTube video IDs only: no lyrics, no names of people or places.",
+  "songbook": "English Missal Songbook 2021–2023",
+  "songs": [
+    { "id": "heritage-kyrie", "title": "Lord, Have Mercy (Kyrie)", "credit": "Owen Alstott (Heritage Mass)", "songbookNo": 461, "videoIds": ["YX6cZ8uEP6A"], "source": "director" },
+    { "id": "heritage-holy", "title": "Holy, Holy, Holy", "credit": "Owen Alstott (Heritage Mass)", "songbookNo": 463, "videoIds": ["bpOijjJz8fs"], "source": "found", "note": "The link on the Advent list plays the Gloria; this video is the Holy from the same Heritage Mass playlist." },
+    { "id": "heritage-we-proclaim", "title": "We Proclaim Your Death", "credit": "Owen Alstott (Heritage Mass)", "songbookNo": 464, "videoIds": ["_R7JFf9u2Cs"], "source": "found", "note": "No link on the list; this video is from the same Heritage Mass playlist." },
+    { "id": "heritage-when-we-eat", "title": "When We Eat This Bread", "credit": "Owen Alstott (Heritage Mass)", "songbookNo": 465, "videoIds": ["TzfSJareO1c"], "source": "director" },
+    { "id": "heritage-amen", "title": "Amen", "credit": "Owen Alstott (Heritage Mass)", "songbookNo": 467, "videoIds": ["WlTCn9ZKEzg"], "source": "director" },
+    { "id": "heritage-lamb-of-god", "title": "Lamb of God", "credit": "Owen Alstott (Heritage Mass)", "songbookNo": 468, "videoIds": ["2yeZUK-PW2Q"], "source": "director" },
+
+    { "id": "come-lord-maranatha", "title": "Come, Lord! Maranatha", "credit": "Ricky Manalo, CSP", "songbookNo": 37, "videoIds": ["vKrpzoLNEfU"], "source": "director" },
+    { "id": "these-alone-are-enough", "title": "These Alone Are Enough", "credit": "Dan Schutte", "songbookNo": 231, "videoIds": ["c9--gDWLkdo"], "source": "director" },
+    { "id": "spirit-and-grace", "title": "Spirit and Grace", "credit": "Ricky Manalo, CSP", "songbookNo": 179, "videoIds": ["Uo7X9t9A7lk"], "source": "director" },
+    { "id": "wait-for-the-lord", "title": "Wait for the Lord", "credit": "Jacques Berthier (Taizé)", "songbookNo": 45, "videoIds": ["XBPsvQM67x4"], "source": "director" },
+    { "id": "stay-awake", "title": "Stay Awake", "credit": "Christopher Walker", "songbookNo": 39, "videoIds": ["Vjb-63Wjugc", "YUQpxCRzs0c"], "source": "director" },
+    { "id": "ready-the-way", "title": "Ready the Way", "credit": "Bob Hurd", "songbookNo": 42, "videoIds": ["eucMYVVOB4k"], "source": "director" },
+    { "id": "on-jordans-bank", "title": "On Jordan’s Bank", "credit": "Tune: Winchester New", "songbookNo": 41, "videoIds": ["pIr21lLgFpg"], "source": "director" },
+    { "id": "behold-the-lamb", "title": "Behold the Lamb", "credit": "Martin Willett", "songbookNo": 176, "videoIds": ["FP8oOvGed-8"], "source": "director" },
+    { "id": "the-face-of-god", "title": "The Face of God", "credit": "Manoling Francisco, SJ", "songbookNo": 44, "videoIds": ["We0sXJBWQ70"], "source": "director" },
+    { "id": "christ-the-lord", "title": "Christ the Lord", "credit": "Sarah Hart & Robert Feduccia", "songbookNo": 36, "videoIds": ["ODn8t2ikHdw"], "source": "director" },
+    { "id": "o-come-o-come-emmanuel", "title": "O Come, O Come, Emmanuel", "credit": "Tune: Veni Emmanuel", "songbookNo": 30, "videoIds": ["7xtpJ4Q_Q-4"], "source": "director" },
+    { "id": "jesus-come-to-us", "title": "Jesus, Come to Us", "credit": "David Haas", "songbookNo": 34, "videoIds": ["jPesVAWTc68"], "source": "director" },
+    { "id": "our-blessing-cup", "title": "Our Blessing Cup", "credit": "Bob Hurd", "songbookNo": 173, "videoIds": ["1AS1lDxaMB8"], "source": "director" },
+    { "id": "o-word-of-god", "title": "O Word of God", "credit": "Ricky Manalo, CSP", "songbookNo": 328, "videoIds": ["yo-FjqZo7hY"], "source": "director" },
+    { "id": "come-thou-long-expected-jesus", "title": "Come, Thou Long-Expected Jesus", "credit": "Tune: Stuttgart", "songbookNo": 43, "videoIds": ["f8CI3uE1AOg"], "source": "director" },
+    { "id": "the-angel-gabriel", "title": "The Angel Gabriel from Heaven Came", "credit": "Tune: Gabriel’s Message", "songbookNo": 32, "videoIds": ["CSiEeFhXsLQ"], "source": "director" },
+    { "id": "waiting-in-silence", "title": "Waiting in Silence", "credit": "Carey Landry", "songbookNo": 31, "videoIds": ["ajwzC0JbYnE"], "source": "director" }
+  ],
+  "massParts": [
+    {
+      "season": "Advent",
+      "from": "2026-11-29",
+      "to": "2026-12-24",
+      "setting": "Heritage Mass",
+      "credit": "Owen Alstott",
+      "note": "Advent: no Gloria.",
+      "playlistId": "PLNyN1zEFWg3jHo7zpCrSMzPdiRKE4xm3q",
+      "parts": [
+        { "moment": "Kyrie", "songIds": ["heritage-kyrie"] },
+        { "moment": "Holy", "songIds": ["heritage-holy"] },
+        { "moment": "Memorial Acclamation", "songIds": ["heritage-when-we-eat", "heritage-we-proclaim"], "join": "or" },
+        { "moment": "Amen", "songIds": ["heritage-amen"] },
+        { "moment": "Lamb of God", "songIds": ["heritage-lamb-of-god"] }
+      ]
+    }
+  ],
+  "sundays": [
+    {
+      "date": "2026-11-29",
+      "name": "1st Sunday of Advent",
+      "parts": [
+        { "moment": "Entrance", "songIds": ["come-lord-maranatha"] },
+        { "moment": "Offertory", "songIds": ["these-alone-are-enough"] },
+        { "moment": "Communion", "songIds": ["spirit-and-grace", "wait-for-the-lord"], "join": "and" },
+        { "moment": "Final", "songIds": ["stay-awake"] }
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "name": "2nd Sunday of Advent",
+      "parts": [
+        { "moment": "Entrance", "songIds": ["ready-the-way"] },
+        { "moment": "Offertory", "songIds": ["on-jordans-bank"] },
+        { "moment": "Communion", "songIds": ["behold-the-lamb", "the-face-of-god"], "join": "and" },
+        { "moment": "Final", "songIds": ["christ-the-lord"] }
+      ]
+    },
+    {
+      "date": "2026-12-13",
+      "name": "3rd Sunday of Advent",
+      "parts": [
+        { "moment": "Entrance", "songIds": ["o-come-o-come-emmanuel"] },
+        { "moment": "Offertory", "songIds": ["jesus-come-to-us"] },
+        { "moment": "Communion", "songIds": ["our-blessing-cup", "o-word-of-god"], "join": "and" },
+        { "moment": "Final", "songIds": ["ready-the-way"] }
+      ],
+      "flags": [
+        "Memorial Acclamation: the Advent list says “When We Eat This Bread” (#465), but this week’s sheet says “We Proclaim Your Death” (#464). Which one?",
+        "Amen: the Advent list says #467, but this week’s sheet says #462 (in the book’s order #462 is probably the Gloria). Which number?"
+      ]
+    },
+    {
+      "date": "2026-12-20",
+      "name": "4th Sunday of Advent",
+      "parts": [
+        { "moment": "Entrance", "songIds": ["come-thou-long-expected-jesus"] },
+        { "moment": "Offertory", "songIds": ["the-angel-gabriel"] },
+        { "moment": "Communion", "songIds": ["behold-the-lamb", "the-face-of-god"], "join": "or" },
+        { "moment": "Final", "songIds": ["waiting-in-silence"] }
+      ],
+      "flags": [
+        "Memorial Acclamation: the Advent list says “When We Eat This Bread” (#465), but this week’s sheet says “We Proclaim Your Death” (#464). Which one?",
+        "Amen: the Advent list says #467, but this week’s sheet says #462 (in the book’s order #462 is probably the Gloria). Which number?"
+      ]
+    }
+  ]
+}

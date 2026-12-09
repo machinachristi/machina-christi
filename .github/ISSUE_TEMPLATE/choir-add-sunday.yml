@@ -1,0 +1,50 @@
+name: "Choir: add Sunday"
+description: The songs for one Sunday on choir practice (see choir/UPDATING.md).
+title: "Choir: add Sunday "
+labels: ["choir"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This repository is public: anyone can read this issue.**
+        Paste only song titles, songbook numbers and YouTube links. Leave out
+        names of people, the parish and the city, and never paste the words of
+        a song. Only issues opened by the site's owner are acted on.
+  - type: input
+    id: date
+    attributes:
+      label: Date
+      description: The Sunday's date, as YYYY-MM-DD.
+      placeholder: "2026-12-27"
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: Sunday name
+      placeholder: "The Holy Family"
+    validations:
+      required: true
+  - type: textarea
+    id: songs
+    attributes:
+      label: Song list
+      description: |
+        As the director sent it: each song's moment, title, number and link.
+        Whole links are fine; only the video's ID is kept. The Responsorial
+        Psalm, the Gospel Alleluia, the Our Father and keyboard-book numbers are
+        left out anyway.
+      placeholder: |
+        Entrance: O Come, O Come, Emmanuel #30 https://www.youtube.com/watch?v=...
+        Offertory: ...
+        Communion: ... and ...
+        Final: ...
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Before posting
+      options:
+        - label: I removed names of people, the parish and the city.
+          required: true

@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <!-- On Build's Projects card, but kept out of the sitemap, and search engines are asked not to list it (for now). -->
+  <meta name="robots" content="noindex" />
+  <meta name="color-scheme" content="dark light" />
+  <meta name="theme-color" content="#0b0a08" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#f6efdf" media="(prefers-color-scheme: light)" />
+  <meta name="description" content="Cantate, choir practice: the coming Sunday's songs, a weekly plan, a metronome and a warm-up for your part." />
+  <!-- Opens like an app from the home screen. -->
+  <link rel="manifest" href="/choir/manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="/choir/icon.svg" />
+  <link rel="apple-touch-icon" href="/choir/icon-180.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Cantate" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Cantate · choir practice</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    /* The site's look: near-black ground, gold, a book serif. */
+    :root {
+      color-scheme: dark;
+      --bg:        #0b0a08;
+      --panel:     #15120d;
+      --ink:       #ecdcb0;               /* body text */
+      --muted:     rgba(236, 220, 176, 0.74);
+      --gold:      #d4ae3a;               /* headings, accents */
+      --line:      rgba(201, 162, 39, 0.3);
+      --line-strong: rgba(201, 162, 39, 0.55);
+      --wash:      rgba(201, 162, 39, 0.08);
+      --press:     rgba(201, 162, 39, 0.2);
+      --new:       #9fd08a;
+      --found:     #f0b85a;
+      --glow:      rgba(120, 100, 150, 0.16);
+      --shadow:    rgba(0, 0, 0, 0.45);
+      --serif:     "Iowan Old Style", Palatino, "Palatino Linotype", "Book Antiqua", Georgia, serif;
+      /* Room for the tabs pinned at the top when a card is scrolled to. */
+      --under-tabs: calc(env(safe-area-inset-top) + 100px);
+    }
+    /* Light: the same gold look in cream and ink, when the phone is in light mode. */
+    @media (prefers-color-scheme: light) {
+      :root {
+        color-scheme: light;
+        --bg:        #f6efdf;
+        --panel:     #fffaf0;
+        --ink:       #2c2416;
+        --muted:     #5c4f3b;
+        --gold:      #7a5a08;
+        --line:      rgba(122, 90, 8, 0.3);
+        --line-strong: rgba(122, 90, 8, 0.6);
+        --wash:      rgba(122, 90, 8, 0.07);
+        --press:     rgba(122, 90, 8, 0.16);
+        --new:       #2f6b22;
+        --found:     #8a4b00;
+        --glow:      rgba(201, 162, 39, 0.12);
+        --shadow:    rgba(60, 40, 0, 0.14);
+      }
+    }
+
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      min-height: 100dvh;
+      background: radial-gradient(120% 50% at 50% 0%, var(--glow), transparent 60%), var(--bg);
+      background-attachment: fixed;
+      color: var(--ink);
+      font-family: var(--serif);
+      font-size: 18px;
+      line-height: 1.55;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Opened from the home screen, the phone's clock sits over the top of the
+       page: a strip of the page's own ground keeps it readable. */
+    body::before { content: ""; position: fixed; z-index: 20; top: 0; left: 0; right: 0; height: env(safe-area-inset-top); background: var(--bg); }
+    button, input, textarea { font: inherit; color: inherit; }
+    a { color: var(--gold); }
+    .wrap {
+      max-width: 640px;
+      margin: 0 auto;
+      /* At the foot: room for the metronome bar. */
+      padding: max(22px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) calc(104px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    }
+
+    /* ── Header ─────────────────────────────────────────────────── */
+    /* The way back to Build, as on Logos: small, but a full thumb tall. */
+    .back {
+      display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; margin: -10px 0 6px;
+      font-size: 14px; letter-spacing: 0.2em; color: var(--muted); text-decoration: none;
+    }
+    .back:hover, .back:focus-visible { color: var(--gold); }
+    .back:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+    /* The name, as Logos wears its own. */
+    h1 { font-weight: normal; font-size: clamp(28px, 7.4vw, 36px); letter-spacing: 0.26em; text-transform: uppercase; line-height: 1.25; color: var(--gold); }
+    .subtitle { display: block; font-size: 18px; color: var(--muted); }
+    .subtitle::after { content: ""; display: block; width: 72px; height: 1px; margin: 10px 0 2px; background: linear-gradient(90deg, var(--line-strong), transparent); }
+
+    /* ── Tabs: Sunday · Library · Warm-up · Guide (as on Logos) ─── */
+    /* They stay pinned at the top, so any tab is one tap away. */
+    .tabs-wrap { position: sticky; z-index: 8; top: env(safe-area-inset-top); margin: 8px -16px 0; padding: 8px 16px; background: var(--bg); }
+    .tabs { display: flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 16px; background: var(--wash); }
+    .tab {
+      flex: 1; min-width: 0; min-height: 44px; padding: 0 2px;
+      font-size: 16px; letter-spacing: 0.02em; color: var(--muted);
+      background: none; border: 1px solid transparent; border-radius: 12px; cursor: pointer;
+    }
+    .tab[aria-selected="true"] { color: var(--gold); background: var(--press); border-color: var(--line-strong); }
+    [role="tabpanel"] { padding-top: 12px; }
+
+    /* ── The Sunday ─────────────────────────────────────────────── */
+    .sunday-name {
+      font-weight: normal; font-size: clamp(26px, 7.2vw, 34px); line-height: 1.2; color: var(--gold);
+      letter-spacing: normal; text-transform: none; margin: 6px 0 2px; padding: 0; border: 0;
+    }
+    .when { font-size: 19px; color: var(--ink); }
+    .heads-up { margin-top: 10px; font-size: 16px; color: var(--muted); font-style: italic; }
+
+    h2 {
+      font-weight: normal;
+      font-size: 15px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin: 36px 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--line);
+    }
+    h3 { font-weight: normal; }
+    .tool > p, .guide p, .guide li { color: var(--ink); }
+    .lead { font-size: 16px; color: var(--muted); margin-bottom: 12px; }
+
+    /* "To confirm" notes on a Sunday. */
+    .flags {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border: 1px solid var(--found);
+      border-radius: 12px;
+      background: var(--wash);
+      font-size: 16px;
+    }
+    .flags b { display: block; color: var(--found); font-weight: normal; letter-spacing: 0.12em; text-transform: uppercase; font-size: 14px; margin-bottom: 4px; }
+    .flags ul { padding-left: 1.1em; }
+    .flags li + li { margin-top: 6px; }
+
+    /* ── Today, with the week's plan folded inside ──────────────── */
+    .today {
+      margin-top: 20px;
+      padding: 14px 16px 0;
+      border: 1px solid var(--line-strong);
+      border-radius: 14px;
+      background: var(--panel);
+    }
+    .today .label { font-size: 14px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+    .today ul { list-style: none; margin-top: 4px; }
+    .today li { padding: 6px 0; font-size: 19px; }
+    .today li span { display: block; font-size: 14px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+    .today a, .days a { text-decoration: none; border-bottom: 1px solid var(--line-strong); }
+    .done-mark { color: var(--new); }
+    details.week { margin-top: 8px; border-top: 1px solid var(--line); border-bottom: 0; }
+    details.week > summary { font-size: 17px; }
+    details.week .lead { margin-top: 2px; }
+
+    .days { list-style: none; padding-bottom: 10px; }
+    .days li { padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 17px; }
+    .days li:last-child { border-bottom: 0; }
+    .days .d { display: block; font-size: 14px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+    .days li.is-today .d { color: var(--gold); }
+    .days li.is-today .d::after { content: " · today"; }
+
+    /* ── Folding sections ───────────────────────────────────────── */
+    details { border-bottom: 1px solid var(--line); }
+    summary {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      min-height: 52px; padding: 8px 2px; cursor: pointer; list-style: none; font-size: 18px;
+    }
+    summary::-webkit-details-marker { display: none; }
+    /* A gold chevron: down when folded, up when open. */
+    summary::after {
+      content: ""; flex: none; width: 10px; height: 10px; margin: 0 6px 0 0;
+      border-right: 2px solid var(--gold); border-bottom: 2px solid var(--gold);
+      transform: translateY(-3px) rotate(45deg);
+    }
+    details[open] > summary::after { transform: translateY(3px) rotate(-135deg); }
+    summary small { display: block; font-size: 14px; color: var(--muted); letter-spacing: 0.08em; }
+    details > .inner { padding: 4px 0 18px; }
+    details.past > summary { color: var(--muted); }
+
+    /* ── Songs: a card each, folded to its name until tapped ────── */
+    .part + .part { margin-top: 18px; }
+    .moment { font-size: 14px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+    .joiner { text-align: center; font-size: 15px; font-style: italic; color: var(--muted); margin: 6px 0; }
+    details.song {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--panel);
+      scroll-margin-top: var(--under-tabs);
+    }
+    details.song[open] { border-color: var(--line-strong); }
+    details.song > summary {
+      display: grid; grid-template-columns: 1fr auto; column-gap: 12px; align-items: center;
+      min-height: 64px; padding: 10px 14px 10px 16px;
+    }
+    details.song > summary::after { grid-column: 2; grid-row: 1 / span 2; }
+    .song h3 { grid-column: 1; font-size: 19px; line-height: 1.25; color: var(--ink); }
+    .song .meta { grid-column: 1; font-size: 15px; color: var(--muted); margin-top: 3px; }
+    .song .no { white-space: nowrap; }
+    .song > .inner { padding: 0 16px 16px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .tag { display: inline-block; font-size: 14px; line-height: 1.5; padding: 0 9px; border-radius: 999px; border: 1px solid; vertical-align: 1px; }
+    .tag.new { color: var(--new); }
+    .tag.found { color: var(--found); }
+    .song .note { font-size: 15px; color: var(--muted); font-style: italic; margin-bottom: 10px; }
+    /* In the library, a song is a line until opened. */
+    details.song.lib { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; }
+    details.song.lib > summary { padding: 8px 2px; }
+    details.song.lib .no { color: var(--muted); }
+
+    .videos { display: grid; gap: 10px; }
+    .video { border-radius: 12px; overflow: hidden; }
+    .play-video {
+      display: flex; align-items: center; gap: 12px;
+      width: 100%; min-height: 56px; padding: 8px 16px;
+      font-size: 17px; text-align: left;
+      color: var(--ink); background: var(--wash);
+      border: 1px solid var(--line-strong); border-radius: 12px; cursor: pointer;
+    }
+    .play-video svg { width: 22px; height: 22px; flex: none; fill: var(--gold); }
+    .play-video:focus-visible, .chip:focus-visible, .btn:focus-visible, summary:focus-visible, .yt:focus-visible, .tab:focus-visible, .tempo:focus-visible, .notes-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+    .pl-frame { position: relative; aspect-ratio: 16 / 9; background: #000; border-radius: 12px; overflow: hidden; }
+    .pl-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .pl-wait { position: absolute; inset: 0; display: grid; place-items: center; color: #e8d5a3; font-size: 16px; }
+    .pl-fallback { padding: 16px; border: 1px solid var(--found); border-radius: 12px; }
+    .pl-fallback p { margin-bottom: 10px; font-size: 16px; }
+    .pl-controls { margin-top: 2px; }
+    .pl-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .pl-ab { font-size: 15px; color: var(--muted); margin-top: 8px; }
+    .yt { display: inline-flex; align-items: center; min-height: 44px; font-size: 16px; text-decoration: none; }
+
+    .chip {
+      min-height: 48px; min-width: 58px; padding: 0 14px;
+      font-size: 16px; color: var(--ink);
+      background: none; border: 1px solid var(--line-strong); border-radius: 999px; cursor: pointer;
+    }
+    .chip[aria-pressed="true"] { background: var(--press); border-color: var(--gold); color: var(--gold); }
+    .chip:disabled { opacity: 0.45; cursor: default; }
+    .btn {
+      flex: 1;
+      min-height: 52px; padding: 0 18px;
+      font-size: 18px; color: var(--ink);
+      background: var(--wash); border: 1px solid var(--line-strong); border-radius: 999px; cursor: pointer;
+      text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn.wide { width: 100%; }
+    .btn[aria-pressed="true"] { background: var(--press); border-color: var(--gold); color: var(--gold); }
+    .btn svg { width: 15px; height: 15px; flex: none; fill: currentColor; }
+
+    /* A tick, and notes that open only when wanted. */
+    .mine { margin-top: 10px; padding-top: 6px; border-top: 1px solid var(--line); }
+    .mine-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .practiced { display: inline-flex; align-items: center; gap: 12px; min-height: 48px; font-size: 17px; cursor: pointer; }
+    .practiced input { width: 26px; height: 26px; accent-color: var(--gold); }
+    .notes-btn {
+      min-height: 44px; padding: 0 16px; font-size: 16px; color: var(--ink);
+      background: none; border: 1px solid var(--line-strong); border-radius: 999px; cursor: pointer;
+    }
+    .notes-btn[aria-expanded="true"] { color: var(--gold); border-color: var(--gold); background: var(--press); }
+    .mine label.notes { display: block; margin-top: 8px; font-size: 14px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+    .mine label.notes[hidden] { display: none; }
+    .mine textarea {
+      display: block; width: 100%; margin-top: 4px; padding: 10px 12px;
+      font-size: 17px; /* 16px or more: an iPhone won't zoom in when typing */
+      letter-spacing: normal; text-transform: none;
+      color: var(--ink); background: var(--bg);
+      border: 1px solid var(--line-strong); border-radius: 10px; resize: vertical;
+    }
+
+    /* ── Warm-up: your part, the warm-up, a held note ───────────── */
+    .part-pick .row { margin-top: 0; gap: 6px; }
+    .part-pick .chip { min-width: 0; padding: 0 6px; }
+    .part-pick .tip { margin-top: 8px; }
+    .tool .need-part { color: var(--ink); }
+    .tool { padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+    .part-pick + .tool { margin-top: 18px; }
+    .tool + .tool { margin-top: 14px; }
+    .tool h3 { font-size: 21px; color: var(--ink); }
+    .tool > p { font-size: 16px; color: var(--muted); margin-top: 4px; }
+    .dial { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 14px 0 6px; }
+    .dial .chip { font-size: 24px; min-width: 56px; }
+    .dial output { font-size: 40px; line-height: 1; color: var(--gold); font-variant-numeric: tabular-nums; text-align: center; }
+    .dial output small { display: block; font-size: 14px; color: var(--muted); letter-spacing: 0.1em; margin-top: 4px; }
+    input[type="range"] { width: 100%; height: 44px; accent-color: var(--gold); }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .row .chip { flex: 1; }
+    .beats { display: flex; justify-content: center; gap: 12px; margin: 14px 0 4px; min-height: 22px; }
+    .beats i { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--line-strong); }
+    .beats i.on { background: var(--gold); border-color: var(--gold); }
+    .status { font-size: 16px; color: var(--muted); margin-top: 10px; min-height: 1.5em; }
+    .tip { margin-top: 14px; font-size: 16px; color: var(--muted); }
+
+    /* ── The metronome bar, at the foot of every tab ────────────── */
+    /* Always within reach: start the click while a video plays, on any tab. */
+    .bar {
+      position: fixed; z-index: 10; left: 0; right: 0; bottom: 0;
+      background: var(--panel);
+      border-top: 1px solid var(--line-strong);
+      box-shadow: 0 -8px 24px var(--shadow);
+    }
+    /* The beat, along the bar's top edge: one segment per beat in the bar. */
+    .pulse { position: absolute; left: 0; right: 0; top: -1px; display: flex; gap: 4px; height: 3px; visibility: hidden; }
+    .bar.running .pulse { visibility: visible; }
+    .pulse i { flex: 1; background: var(--line); }
+    .pulse i.on { background: var(--gold); }
+    .bar .in, .drawer, .bar .status { max-width: 640px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+    .bar .in { display: flex; align-items: center; gap: 8px; padding-top: 10px; padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+    .bar .status { min-height: 0; margin-top: 0; padding-top: 8px; font-size: 15px; }
+    .bar .status:empty { display: none; }
+    .tempo {
+      flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-width: 86px; min-height: 52px; padding: 2px 10px;
+      background: none; border: 1px solid var(--line-strong); border-radius: 14px; cursor: pointer;
+    }
+    .tempo output { font-size: 26px; line-height: 1; color: var(--gold); font-variant-numeric: tabular-nums; }
+    .tempo small { font-size: 14px; line-height: 1.25; color: var(--muted); white-space: nowrap; }
+    /* A small chevron: up to open the settings, down to close them. */
+    .tempo small::after { content: ""; display: inline-block; width: 6px; height: 6px; margin-left: 6px; border-left: 1.5px solid currentColor; border-top: 1.5px solid currentColor; transform: translateY(1px) rotate(45deg); }
+    .tempo[aria-expanded="true"] small::after { transform: translateY(-3px) rotate(-135deg); }
+    .bar .btn { min-height: 52px; padding: 0 12px; font-size: 17px; }
+    .bar .btn.tap { flex: none; width: 70px; }
+    .drawer { padding-top: 12px; padding-bottom: 4px; border-bottom: 1px solid var(--line); max-height: 62vh; overflow-y: auto; }
+    .drawer[hidden] { display: none; }
+    .dhead { display: flex; align-items: center; justify-content: space-between; }
+    .sub { font-size: 14px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+    .dhead button { min-height: 44px; min-width: 64px; padding: 0 12px; font-size: 17px; color: var(--gold); background: none; border: 0; cursor: pointer; }
+    .drawer .dial { margin-top: 4px; }
+    .drawer .dial output { font-size: 36px; }
+    .drawer .sub + .row { margin-top: 6px; }
+    .drawer .tip { margin: 10px 0 8px; font-size: 15px; }
+    /* While typing a note or a search on a phone, the bar steps aside for the keyboard. */
+    body.typing .bar { display: none; }
+
+    /* ── Guide ──────────────────────────────────────────────────── */
+    .guide h3 { font-size: 20px; color: var(--gold); margin: 22px 0 6px; }
+    .guide p, .guide li { font-size: 17px; }
+    .guide ol, .guide ul { padding-left: 1.3em; }
+    .guide li + li { margin-top: 6px; }
+    .guide .mins { color: var(--muted); white-space: nowrap; }
+    .guide details { scroll-margin-top: var(--under-tabs); }
+
+    /* ── Library ────────────────────────────────────────────────── */
+    .search {
+      width: 100%; min-height: 52px; padding: 10px 14px;
+      font-size: 17px; color: var(--ink); background: var(--panel);
+      border: 1px solid var(--line-strong); border-radius: 12px;
+    }
+    .lib-count { font-size: 15px; color: var(--muted); margin: 8px 0 4px; }
+
+    .notice { font-style: italic; color: var(--muted); }
+    footer { margin-top: 44px; font-size: 15px; color: var(--muted); }
+    footer p + p { margin-top: 6px; }
+
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+  </style>
+  <script src="/assets/telemetry.js" async></script>
+  <script src="/assets/back.js?v=1" defer></script>
+  <script src="/choir/player.js?v=1" defer></script>
+  <script src="/choir/tools.js?v=2" defer></script>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="back" href="/build.html" data-back>&lsaquo; build</a>
+      <h1>Cantate</h1>
+      <span class="subtitle">Choir practice</span>
+    </header>
+
+    <div class="tabs-wrap">
+      <div class="tabs" role="tablist" aria-label="Cantate">
+        <button type="button" class="tab" role="tab" id="tab-sunday" data-tab="sunday" aria-controls="p-sunday" aria-selected="true">Sunday</button>
+        <button type="button" class="tab" role="tab" id="tab-library" data-tab="library" aria-controls="p-library" aria-selected="false" tabindex="-1">Library</button>
+        <button type="button" class="tab" role="tab" id="tab-warm" data-tab="warm" aria-controls="p-warm" aria-selected="false" tabindex="-1">Warm-up</button>
+        <button type="button" class="tab" role="tab" id="tab-guide" data-tab="guide" aria-controls="p-guide" aria-selected="false" tabindex="-1">Guide</button>
+      </div>
+    </div>
+
+    <main>
+      <!-- ── Sunday: the coming Sunday, today's practice, its songs ── -->
+      <section id="p-sunday" role="tabpanel" aria-labelledby="tab-sunday">
+        <h2 class="sunday-name" id="sunday-name">&hellip;</h2>
+        <p class="when" id="sunday-date"></p>
+        <p class="heads-up" id="heads-up" hidden></p>
+        <div id="flags"></div>
+
+        <div class="today" id="today" hidden>
+          <p class="label" id="today-label"></p>
+          <ul id="today-list"></ul>
+          <details class="week" id="plan-section">
+            <summary>This week&rsquo;s plan</summary>
+            <p class="lead">One new song a day, plus a quick look back at one you know. Tick &ldquo;Practiced&rdquo; on a song and the plan moves on; skip a day and the song waits for you.</p>
+            <ol class="days" id="plan"></ol>
+          </details>
+        </div>
+
+        <section aria-labelledby="h-songs">
+          <h2 id="h-songs">The songs</h2>
+          <div id="songs"><p class="notice">Loading&hellip;</p></div>
+        </section>
+
+        <section aria-labelledby="h-mass" id="mass-section" hidden>
+          <h2 id="h-mass">Mass parts</h2>
+          <div id="mass"></div>
+        </section>
+
+        <section aria-labelledby="h-others" id="others-section" hidden>
+          <h2 id="h-others">Other Sundays</h2>
+          <div id="others"></div>
+        </section>
+      </section>
+
+      <!-- ── Library: every song, searchable ───────────────────────── -->
+      <section id="p-library" role="tabpanel" aria-labelledby="tab-library" hidden>
+        <input type="search" class="search" id="search" placeholder="Search by title, composer or number" aria-label="Search the songs" autocomplete="off" />
+        <p class="lib-count" id="lib-count" aria-live="polite"></p>
+        <div id="library"></div>
+      </section>
+
+      <!-- ── Warm-up: your part, the warm-up, a held note ──────────── -->
+      <section id="p-warm" role="tabpanel" aria-labelledby="tab-warm" hidden>
+        <div class="part-pick" role="group" aria-labelledby="part-label">
+          <p class="moment" id="part-label">Your part</p>
+          <div class="row">
+            <button type="button" class="chip" data-part="soprano" aria-pressed="false">Soprano</button>
+            <button type="button" class="chip" data-part="alto" aria-pressed="false">Alto</button>
+            <button type="button" class="chip" data-part="tenor" aria-pressed="false">Tenor</button>
+            <button type="button" class="chip" data-part="bass" aria-pressed="false">Bass</button>
+          </div>
+          <p class="tip" id="part-tip">Sets the notes of the warm-up and the held note. Not sure which you sing? See <a href="#guide" data-guide="find-part">Finding your part</a> in the Guide, or ask the director.</p>
+        </div>
+
+        <div class="tool" id="warm">
+          <h3>Warm-up</h3>
+          <p>Sing along on &ldquo;ah&rdquo; or a hum: up five notes and back down (1-2-3-4-5-4-3-2-1). Each round starts a half step higher<span id="warm-range"></span>, then back down. Breathe in the gap between rounds.</p>
+          <p class="status need-part" data-need-part>Choose your part above to set its notes.</p>
+          <div data-has-part hidden>
+          <div class="dial">
+            <button type="button" class="chip" data-t="wbpm-down" aria-label="Slower">&minus;</button>
+            <output id="wbpm" aria-live="polite">80<small>beats a minute</small></output>
+            <button type="button" class="chip" data-t="wbpm-up" aria-label="Faster">+</button>
+          </div>
+          <div class="beats" id="warm-dots" aria-hidden="true"></div>
+          <p class="status" id="warm-status" aria-live="polite">11 rounds, about two minutes.</p>
+          <div class="row">
+            <button type="button" class="btn" data-t="warm" aria-pressed="false">Start</button>
+          </div>
+          </div>
+        </div>
+
+        <div class="tool" id="hold">
+          <h3>Hold one note</h3>
+          <p>Hum the note, then sing it on &ldquo;ah&rdquo;. Stay with it until your voice and the tone sound like one sound.</p>
+          <p class="status need-part" data-need-part>Choose your part above to set its notes.</p>
+          <div data-has-part hidden>
+          <div class="dial">
+            <button type="button" class="chip" data-t="note-down" aria-label="Lower note">&minus;</button>
+            <output id="note" aria-live="polite">A2<small>the note</small></output>
+            <button type="button" class="chip" data-t="note-up" aria-label="Higher note">+</button>
+          </div>
+          <div class="row">
+            <button type="button" class="btn" data-t="drone" aria-pressed="false">Play</button>
+          </div>
+          </div>
+        </div>
+        <p class="tip">Phone speakers are weak on low notes, so these use a buzzy tone you can still hear. Headphones make the notes much clearer, above all for tenors and basses. The screen stays on while a tool is playing; the warm-up and the held note stop when you leave this tab.</p>
+      </section>
+
+      <!-- ── Guide: how to practice ─────────────────────────────────── -->
+      <section id="p-guide" role="tabpanel" aria-labelledby="tab-guide" class="guide" hidden>
+        <details id="find-part">
+          <summary>Finding your part</summary>
+          <div class="inner">
+            <p>A choir has four parts, from highest to lowest: soprano, alto, tenor and bass. Women usually sing soprano (higher) or alto (lower); men usually sing tenor (higher) or bass (lower). Not sure which is yours? Ask the director to hear you sing a few notes.</p>
+            <ul>
+              <li>When everyone sings the tune together, sing the tune. Men sing it an octave lower without trying: the same tune, just lower.</li>
+              <li>When the choir sings in harmony, each part has a line of its own. In four-part music on two staves, the soprano sings the upper notes on the top staff (usually the tune), the alto the lower notes on the top staff, the tenor the upper notes on the bottom staff, and the bass the lowest notes.</li>
+              <li>Choose your part on the Warm-up tab, and the warm-up and the held note move to your range.</li>
+            </ul>
+          </div>
+        </details>
+        <details>
+          <summary>A 15&ndash;30 minute day</summary>
+          <div class="inner">
+            <ol>
+              <li>Stand tall, shoulders loose; breathe low and slow. <span class="mins">2&ndash;3 min</span></li>
+              <li>The warm-up for your part, on the Warm-up tab. <span class="mins">3 min</span></li>
+              <li>Rhythm: start the metronome at the foot of the screen, tap or clap the beat, then speak the words in time. <span class="mins">3&ndash;5 min</span></li>
+              <li>Today&rsquo;s new song, step by step (below). <span class="mins">10&ndash;15 min</span></li>
+              <li>Review one song you already know. <span class="mins">3&ndash;5 min</span></li>
+            </ol>
+          </div>
+        </details>
+        <details>
+          <summary>Learning a new song, step by step</summary>
+          <div class="inner">
+            <ol>
+              <li>Listen two or three times, following the words in the songbook.</li>
+              <li>Tap the beat while it plays. To set the metronome to the video&rsquo;s speed, press Tap in time with it.</li>
+              <li>Speak the words in rhythm.</li>
+              <li>Hum along.</li>
+              <li>Sing along quietly.</li>
+              <li>Find the hard phrase: set A and B around it, loop it, and slow it to 0.75&times; or 0.5&times;.</li>
+              <li>Sing with the video turned down low.</li>
+              <li>Sing it alone.</li>
+              <li>Record yourself with your phone&rsquo;s voice recorder and listen back beside the video.</li>
+            </ol>
+          </div>
+        </details>
+        <details>
+          <summary>Tips</summary>
+          <div class="inner">
+            <ul>
+              <li>Hum before you sing: it helps you find the note.</li>
+              <li>Never push or strain for a low or a high note. If it hurts, stop, and sing that bit an octave up or leave it out.</li>
+              <li>Start the metronome slow, and speed up only once it feels easy.</li>
+              <li>A video may be in a different key, or at a different speed, from the way your choir sings it. When they differ, follow the choir.</li>
+            </ul>
+          </div>
+        </details>
+      </section>
+    </main>
+
+    <footer>
+      <p id="songbook-credit"></p>
+      <p>Videos come from YouTube, and load only when you tap one. Your ticks and notes stay on this phone.</p>
+    </footer>
+  </div>
+
+  <!-- ── The metronome, at the foot of every tab ─────────────────── -->
+  <div class="bar" id="metro" role="region" aria-label="Metronome">
+    <div class="pulse" id="beat-dots" aria-hidden="true"></div>
+    <div class="drawer" id="metro-more" hidden>
+      <div class="dhead">
+        <p class="sub">Metronome</p>
+        <button type="button" data-t="more">Done</button>
+      </div>
+      <div class="dial">
+        <button type="button" class="chip" data-t="bpm-down" aria-label="Slower">&minus;</button>
+        <output id="bpm-big" aria-live="polite">72<small>beats a minute</small></output>
+        <button type="button" class="chip" data-t="bpm-up" aria-label="Faster">+</button>
+      </div>
+      <input type="range" id="bpm-range" min="40" max="160" step="1" value="72" aria-label="Beats a minute" />
+      <p class="sub">Beats in a bar</p>
+      <div class="row" role="group" aria-label="Beats in each bar">
+        <button type="button" class="chip" data-beats="2" aria-pressed="false">2</button>
+        <button type="button" class="chip" data-beats="3" aria-pressed="false">3</button>
+        <button type="button" class="chip" data-beats="4" aria-pressed="true">4</button>
+        <button type="button" class="chip" data-beats="6" aria-pressed="false">6</button>
+      </div>
+      <p class="tip">Clap or tap along, then speak the words in time. Start slow; speed up only when it feels easy. To match a video, press Tap in time with it.</p>
+    </div>
+    <p class="status" id="tool-status" role="status"></p>
+    <div class="in">
+      <button type="button" class="tempo" data-t="more" aria-expanded="false" aria-controls="metro-more"><output id="bpm">72</output><small>a minute</small></button>
+      <button type="button" class="btn tap" data-t="tap">Tap</button>
+      <button type="button" class="btn" data-t="metro" aria-pressed="false">Start metronome</button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const $ = id => document.getElementById(id);
+      const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const PLAY = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6L13 8z"/></svg>';
+      const GO = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.8v10.4L13 8z"/></svg>';
+      const HALT = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5h9v9h-9z"/></svg>';
+
+      // ── Dates: always the phone's own calendar day ─────────────────
+      const pad = n => String(n).padStart(2, '0');
+      const keyOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      const dateOf = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+      const addDays = (k, n) => { const d = dateOf(k); return keyOf(new Date(d.getFullYear(), d.getMonth(), d.getDate() + n)); };
+      const dayNo = k => { const [y, m, d] = k.split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / 86400000); };
+      const short = k => dateOf(k).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+      const long = k => dateOf(k).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+      const today = keyOf(new Date());
+
+      // ── This phone's notebook: a tick and a note per song ──────────
+      // Storage can be missing or refused (private browsing, blocked site
+      // data): every touch is guarded, and the page still works without it.
+      const store = {
+        get(key) { try { const v = localStorage.getItem(key); return v === null ? null : JSON.parse(v); } catch (e) { return null; } },
+        set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (e) { return false; } },
+        remove(key) { try { localStorage.removeItem(key); } catch (e) { /* nothing kept */ } },
+      };
+      const songKey = id => `choir.song.${id}`;
+      function mine(id) {
+        const v = store.get(songKey(id)) || {};
+        return { practiced: v.practiced === true, on: typeof v.on === 'string' ? v.on : null, notes: typeof v.notes === 'string' ? v.notes : '' };
+      }
+      function saveMine(id, patch) {
+        const v = Object.assign(mine(id), patch);
+        if (!v.practiced && !v.notes) store.remove(songKey(id));
+        else store.set(songKey(id), v);
+      }
+
+      // ── Tabs: Sunday · Library · Warm-up · Guide ──────────────────
+      // As on Logos: the address remembers the tab (#library…) without
+      // adding a step to the phone's Back button.
+      const TABS = { sunday: '', library: '#library', warm: '#warm-up', guide: '#guide' };
+      function selectTab(name, { focus = false } = {}) {
+        if (!(name in TABS)) return;
+        const was = document.querySelector('[role="tab"][aria-selected="true"]');
+        for (const t of document.querySelectorAll('[role="tab"]')) {
+          const on = t.dataset.tab === name;
+          t.setAttribute('aria-selected', String(on));
+          t.tabIndex = on ? 0 : -1;
+          $(t.getAttribute('aria-controls')).hidden = !on;
+          if (on && focus) t.focus();
+        }
+        // A video on a tab that's put away goes with it.
+        const p = window.mcChoirPlayer && window.mcChoirPlayer.current;
+        if (p && !$(`p-${name}`).contains(p.host)) window.mcChoirPlayer.close();
+        document.dispatchEvent(new CustomEvent('choir:tab', { detail: name }));
+        history.replaceState(null, '', location.pathname + location.search + TABS[name]);
+        // Deep in one tab, the next one starts at its top, just under the tabs.
+        if (was && was.dataset.tab !== name) {
+          const top = document.querySelector('header').getBoundingClientRect().bottom + scrollY;
+          if (scrollY > top) window.scrollTo({ top, behavior: 'instant' });
+        }
+      }
+      document.addEventListener('click', e => {
+        const t = e.target.closest('[role="tab"]');
+        if (t) selectTab(t.dataset.tab);
+      });
+      document.addEventListener('keydown', e => {
+        if (!e.target.matches || !e.target.matches('[role="tab"]') || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
+        const tabs = [...document.querySelectorAll('[role="tab"]')];
+        const i = tabs.indexOf(e.target) + (e.key === 'ArrowRight' ? 1 : -1);
+        selectTab(tabs[(i + tabs.length) % tabs.length].dataset.tab, { focus: true });
+        e.preventDefault();
+      });
+
+      // Open a song's card (and any fold around it) and bring it into view.
+      function showSong(id) {
+        const el = document.getElementById(`song-${id}`);
+        if (!el) return;
+        const panel = el.closest('[role="tabpanel"]');
+        if (panel && panel.hidden) selectTab(panel.id.slice(2));
+        for (let d = el; d; d = d.parentElement && d.parentElement.closest('details')) d.open = true;
+        el.scrollIntoView({ block: 'start' });
+      }
+      document.addEventListener('click', e => {
+        const a = e.target.closest('a[href^="#song-"]');
+        if (a) { e.preventDefault(); showSong(a.getAttribute('href').slice(6)); return; }
+        const g = e.target.closest('[data-guide]');
+        if (g) {
+          e.preventDefault();
+          selectTab('guide');
+          const d = $(g.dataset.guide);
+          if (d) { d.open = true; d.scrollIntoView({ block: 'start' }); }
+        }
+      });
+
+      // ── The data ──────────────────────────────────────────────────
+      let data = null;
+      const songs = {};
+      let sundays = [];
+      const sung = {};      // song id → the Sundays it's on, earliest first
+      let main = null;      // the Sunday on show
+
+      const seasonFor = date => {
+        const ps = data.massParts || [];
+        return ps.find(s => s.from <= date && date <= s.to) || null;
+      };
+      const songsOf = sunday => [...new Set(sunday.parts.flatMap(p => p.songIds))];
+      const massIdsOf = season => (season ? [...new Set(season.parts.flatMap(p => p.songIds))] : []);
+      // New: not on any earlier Sunday.
+      const isNew = (id, sunday) => (sung[id] || [])[0] === sunday.date;
+      function momentOf(id, sunday) {
+        const p = sunday && sunday.parts.find(x => x.songIds.includes(id));
+        if (p) return p.moment;
+        const season = sunday && seasonFor(sunday.date);
+        const q = season && season.parts.find(x => x.songIds.includes(id));
+        return q ? q.moment : '';
+      }
+
+      // ── One song's card ───────────────────────────────────────────
+      // Folded, it's a line: the title, who wrote it, its number, "New".
+      // Opened: the video, a tick, and notes (open at once if there are any).
+      function card(id, { sunday = null, anchor = false, lib = null } = {}) {
+        const s = songs[id];
+        if (!s) return '';
+        const m = mine(id);
+        const tags = [];
+        if (s.source === 'found') tags.push('<span class="tag found">Found by Claude, confirm at rehearsal</span>');
+        const many = s.videoIds.length > 1;
+        const videos = s.videoIds.map((v, i) => `
+          <div>
+            <div class="video">
+              <button type="button" class="play-video" data-play="${esc(v)}" data-title="${esc(s.title)}">${PLAY}<span>Play the video${many ? ` (version ${i + 1})` : ''}</span></button>
+            </div>
+            <a class="yt" href="${esc(window.mcChoirPlayer ? window.mcChoirPlayer.watchUrl(v) : `https://www.youtube.com/watch?v=${v}`)}" target="_blank" rel="noopener">Open in YouTube${many ? ` (version ${i + 1})` : ''} &rsaquo;</a>
+          </div>`).join('');
+        const no = s.songbookNo ? `<span class="no">#${esc(s.songbookNo)}</span>` : '';
+        const title = lib && no ? `${esc(s.title)} ${no}` : esc(s.title);
+        const meta = lib
+          ? `${esc(s.credit)}${lib.where ? ` &middot; ${esc(lib.where)}` : ''}`
+          : `${esc(s.credit)}${no ? ` &middot; ${no}` : ''}`;
+        const done = `<span class="done-mark" data-done${m.practiced ? '' : ' hidden'}> &middot; ✓ practiced</span>`;
+        const fresh = sunday && isNew(id, sunday) ? ' <span class="tag new">New</span>' : '';
+        return `
+          <details class="song${lib ? ' lib' : ''}" data-song="${esc(id)}"${anchor ? ` id="song-${esc(id)}"` : ''}${lib ? ` data-hay="${esc(lib.hay)}"` : ''}>
+            <summary><h3>${title}</h3><span class="meta">${meta}${done}${fresh}</span></summary>
+            <div class="inner">
+              ${tags.length ? `<p class="tags">${tags.join('')}</p>` : ''}
+              ${s.note ? `<p class="note">${esc(s.note)}</p>` : ''}
+              <div class="videos">${videos}</div>
+              <div class="mine">
+                <div class="mine-row">
+                  <label class="practiced"><input type="checkbox" data-practiced${m.practiced ? ' checked' : ''} /> Practiced</label>
+                  <button type="button" class="notes-btn" data-notes-open aria-expanded="${m.notes ? 'true' : 'false'}">My notes</button>
+                </div>
+                <label class="notes"${m.notes ? '' : ' hidden'}>My notes
+                  <textarea data-notes rows="2" maxlength="600" placeholder="e.g. breathe after “Lord”; the low note in line 2">${esc(m.notes)}</textarea>
+                </label>
+              </div>
+            </div>
+          </details>`;
+      }
+
+      function partsHtml(parts, opts) {
+        return parts.map(p => {
+          const cards = p.songIds.map(id => card(id, opts));
+          const word = p.join === 'or' ? 'or' : 'and';
+          return `<div class="part"><p class="moment">${esc(p.moment)}</p>${cards.join(`<p class="joiner">${word}</p>`)}</div>`;
+        }).join('');
+      }
+
+      // ── Which Sunday ──────────────────────────────────────────────
+      function pickSunday() {
+        const i = sundays.findIndex(s => s.date >= today);
+        const next = addDays(today, (7 - dateOf(today).getDay()) % 7); // this coming Sunday (today, if Sunday)
+        if (i === -1) {
+          return { sunday: sundays[sundays.length - 1] || null, note: `The songs for ${short(next)} aren’t in yet. Here is the last Sunday with songs.` };
+        }
+        const s = sundays[i];
+        return { sunday: s, note: s.date > next ? `The songs for ${short(next)} aren’t in yet. Here is the next Sunday with songs.` : '' };
+      }
+
+      // ── This week's plan ──────────────────────────────────────────
+      // The days from today to the day before Sunday (or just today, on the
+      // Sunday). The Sunday's new songs that weren't ticked before today are
+      // shared out over those days, doubled up when days are short; each day
+      // also reviews one song you know or a Mass part, the same one all day.
+      function plan(sunday) {
+        if (!sunday || today > sunday.date) return [];
+        const last = sunday.date === today ? today : addDays(sunday.date, -1);
+        const days = [];
+        for (let k = today; k <= last; k = addDays(k, 1)) days.push(k);
+        const newIds = songsOf(sunday).filter(id => isNew(id, sunday));
+        const learn = newIds.filter(id => { const m = mine(id); return !(m.practiced && m.on && m.on < today); });
+        const pool = [...songsOf(sunday).filter(id => !isNew(id, sunday)), ...massIdsOf(seasonFor(sunday.date))];
+        const n = days.length;
+        const L = learn.length;
+        return days.map((k, i) => ({
+          key: k,
+          learn: learn.slice(Math.ceil((i * L) / n), Math.ceil(((i + 1) * L) / n)),
+          review: pool.length ? pool[((dayNo(k) % pool.length) + pool.length) % pool.length] : null,
+          runThrough: newIds.length > 0,
+        }));
+      }
+
+      const songLink = id => {
+        const s = songs[id];
+        const tick = mine(id).practiced ? ' <span class="done-mark" aria-label="practiced">✓</span>' : '';
+        return `<a href="#song-${esc(id)}">${esc(s ? s.title : id)}</a>${tick}`;
+      };
+
+      function renderPlan() {
+        const days = plan(main);
+        $('plan-section').hidden = !days.length;
+        $('plan').innerHTML = days.map(d => {
+          const learn = d.learn.length
+            ? `Learn: ${d.learn.map(songLink).join(', ')}`
+            : (d.runThrough ? 'Run through this week’s new songs' : 'Sing through this Sunday’s songs');
+          const review = d.review ? `<br>Review: ${songLink(d.review)}` : '';
+          return `<li class="${d.key === today ? 'is-today' : ''}"><span class="d">${esc(short(d.key))}</span>${learn}${review}</li>`;
+        }).join('');
+
+        const t = days.find(d => d.key === today);
+        $('today').hidden = !t;
+        if (t) {
+          const items = [];
+          if (t.learn.length) {
+            for (const id of t.learn) items.push(`<li><span>New &middot; ${esc(momentOf(id, main))}</span>${songLink(id)}</li>`);
+          } else {
+            items.push(`<li><span>New songs</span>${t.runThrough ? 'Run through this week’s new songs' : 'No new songs this week'}</li>`);
+          }
+          if (t.review) items.push(`<li><span>Review &middot; ${esc(momentOf(t.review, main))}</span>${songLink(t.review)}</li>`);
+          $('today-label').innerHTML = `Today &middot; ${esc(short(today))}`;
+          $('today-list').innerHTML = items.join('');
+        }
+      }
+
+      // ── The page ──────────────────────────────────────────────────
+      function render() {
+        const picked = pickSunday();
+        main = picked.sunday;
+        $('songbook-credit').textContent = data.songbook ? `Numbers are from the ${data.songbook}.` : '';
+        if (!main) {
+          $('sunday-name').textContent = 'No Sundays yet';
+          $('songs').innerHTML = '<p class="notice">No songs have been added yet.</p>';
+          renderLibrary();
+          return;
+        }
+        $('sunday-name').textContent = main.name;
+        $('sunday-date').textContent = long(main.date) + (main.date === today ? ' · today' : '');
+        $('heads-up').hidden = !picked.note;
+        $('heads-up').textContent = picked.note;
+        $('flags').innerHTML = (main.flags && main.flags.length)
+          ? `<div class="flags"><b>To confirm</b><ul>${main.flags.map(f => `<li>${esc(f)}</li>`).join('')}</ul></div>` : '';
+
+        $('songs').innerHTML = partsHtml(main.parts, { sunday: main, anchor: true });
+
+        const season = seasonFor(main.date);
+        $('mass-section').hidden = !season;
+        if (season) {
+          const list = season.playlistId
+            ? `<p><a class="yt" href="https://www.youtube.com/playlist?list=${encodeURIComponent(season.playlistId)}" target="_blank" rel="noopener">The whole ${esc(season.setting)} on YouTube &rsaquo;</a></p>` : '';
+          $('mass').innerHTML = `
+            <p class="lead">${esc(season.season)}: ${esc(season.setting)}${season.credit ? ` (${esc(season.credit)})` : ''}. ${esc(season.note || '')}</p>
+            ${partsHtml(season.parts, { anchor: true })}${list}`;
+        }
+
+        // Other Sundays: the ones still to come, then the past ones folded away.
+        const others = sundays.filter(s => s !== main);
+        const ahead = others.filter(s => s.date > main.date);
+        const past = others.filter(s => s.date < main.date).reverse();
+        const foldSunday = s => `<details class="sunday" data-date="${esc(s.date)}"><summary><span>${esc(s.name)}<small>${esc(short(s.date))}</small></span></summary><div class="inner">${s.flags && s.flags.length ? `<div class="flags"><b>To confirm</b><ul>${s.flags.map(f => `<li>${esc(f)}</li>`).join('')}</ul></div>` : ''}${partsHtml(s.parts, { sunday: s })}</div></details>`;
+        $('others-section').hidden = !others.length;
+        $('others').innerHTML = ahead.map(foldSunday).join('') +
+          (past.length ? `<details class="past"><summary><span>Past Sundays<small>${past.length}</small></span></summary><div class="inner">${past.map(foldSunday).join('')}</div></details>` : '');
+
+        renderPlan();
+        renderLibrary();
+      }
+
+      // ── Song library ──────────────────────────────────────────────
+      const fold = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’']/g, "'").toLowerCase();
+      function renderLibrary() {
+        const massOf = {};
+        for (const season of data.massParts || []) for (const id of massIdsOf(season)) massOf[id] = season;
+        const ids = Object.keys(songs).sort((a, b) => songs[a].title.localeCompare(songs[b].title));
+        $('library').innerHTML = ids.map(id => {
+          const s = songs[id];
+          const when = sung[id] ? `Sung ${sung[id].map(short).join('; ')}` : '';
+          const season = massOf[id];
+          const where = [season ? `Mass part: ${season.season} (${season.setting})` : '', when].filter(Boolean).join(' · ');
+          const hay = fold(`${s.title} ${s.credit} ${s.songbookNo || ''} #${s.songbookNo || ''}`);
+          return card(id, { lib: { where, hay } });
+        }).join('');
+        filterLibrary();
+      }
+      function filterLibrary() {
+        const q = fold($('search').value.trim());
+        let shown = 0;
+        for (const d of $('library').querySelectorAll('details.lib')) {
+          const hit = !q || q.split(/\s+/).every(w => d.dataset.hay.includes(w.replace(/^#/, '')));
+          d.hidden = !hit;
+          if (hit) shown++;
+        }
+        const total = Object.keys(songs).length;
+        $('lib-count').textContent = q ? `${shown} of ${total} songs` : `${total} songs`;
+      }
+      $('search').addEventListener('input', filterLibrary);
+
+      // ── Ticks and notes ───────────────────────────────────────────
+      const copiesOf = id => document.querySelectorAll(`[data-song="${CSS.escape(id)}"]`);
+      const noteTimers = {};
+      document.addEventListener('change', e => {
+        const box = e.target.closest('[data-practiced]');
+        if (!box) return;
+        const id = box.closest('[data-song]').dataset.song;
+        saveMine(id, { practiced: box.checked, on: box.checked ? today : null });
+        for (const c of copiesOf(id)) {
+          c.querySelector('[data-practiced]').checked = box.checked;
+          c.querySelector('[data-done]').hidden = !box.checked;
+        }
+        renderPlan();
+      });
+      document.addEventListener('input', e => {
+        const area = e.target.closest('[data-notes]');
+        if (!area) return;
+        const id = area.closest('[data-song]').dataset.song;
+        clearTimeout(noteTimers[id]);
+        noteTimers[id] = setTimeout(() => {
+          saveMine(id, { notes: area.value.slice(0, 600) });
+          for (const c of copiesOf(id)) { const other = c.querySelector('[data-notes]'); if (other !== area) other.value = area.value; }
+        }, 300);
+      });
+      // "My notes" opens the note box (it's open already when there's a note).
+      document.addEventListener('click', e => {
+        const b = e.target.closest('[data-notes-open]');
+        if (!b) return;
+        const box = b.closest('.mine').querySelector('label.notes');
+        const open = box.hidden;
+        box.hidden = !open;
+        b.setAttribute('aria-expanded', String(open));
+        if (open) box.querySelector('textarea').focus();
+      });
+      // On a phone, the metronome bar steps aside while the keyboard is up.
+      const typingField = el => el && el.matches && el.matches('textarea, input[type="search"]');
+      if (window.matchMedia && matchMedia('(pointer: coarse)').matches) {
+        document.addEventListener('focusin', e => { if (typingField(e.target)) document.body.classList.add('typing'); });
+        document.addEventListener('focusout', e => { if (typingField(e.target)) document.body.classList.remove('typing'); });
+      }
+
+      // ── Videos: YouTube loads only when one is tapped ─────────────
+      document.addEventListener('click', e => {
+        const btn = e.target.closest('[data-play]');
+        if (!btn || !window.mcChoirPlayer) return;
+        window.mcChoirPlayer.open(btn.closest('.video'), btn.dataset.play, btn.dataset.title);
+      });
+      // A song folded away takes its player with it.
+      document.addEventListener('toggle', e => {
+        const d = e.target;
+        const p = window.mcChoirPlayer && window.mcChoirPlayer.current;
+        if (d.tagName === 'DETAILS' && !d.open && p && d.contains(p.host)) window.mcChoirPlayer.close();
+      }, true);
+
+      // ── Practice tools ────────────────────────────────────────────
+      function tools() {
+        const T = window.mcChoirTools;
+        if (!T) return;
+        const saved = store.get('choir.tools') || {};
+        const clamp = (v, lo, hi, d) => (Number.isFinite(v) ? Math.min(hi, Math.max(lo, Math.round(v))) : d);
+        T.metronome.bpm = clamp(saved.bpm, 40, 160, 72);
+        T.metronome.beats = [2, 3, 4, 6].includes(saved.beats) ? saved.beats : 4;
+        T.warmup.bpm = clamp(saved.wbpm, 50, 120, 80);
+        // Your part (soprano, alto, tenor, bass) sets the warm-up's and the
+        // held note's notes. Until one is chosen, those two tools wait.
+        let part = Object.prototype.hasOwnProperty.call(T.PARTS, saved.part) ? saved.part : null;
+        if (part) {
+          T.warmup.setRange(T.PARTS[part].low, T.PARTS[part].high);
+          T.drone.midi = clamp(saved.note, 36, 79, T.PARTS[part].low);
+        }
+        const keep = () => store.set('choir.tools', { bpm: T.metronome.bpm, beats: T.metronome.beats, wbpm: T.warmup.bpm, part, note: T.drone.midi });
+        const say = msg => { $('tool-status').textContent = msg; };
+        const noSound = 'This browser can’t make sounds here.';
+
+        const tempo = document.querySelector('.tempo');
+        const showBpm = () => {
+          $('bpm').textContent = T.metronome.bpm;
+          $('bpm-big').firstChild.textContent = T.metronome.bpm;
+          $('bpm-range').value = T.metronome.bpm;
+          tempo.setAttribute('aria-label', `Metronome: ${T.metronome.bpm} beats a minute. More settings`);
+        };
+        const dots = () => {
+          $('beat-dots').innerHTML = Array.from({ length: T.metronome.beats }, (_, i) => `<i class="${i === 0 ? 'first' : ''}"></i>`).join('');
+          for (const b of document.querySelectorAll('[data-beats]')) b.setAttribute('aria-pressed', String(Number(b.dataset.beats) === T.metronome.beats));
+        };
+        const warmDots = () => { $('warm-dots').innerHTML = T.warmup.pattern.map(() => '<i></i>').join(''); };
+        const showW = () => { $('wbpm').firstChild.textContent = T.warmup.bpm; };
+        const showNote = () => { $('note').firstChild.textContent = T.noteName(T.drone.midi); };
+        const showPart = () => {
+          for (const b of document.querySelectorAll('[data-part]')) b.setAttribute('aria-pressed', String(b.dataset.part === part));
+          for (const el of document.querySelectorAll('[data-need-part]')) el.hidden = Boolean(part);
+          for (const el of document.querySelectorAll('[data-has-part]')) el.hidden = !part;
+          const p = part && T.PARTS[part];
+          $('warm-range').textContent = p ? `, from ${T.noteName(p.low)} up to ${T.noteName(p.high)}` : '';
+          if (!T.warmup.running) $('warm-status').textContent = `${T.warmup.rounds.length} rounds, about two minutes.`;
+        };
+        showBpm(); dots(); warmDots(); showW(); showNote(); showPart();
+
+        T.metronome.onBeat = beat => {
+          const all = $('beat-dots').children;
+          for (let i = 0; i < all.length; i++) all[i].classList.toggle('on', i === beat);
+        };
+        T.warmup.onNote = ev => {
+          const all = $('warm-dots').children;
+          for (let i = 0; i < all.length; i++) all[i].classList.toggle('on', i === ev.n);
+          $('warm-status').textContent = `Round ${ev.round + 1} of ${T.warmup.rounds.length} · starts on ${T.noteName(ev.root)} · this note ${T.noteName(ev.midi)}`;
+        };
+        const warmStopped = msg => {
+          setBtn('warm', false);
+          for (const i of $('warm-dots').children) i.classList.remove('on');
+          $('warm-status').textContent = msg;
+        };
+        T.warmup.onEnd = () => warmStopped('Done. Well sung!');
+        const setBtn = (t, on) => {
+          const b = document.querySelector(`[data-t="${t}"]`);
+          b.setAttribute('aria-pressed', String(on));
+          if (t === 'metro') {
+            b.innerHTML = on ? `${HALT}<span>Stop</span>` : `${GO}<span>Start metronome</span>`;
+            $('metro').classList.toggle('running', on);
+          } else {
+            b.textContent = on ? 'Stop' : (t === 'drone' ? 'Play' : 'Start');
+          }
+        };
+        setBtn('metro', false);
+        const setBpm = v => { T.metronome.bpm = Math.min(160, Math.max(40, v)); showBpm(); keep(); };
+        const more = open => {
+          $('metro-more').hidden = !open;
+          tempo.setAttribute('aria-expanded', String(open));
+        };
+
+        $('bpm-range').addEventListener('input', e => setBpm(Number(e.target.value)));
+        document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('metro-more').hidden) { more(false); tempo.focus(); } });
+        // The warm-up and the held note sound only while their tab is open.
+        document.addEventListener('choir:tab', e => {
+          if (e.detail === 'warm') return;
+          if (T.warmup.running) { T.warmup.stop(); warmStopped('Stopped.'); }
+          if (T.drone.running) { T.drone.stop(); setBtn('drone', false); }
+        });
+        document.addEventListener('click', e => {
+          const choice = e.target.closest('[data-part]');
+          if (choice && T.PARTS[choice.dataset.part]) {
+            if (choice.dataset.part === part) return;
+            part = choice.dataset.part;
+            const p = T.PARTS[part];
+            if (T.warmup.running) warmStopped(`${T.warmup.rounds.length} rounds, about two minutes.`);
+            T.warmup.setRange(p.low, p.high);   // stops a warm-up that was playing
+            T.drone.setMidi(p.low);             // a held note playing glides to the new part's note
+            showNote(); showPart(); keep();
+            return;
+          }
+          const b = e.target.closest('[data-t], [data-beats]');
+          if (!b) return;
+          if (b.dataset.beats) {
+            T.metronome.beats = Number(b.dataset.beats);
+            T.metronome._beat = 0;
+            dots(); keep();
+            return;
+          }
+          switch (b.dataset.t) {
+            case 'more': more($('metro-more').hidden); break;
+            case 'bpm-down': setBpm(T.metronome.bpm - 1); break;
+            case 'bpm-up': setBpm(T.metronome.bpm + 1); break;
+            case 'tap': { const v = T.tapTempo(); if (v) { setBpm(v); say(''); } else say('Keep tapping on the beat…'); break; }
+            case 'metro':
+              if (T.metronome.running) { T.metronome.stop(); setBtn('metro', false); for (const i of $('beat-dots').children) i.classList.remove('on'); }
+              else if (T.metronome.start()) { setBtn('metro', true); say(''); } else say(noSound);
+              break;
+            case 'wbpm-down': T.warmup.bpm = Math.max(50, T.warmup.bpm - 4); showW(); keep(); break;
+            case 'wbpm-up': T.warmup.bpm = Math.min(120, T.warmup.bpm + 4); showW(); keep(); break;
+            case 'warm':
+              if (T.warmup.running) { T.warmup.stop(); warmStopped('Stopped.'); }
+              else if (T.warmup.start()) { setBtn('warm', true); say(''); } else say(noSound);
+              break;
+            case 'note-down': T.drone.setMidi(T.drone.midi - 1); showNote(); keep(); break;
+            case 'note-up': T.drone.setMidi(T.drone.midi + 1); showNote(); keep(); break;
+            case 'drone':
+              if (T.drone.running) { T.drone.stop(); setBtn('drone', false); }
+              else if (T.drone.start()) { setBtn('drone', true); say(''); } else say(noSound);
+              break;
+            default:
+          }
+        });
+      }
+
+      // ── Start ─────────────────────────────────────────────────────
+      function ready(fn) {
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn, { once: true });
+        else fn();
+      }
+      // The address may name a tab (#library, #warm-up, #guide).
+      const hashTab = Object.keys(TABS).find(k => TABS[k] && TABS[k] === location.hash);
+      if (hashTab) selectTab(hashTab);
+      // Asked fresh each visit (no-cache): a Sunday added this morning shows at once.
+      fetch('/choir/songs.json', { cache: 'no-cache' })
+        .then(r => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+        .then(d => {
+          data = d;
+          for (const s of d.songs) songs[s.id] = s;
+          sundays = d.sundays.slice().sort((a, b) => (a.date < b.date ? -1 : 1));
+          for (const s of sundays) for (const id of songsOf(s)) (sung[id] = sung[id] || []).push(s.date);
+          ready(() => {
+            render();
+            // …or a song (#song-…): open its card.
+            if (/^#song-[\w-]+$/.test(location.hash)) showSong(location.hash.slice(6));
+          });
+        })
+        .catch(() => {
+          ready(() => { $('songs').innerHTML = '<p class="notice">The songs couldn’t be loaded just now. Please try again in a moment.</p>'; });
+        });
+      ready(tools);
+    })();
+  </script>
+</body>
+</html>

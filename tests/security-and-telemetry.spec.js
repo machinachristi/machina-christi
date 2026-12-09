@@ -29,6 +29,7 @@ const TYPES = {
   '.ico': 'image/x-icon',
   '.txt': 'text/plain',
   '.xml': 'application/xml',
+  '.webmanifest': 'application/manifest+json',
 };
 
 // Every page except Eden, which has its own test (it needs its intro dismissed).
@@ -50,7 +51,18 @@ const PAGES = [
   '/pray/hail-mary.html',
   '/search.html',
   '/workshop.html',
+  '/choir/',
 ];
+
+// The headers Azure sends for a path: the global ones, with the headers of
+// the first route that matches on top (a route's header wins over a global
+// one of the same name). Choir practice uses this for its own policy, which
+// lets in YouTube's player.
+function headersFor(pathname) {
+  const h = { ...config.globalHeaders };
+  const route = config.routes.find(r => new RegExp(`^${r.route.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')}$`, 'i').test(pathname));
+  return route && route.headers ? { ...h, ...route.headers } : h;
+}
 
 // Serve the repo as the live site, with production's headers; capture what
 // telemetry would send, every CSP violation (in any frame), and any request
@@ -87,7 +99,8 @@ async function asLiveSite(page) {
   });
 
   await page.route(`${LIVE}/**`, route => {
-    let rel = decodeURIComponent(new URL(route.request().url()).pathname);
+    const pathname = new URL(route.request().url()).pathname;
+    let rel = decodeURIComponent(pathname);
     if (rel.endsWith('/')) rel += 'index.html';
     const file = path.join(ROOT, rel);
     if (!file.startsWith(ROOT + path.sep) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
@@ -95,7 +108,7 @@ async function asLiveSite(page) {
     }
     return route.fulfill({
       status: 200,
-      headers: { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream', ...config.globalHeaders },
+      headers: { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream', ...headersFor(pathname) },
       body: fs.readFileSync(file),
     });
   });
@@ -170,6 +183,16 @@ test.describe('security headers', () => {
     expect(h['X-Frame-Options']).toBe('SAMEORIGIN');
     expect(h['X-Content-Type-Options']).toBe('nosniff');
     expect(h['Permissions-Policy']).toContain('camera=()');
+  });
+
+  test('only choir practice widens the policy, and only for YouTube’s player', () => {
+    const global = config.globalHeaders['Content-Security-Policy'];
+    const widened = config.routes.filter(r => r.headers && 'Content-Security-Policy' in r.headers).map(r => r.route);
+    expect(widened).toEqual(['/choir*']);
+    expect(headersFor('/choir/')['Content-Security-Policy']).toBe(global
+      .replace(/(script-src [^;]*)/, '$1 https://www.youtube.com')
+      .replace(/(frame-src [^;]*)/, '$1 https://www.youtube-nocookie.com https://www.youtube.com'));
+    for (const p of PAGES.filter(x => !x.startsWith('/choir'))) expect(headersFor(p)['Content-Security-Policy'], p).toBe(global);
   });
 
   for (const p of PAGES) {
