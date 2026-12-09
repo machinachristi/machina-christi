@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <!-- Like Cantate itself: search engines are asked not to list it (for now). -->
+  <meta name="robots" content="noindex" />
+  <meta name="color-scheme" content="dark light" />
+  <meta name="theme-color" content="#0b0a08" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#f6efdf" media="(prefers-color-scheme: light)" />
+  <meta name="description" content="About Cantate: where its name comes from, why singing is prayer, and how it is made." />
+  <link rel="manifest" href="/choir/manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="/choir/icon.svg" />
+  <link rel="apple-touch-icon" href="/choir/icon-180.png" />
+  <title>Cantate · About · Machina Christi</title>
+  <script>
+    // As on Cantate: the colour of the coming Sunday (today, on a Sunday).
+    (() => {
+      const d = new Date();
+      d.setDate(d.getDate() + ((7 - d.getDay()) % 7));
+      const p = n => String(n).padStart(2, '0');
+      document.documentElement.dataset.seasonDate = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+    })();
+  </script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    /* Cantate's own look, dark and light. */
+    :root {
+      color-scheme: dark;
+      --bg:     #0b0a08;
+      --ink:    #ecdcb0;
+      --muted:  rgba(236, 220, 176, 0.74);
+      --gold:   #d4ae3a;
+      --line:   rgba(201, 162, 39, 0.3);
+      --line-strong: rgba(201, 162, 39, 0.55);
+      --wash:   rgba(201, 162, 39, 0.08);
+      --press:  rgba(201, 162, 39, 0.2);
+      --glow:   rgba(201, 162, 39, 0.07);
+      --season: 201, 162, 39;   /* gold, until the season script says otherwise */
+      --season-ink: var(--gold);
+      --serif:  "Iowan Old Style", Palatino, "Palatino Linotype", "Book Antiqua", Georgia, serif;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        color-scheme: light;
+        --bg:     #f6efdf;
+        --ink:    #2c2416;
+        --muted:  #5c4f3b;
+        --gold:   #7a5a08;
+        --line:   rgba(122, 90, 8, 0.3);
+        --line-strong: rgba(122, 90, 8, 0.6);
+        --wash:   rgba(122, 90, 8, 0.07);
+        --press:  rgba(122, 90, 8, 0.16);
+        --glow:   rgba(201, 162, 39, 0.12);
+      }
+    }
+    /* The coming Sunday's colour, as on Cantate (see the notes there). */
+    html[data-season] { --glow: rgba(var(--season), 0.11); }
+    html[data-season-color="green"]  { --season-ink: rgb(120, 178, 116); }
+    html[data-season-color="violet"] { --season-ink: rgb(170, 138, 218); }
+    html[data-season-color="rose"]   { --season-ink: rgb(226, 150, 178); }
+    html[data-season-color="white"]  { --season-ink: rgb(238, 232, 214); }
+    html[data-season-color="red"]    { --season-ink: rgb(232, 124, 112); }
+    @media (prefers-color-scheme: light) {
+      html[data-season] { --glow: rgba(var(--season), 0.1); }
+      html[data-season-color="green"]  { --season-ink: rgb(46, 100, 44); }
+      html[data-season-color="violet"] { --season-ink: rgb(98, 62, 150); }
+      html[data-season-color="rose"]   { --season-ink: rgb(146, 58, 94); }
+      html[data-season-color="white"]  { --season-ink: var(--gold); }
+      html[data-season-color="red"]    { --season-ink: rgb(150, 40, 32); }
+    }
+
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      min-height: 100dvh;
+      background: radial-gradient(120% 50% at 50% 0%, var(--glow), transparent 60%), var(--bg);
+      background-attachment: fixed;
+      color: var(--ink);
+      font-family: var(--serif);
+      font-size: 18px;
+      line-height: 1.7;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .stars {
+      position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0.55;
+      background:
+        radial-gradient(1.5px 1.5px at 20% 30%, rgba(232, 213, 163, 0.28), transparent),
+        radial-gradient(1px 1px at 75% 25%, rgba(232, 213, 163, 0.2), transparent),
+        radial-gradient(1.5px 1.5px at 60% 70%, rgba(232, 213, 163, 0.24), transparent),
+        radial-gradient(1px 1px at 35% 80%, rgba(232, 213, 163, 0.16), transparent);
+    }
+    @media (prefers-color-scheme: light) { .stars { display: none; } }
+
+    .wrap {
+      max-width: 620px;
+      margin: 0 auto;
+      padding: max(22px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(56px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+    }
+    .back {
+      display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; margin: -10px 0 2em;
+      font-size: 14px; letter-spacing: 0.2em; color: var(--muted); text-decoration: none;
+    }
+    .back:hover, .back:focus-visible { color: var(--gold); }
+
+    h1 { font-weight: normal; font-size: clamp(28px, 7.4vw, 36px); letter-spacing: 0.26em; text-transform: uppercase; line-height: 1.25; color: var(--gold); }
+    h1::after { content: ""; display: block; width: 72px; height: 1px; margin: 0.7em 0 1.1em; background: linear-gradient(90deg, var(--line-strong), transparent); }
+    h2 {
+      font-weight: normal; font-size: 14px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold);
+      margin: 2.6em 0 1.1em; padding-bottom: 0.8em; border-bottom: 1px solid var(--line);
+    }
+    p { margin-bottom: 1em; max-width: 62ch; }
+    p a, figcaption a { color: inherit; text-underline-offset: 3px; }
+    /* LORD, in small capitals as the Bible prints it (read aloud as "Lord"). */
+    .sc { text-transform: uppercase; font-size: 0.8em; letter-spacing: 0.04em; }
+
+    /* Scripture and the Church's words, set apart, edged in the season's colour. */
+    figure { margin: 0 0 1.4em; max-width: 62ch; }
+    blockquote { font-style: italic; font-size: 19px; color: var(--ink); border-left: 2px solid var(--season-ink); padding-left: 1.1em; }
+    figcaption { font-size: 15px; color: var(--muted); padding-left: calc(1.1em + 2px); margin-top: 0.4em; }
+    figcaption a { display: inline-block; padding: 10px 0; margin: -10px 0; }  /* a full thumb tall */
+
+    a.enter {
+      display: inline-flex; align-items: center; min-height: 48px; margin-top: 0.4em; padding: 0 30px;
+      font-size: 15px; letter-spacing: 0.2em; text-transform: uppercase; text-decoration: none;
+      color: var(--gold); background: var(--wash); border: 1px solid var(--line-strong); border-radius: 999px;
+    }
+    a.enter:hover, a.enter:focus-visible { background: var(--press); border-color: var(--gold); }
+    .back:focus-visible, a.enter:focus-visible, p a:focus-visible, figcaption a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  </style>
+  <script src="/assets/telemetry.js" async></script>
+  <script src="/assets/season.js?v=2" defer></script>
+  <script src="/assets/back.js?v=1" defer></script>
+</head>
+<body>
+  <div class="stars" aria-hidden="true"></div>
+  <div class="wrap">
+    <a class="back" href="/choir/" data-back>&lsaquo; cantate</a>
+    <h1>Cantate</h1>
+    <p>Cantate is a place to learn the songs sung at Mass, a few minutes at a time: this Sunday&rsquo;s songs in the order they&rsquo;re sung, a video for each to sing along with (slower, or round and round one hard phrase), a metronome, and a warm-up for your voice. For anyone who sings, or would like to.</p>
+    <p><a class="enter" href="/choir/">open the songs</a></p>
+
+    <h2>The name</h2>
+    <figure>
+      <blockquote>Sing to the <span class="sc">Lord</span> a new song; sing to the <span class="sc">Lord</span>, all the earth.</blockquote>
+      <figcaption>&mdash; <a href="https://bible.usccb.org/bible/psalms/96" target="_blank" rel="noopener">Psalm 96:1</a></figcaption>
+    </figure>
+    <p><i lang="la">Cantate</i> is the psalm&rsquo;s first word in Latin: <i>sing!</i></p>
+
+    <h2>Singing is prayer</h2>
+    <figure>
+      <blockquote>He who sings prays twice.</blockquote>
+      <figcaption>&mdash; <a href="https://www.vatican.va/content/catechism/en/part_two/section_one/chapter_two/article_1/ii_how_is_the_liturgy_celebrated.html" target="_blank" rel="noopener">Catechism of the Catholic Church, 1156</a></figcaption>
+    </figure>
+    <p>Learning a song is getting a prayer ready. In a choir, in the pews or alone, it is the same gift: praise, with the voice God gave you.</p>
+
+    <h2>How it is made</h2>
+    <p>The Sunday songs follow one choir&rsquo;s list, so yours may sing others; the warm-up, the metronome and the guide work for any song. Numbers are from the English Missal Songbook 2021&ndash;2023. Only titles, composers, numbers and video links are kept: never the words of a song.</p>
+    <p>A video loads only when you tap it. Where a link was missing or wrong, Claude, an AI, found one: those say &ldquo;Found by Claude, confirm at rehearsal&rdquo;. Your ticks and notes stay on your phone; nothing about them is sent anywhere.</p>
+  </div>
+</body>
+</html>

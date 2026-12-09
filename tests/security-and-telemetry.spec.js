@@ -52,6 +52,7 @@ const PAGES = [
   '/search.html',
   '/workshop.html',
   '/choir/',
+  '/choir/about.html',
 ];
 
 // The headers Azure sends for a path: the global ones, with the headers of

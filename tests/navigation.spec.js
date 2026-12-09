@@ -109,6 +109,7 @@ test.describe('arriving from outside, back leads to the page\'s room', () => {
     ['/workshop.html', 'build.html', '‹ build'],
     ['/logos.html', 'build.html', '‹ build'],
     ['/choir/', '/build.html', '‹ build'],
+    ['/choir/about.html', '/choir/', '‹ cantate'],
     ['/search.html', 'index.html', '‹ home'],
     ['/about-logos.html', 'about.html', '‹ about'],
     ['/build.html', 'index.html', '‹ home'],
