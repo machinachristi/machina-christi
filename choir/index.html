@@ -8,7 +8,7 @@
   <meta name="color-scheme" content="dark light" />
   <meta name="theme-color" content="#0b0a08" media="(prefers-color-scheme: dark)" />
   <meta name="theme-color" content="#f6efdf" media="(prefers-color-scheme: light)" />
-  <meta name="description" content="Cantate, choir practice: the coming Sunday's songs, a weekly plan, a metronome and a warm-up for your part." />
+  <meta name="description" content="Cantate: learn the songs of Sunday Mass, a few minutes at a time, in the order they’re sung, with a metronome and a warm-up for your voice." />
   <!-- Opens like an app from the home screen. -->
   <link rel="manifest" href="/choir/manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="/choir/icon.svg" />
@@ -17,9 +17,22 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Cantate" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Cantate · choir practice</title>
+  <title>Cantate · Machina Christi</title>
+  <script>
+    // The page wears the colour of the Sunday it prepares for, not today's:
+    // season.js (below) follows <html data-season-date>. Until the songs are
+    // in, that's the coming Sunday (today, on a Sunday); then it's the Sunday
+    // on show.
+    (() => {
+      const d = new Date();
+      d.setDate(d.getDate() + ((7 - d.getDay()) % 7));
+      const p = n => String(n).padStart(2, '0');
+      document.documentElement.dataset.seasonDate = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+    })();
+  </script>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
+    [hidden] { display: none !important; }
 
     /* The site's look: near-black ground, gold, a book serif. */
     :root {
@@ -35,10 +48,11 @@
       --press:     rgba(201, 162, 39, 0.2);
       --new:       #9fd08a;
       --found:     #f0b85a;
-      --glow:      rgba(120, 100, 150, 0.16);
+      --glow:      rgba(201, 162, 39, 0.07);  /* the Sunday's colour replaces it, below */
+      --season-ink: var(--gold);
       --shadow:    rgba(0, 0, 0, 0.45);
       --serif:     "Iowan Old Style", Palatino, "Palatino Linotype", "Book Antiqua", Georgia, serif;
-      /* Room for the tabs pinned at the top when a card is scrolled to. */
+      /* Room for the tabs pinned at the top when a song is scrolled to. */
       --under-tabs: calc(env(safe-area-inset-top) + 100px);
     }
     /* Light: the same gold look in cream and ink, when the phone is in light mode. */
@@ -61,6 +75,25 @@
       }
     }
 
+    /* The Church's season, as on every page of the site: season.js draws a thin
+       glow along the top in the liturgical colour and names it on <html>.
+       Here it also tints the light at the top of the page, and the words under
+       the name, in a shade of that colour dark or light enough to read. */
+    html[data-season] { --glow: rgba(var(--season), 0.11); }
+    html[data-season-color="green"]  { --season-ink: rgb(120, 178, 116); }
+    html[data-season-color="violet"] { --season-ink: rgb(170, 138, 218); }
+    html[data-season-color="rose"]   { --season-ink: rgb(226, 150, 178); }
+    html[data-season-color="white"]  { --season-ink: rgb(238, 232, 214); }
+    html[data-season-color="red"]    { --season-ink: rgb(232, 124, 112); }
+    @media (prefers-color-scheme: light) {
+      html[data-season] { --glow: rgba(var(--season), 0.1); }
+      html[data-season-color="green"]  { --season-ink: rgb(46, 100, 44); }
+      html[data-season-color="violet"] { --season-ink: rgb(98, 62, 150); }
+      html[data-season-color="rose"]   { --season-ink: rgb(146, 58, 94); }
+      html[data-season-color="white"]  { --season-ink: var(--gold); }  /* white on cream: gold instead */
+      html[data-season-color="red"]    { --season-ink: rgb(150, 40, 32); }
+    }
+
     html { -webkit-text-size-adjust: 100%; }
     body {
       min-height: 100dvh;
@@ -75,6 +108,16 @@
     /* Opened from the home screen, the phone's clock sits over the top of the
        page: a strip of the page's own ground keeps it readable. */
     body::before { content: ""; position: fixed; z-index: 20; top: 0; left: 0; right: 0; height: env(safe-area-inset-top); background: var(--bg); }
+    /* A few faint stars, as on Build and Logos (gone on cream). */
+    .stars {
+      position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0.55;
+      background:
+        radial-gradient(1.5px 1.5px at 20% 30%, rgba(232, 213, 163, 0.28), transparent),
+        radial-gradient(1px 1px at 75% 25%, rgba(232, 213, 163, 0.2), transparent),
+        radial-gradient(1.5px 1.5px at 60% 70%, rgba(232, 213, 163, 0.24), transparent),
+        radial-gradient(1px 1px at 35% 80%, rgba(232, 213, 163, 0.16), transparent);
+    }
+    @media (prefers-color-scheme: light) { .stars { display: none; } }
     button, input, textarea { font: inherit; color: inherit; }
     a { color: var(--gold); }
     .wrap {
@@ -94,10 +137,11 @@
     .back:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
     /* The name, as Logos wears its own. */
     h1 { font-weight: normal; font-size: clamp(28px, 7.4vw, 36px); letter-spacing: 0.26em; text-transform: uppercase; line-height: 1.25; color: var(--gold); }
-    .subtitle { display: block; font-size: 18px; color: var(--muted); }
+    /* "Sing to the Lord": Psalm 96, the psalm the name comes from. */
+    .subtitle { font-size: clamp(18px, 5vw, 21px); font-style: italic; color: var(--season-ink); }
     .subtitle::after { content: ""; display: block; width: 72px; height: 1px; margin: 10px 0 2px; background: linear-gradient(90deg, var(--line-strong), transparent); }
 
-    /* ── Tabs: Sunday · Library · Warm-up · Guide (as on Logos) ─── */
+    /* ── Tabs: Sunday · Songs · Voice · Guide (as on Logos) ─────── */
     /* They stay pinned at the top, so any tab is one tap away. */
     .tabs-wrap { position: sticky; z-index: 8; top: env(safe-area-inset-top); margin: 8px -16px 0; padding: 8px 16px; background: var(--bg); }
     .tabs { display: flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 16px; background: var(--wash); }
@@ -112,9 +156,10 @@
     /* ── The Sunday ─────────────────────────────────────────────── */
     .sunday-name {
       font-weight: normal; font-size: clamp(26px, 7.2vw, 34px); line-height: 1.2; color: var(--gold);
-      letter-spacing: normal; text-transform: none; margin: 6px 0 2px; padding: 0; border: 0;
+      letter-spacing: normal; text-transform: none; margin: 4px 0 0; padding: 0; border: 0;
     }
-    .when { font-size: 19px; color: var(--ink); }
+    .sun-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; }
+    .when { font-size: 18px; color: var(--ink); }
     .heads-up { margin-top: 10px; font-size: 16px; color: var(--muted); font-style: italic; }
 
     h2 {
@@ -129,11 +174,18 @@
     }
     h3 { font-weight: normal; }
     .tool > p, .guide p, .guide li { color: var(--ink); }
-    .lead { font-size: 16px; color: var(--muted); margin-bottom: 12px; }
 
-    /* "To confirm" notes on a Sunday. */
+    /* "To confirm": one quiet button by the date; a tap shows the questions. */
+    .confirm-chip {
+      display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px;
+      font-size: 15px; color: var(--found); background: none;
+      border: 1px solid var(--found); border-radius: 999px; cursor: pointer;
+    }
+    .confirm-chip::after { content: "\203A"; font-size: 18px; line-height: 1; }
+    .confirm-chip[aria-expanded="true"] { background: var(--wash); }
+    .confirm-chip[aria-expanded="true"]::after { transform: rotate(90deg); }
     .flags {
-      margin-top: 16px;
+      margin-top: 8px;
       padding: 12px 14px;
       border: 1px solid var(--found);
       border-radius: 12px;
@@ -144,39 +196,64 @@
     .flags ul { padding-left: 1.1em; }
     .flags li + li { margin-top: 6px; }
 
-    /* ── Today, with the week's plan folded inside ──────────────── */
-    .today {
-      margin-top: 20px;
-      padding: 14px 16px 0;
-      border: 1px solid var(--line-strong);
-      border-radius: 14px;
-      background: var(--panel);
+    /* Keeping track (when it's switched on): one line for the Sunday. */
+    .week {
+      display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px;
+      margin-top: 10px; padding: 10px 14px;
+      border: 1px solid var(--line); border-radius: 12px; background: var(--wash); font-size: 16px;
     }
-    .today .label { font-size: 14px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
-    .today ul { list-style: none; margin-top: 4px; }
-    .today li { padding: 6px 0; font-size: 19px; }
-    .today li span { display: block; font-size: 14px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
-    .today a, .days a { text-decoration: none; border-bottom: 1px solid var(--line-strong); }
-    .done-mark { color: var(--new); }
-    details.week { margin-top: 8px; border-top: 1px solid var(--line); border-bottom: 0; }
-    details.week > summary { font-size: 17px; }
-    details.week .lead { margin-top: 2px; }
+    .week a { display: inline-block; padding: 10px 0; margin: -10px 0; color: var(--gold); text-decoration: none; }
+    .week a span { border-bottom: 1px solid var(--line-strong); }
 
-    .days { list-style: none; padding-bottom: 10px; }
-    .days li { padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 17px; }
-    .days li:last-child { border-bottom: 0; }
-    .days .d { display: block; font-size: 14px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
-    .days li.is-today .d { color: var(--gold); }
-    .days li.is-today .d::after { content: " · today"; }
+    /* ── The hymn board: the songs in the order they're sung ───── */
+    /* Like the board at the front of a church: number, title, and a line on
+       when it comes and who wrote it. A tap opens a song in place. */
+    .board { list-style: none; margin-top: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); overflow: hidden; }
+    .board > li + li { border-top: 1px solid var(--line); }
+    .board .notice { padding: 14px 16px; }
+    .item { scroll-margin-top: var(--under-tabs); }
+    .item.open { background: var(--wash); }
+    .song-row { display: flex; align-items: center; }
+    .line {
+      flex: 1; min-width: 0; min-height: 62px;
+      display: grid; grid-template-columns: 50px 1fr auto; column-gap: 12px; align-items: center;
+      padding: 8px 10px 8px 6px; text-align: left; color: var(--ink);
+      background: none; border: 0; cursor: pointer;
+    }
+    .num { align-self: start; padding-top: 3px; font-size: 22px; line-height: 1.2; color: var(--gold); text-align: right; font-variant-numeric: lining-nums tabular-nums; }
+    .num.none { color: var(--muted); }
+    /* "New" sits under the number, so the line never wraps for it. */
+    .num .tag.new { display: block; width: max-content; margin: 5px 0 0 auto; padding: 0 7px; }
+    .txt { min-width: 0; }
+    .title { display: block; font-size: 18px; line-height: 1.25; color: var(--ink); }
+    .item.open > .song-row .title { color: var(--gold); }
+    .meta { display: block; font-size: 15px; line-height: 1.4; color: var(--muted); margin-top: 3px; }
+    .meta i { font-style: italic; }
+    .meta .tag { margin-left: 2px; }
+    /* A gold chevron: down when folded, up when open. */
+    .chev { width: 10px; height: 10px; margin: 0 8px 0 4px; border-right: 2px solid var(--gold); border-bottom: 2px solid var(--gold); transform: translateY(-3px) rotate(45deg); }
+    .item.open > .song-row .chev { transform: translateY(3px) rotate(-135deg); }
+    .item > .inner { padding: 2px 14px 14px; }
+    /* The tick, for when you keep track: a ring, filled once practised. */
+    .ring { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-right: 6px; background: none; border: 0; cursor: pointer; }
+    .ring i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--line-strong); }
+    .ring svg { width: 14px; height: 14px; fill: none; stroke: var(--bg); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; visibility: hidden; }
+    .ring[aria-pressed="true"] i { background: var(--gold); border-color: var(--gold); }
+    .ring[aria-pressed="true"] svg { visibility: visible; }
+    /* Nothing of your own shows until you switch it on. */
+    body:not(.tracking) .ring, body:not(.tracking) .mine, body:not(.tracking) .week { display: none; }
+    body.tracking .line .chev { display: none; }
 
-    /* ── Folding sections ───────────────────────────────────────── */
+    .board-note { margin-top: 12px; font-size: 15px; color: var(--muted); }
+    #mass-note .yt { font-size: 15px; }
+
+    /* ── Folding sections: other Sundays, the guide ─────────────── */
     details { border-bottom: 1px solid var(--line); }
     summary {
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
       min-height: 52px; padding: 8px 2px; cursor: pointer; list-style: none; font-size: 18px;
     }
     summary::-webkit-details-marker { display: none; }
-    /* A gold chevron: down when folded, up when open. */
     summary::after {
       content: ""; flex: none; width: 10px; height: 10px; margin: 0 6px 0 0;
       border-right: 2px solid var(--gold); border-bottom: 2px solid var(--gold);
@@ -186,36 +263,24 @@
     summary small { display: block; font-size: 14px; color: var(--muted); letter-spacing: 0.08em; }
     details > .inner { padding: 4px 0 18px; }
     details.past > summary { color: var(--muted); }
+    #others { margin-top: 14px; border-top: 1px solid var(--line); }
+    #others .board { margin-top: 8px; }
 
-    /* ── Songs: a card each, folded to its name until tapped ────── */
-    .part + .part { margin-top: 18px; }
-    .moment { font-size: 14px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
-    .joiner { text-align: center; font-size: 15px; font-style: italic; color: var(--muted); margin: 6px 0; }
-    details.song {
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      background: var(--panel);
-      scroll-margin-top: var(--under-tabs);
-    }
-    details.song[open] { border-color: var(--line-strong); }
-    details.song > summary {
-      display: grid; grid-template-columns: 1fr auto; column-gap: 12px; align-items: center;
-      min-height: 64px; padding: 10px 14px 10px 16px;
-    }
-    details.song > summary::after { grid-column: 2; grid-row: 1 / span 2; }
-    .song h3 { grid-column: 1; font-size: 19px; line-height: 1.25; color: var(--ink); }
-    .song .meta { grid-column: 1; font-size: 15px; color: var(--muted); margin-top: 3px; }
-    .song .no { white-space: nowrap; }
-    .song > .inner { padding: 0 16px 16px; }
+    /* Keeping track of your practice: a switch, off until you turn it on. */
+    .track { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 68px; padding: 10px 2px; cursor: pointer; }
+    .track b { display: block; font-weight: normal; font-size: 17px; color: var(--ink); }
+    .track small { display: block; font-size: 15px; color: var(--muted); }
+    .switch { appearance: none; -webkit-appearance: none; flex: none; position: relative; width: 54px; height: 32px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--wash); cursor: pointer; }
+    .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: var(--muted); transition: left 0.15s ease; }
+    .switch:checked { background: var(--press); border-color: var(--gold); }
+    .switch:checked::after { left: 25px; background: var(--gold); }
+    .switch:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
     .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
     .tag { display: inline-block; font-size: 14px; line-height: 1.5; padding: 0 9px; border-radius: 999px; border: 1px solid; vertical-align: 1px; }
     .tag.new { color: var(--new); }
-    .tag.found { color: var(--found); }
-    .song .note { font-size: 15px; color: var(--muted); font-style: italic; margin-bottom: 10px; }
-    /* In the library, a song is a line until opened. */
-    details.song.lib { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; }
-    details.song.lib > summary { padding: 8px 2px; }
-    details.song.lib .no { color: var(--muted); }
+    .tag.found, .tag.confirm { color: var(--found); }
+    .item .note { font-size: 15px; color: var(--muted); font-style: italic; margin-bottom: 10px; }
 
     .videos { display: grid; gap: 10px; }
     .video { border-radius: 12px; overflow: hidden; }
@@ -227,7 +292,8 @@
       border: 1px solid var(--line-strong); border-radius: 12px; cursor: pointer;
     }
     .play-video svg { width: 22px; height: 22px; flex: none; fill: var(--gold); }
-    .play-video:focus-visible, .chip:focus-visible, .btn:focus-visible, summary:focus-visible, .yt:focus-visible, .tab:focus-visible, .tempo:focus-visible, .notes-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+    .play-video:focus-visible, .chip:focus-visible, .btn:focus-visible, summary:focus-visible, .yt:focus-visible, .tab:focus-visible, .tempo:focus-visible, .notes-btn:focus-visible,
+    .line:focus-visible, .ring:focus-visible, .confirm-chip:focus-visible, .about-link:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
     .pl-frame { position: relative; aspect-ratio: 16 / 9; background: #000; border-radius: 12px; overflow: hidden; }
     .pl-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
     .pl-wait { position: absolute; inset: 0; display: grid; place-items: center; color: #e8d5a3; font-size: 16px; }
@@ -256,18 +322,14 @@
     .btn[aria-pressed="true"] { background: var(--press); border-color: var(--gold); color: var(--gold); }
     .btn svg { width: 15px; height: 15px; flex: none; fill: currentColor; }
 
-    /* A tick, and notes that open only when wanted. */
-    .mine { margin-top: 10px; padding-top: 6px; border-top: 1px solid var(--line); }
-    .mine-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .practiced { display: inline-flex; align-items: center; gap: 12px; min-height: 48px; font-size: 17px; cursor: pointer; }
-    .practiced input { width: 26px; height: 26px; accent-color: var(--gold); }
+    /* Your notes on a song, when you keep track: they open only when wanted. */
+    .mine { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
     .notes-btn {
       min-height: 44px; padding: 0 16px; font-size: 16px; color: var(--ink);
       background: none; border: 1px solid var(--line-strong); border-radius: 999px; cursor: pointer;
     }
     .notes-btn[aria-expanded="true"] { color: var(--gold); border-color: var(--gold); background: var(--press); }
     .mine label.notes { display: block; margin-top: 8px; font-size: 14px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
-    .mine label.notes[hidden] { display: none; }
     .mine textarea {
       display: block; width: 100%; margin-top: 4px; padding: 10px 12px;
       font-size: 17px; /* 16px or more: an iPhone won't zoom in when typing */
@@ -276,11 +338,11 @@
       border: 1px solid var(--line-strong); border-radius: 10px; resize: vertical;
     }
 
-    /* ── Warm-up: your part, the warm-up, a held note ───────────── */
+    /* ── Voice: your part, the warm-up, a held note ─────────────── */
+    .moment { font-size: 14px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
     .part-pick .row { margin-top: 0; gap: 6px; }
     .part-pick .chip { min-width: 0; padding: 0 6px; }
     .part-pick .tip { margin-top: 8px; }
-    .tool .need-part { color: var(--ink); }
     .tool { padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
     .part-pick + .tool { margin-top: 18px; }
     .tool + .tool { margin-top: 14px; }
@@ -329,7 +391,6 @@
     .bar .btn { min-height: 52px; padding: 0 12px; font-size: 17px; }
     .bar .btn.tap { flex: none; width: 70px; }
     .drawer { padding-top: 12px; padding-bottom: 4px; border-bottom: 1px solid var(--line); max-height: 62vh; overflow-y: auto; }
-    .drawer[hidden] { display: none; }
     .dhead { display: flex; align-items: center; justify-content: space-between; }
     .sub { font-size: 14px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
     .dhead button { min-height: 44px; min-width: 64px; padding: 0 12px; font-size: 17px; color: var(--gold); background: none; border: 0; cursor: pointer; }
@@ -348,7 +409,7 @@
     .guide .mins { color: var(--muted); white-space: nowrap; }
     .guide details { scroll-margin-top: var(--under-tabs); }
 
-    /* ── Library ────────────────────────────────────────────────── */
+    /* ── Songs: every song, searchable ──────────────────────────── */
     .search {
       width: 100%; min-height: 52px; padding: 10px 14px;
       font-size: 17px; color: var(--ink); background: var(--panel);
@@ -357,77 +418,66 @@
     .lib-count { font-size: 15px; color: var(--muted); margin: 8px 0 4px; }
 
     .notice { font-style: italic; color: var(--muted); }
-    footer { margin-top: 44px; font-size: 15px; color: var(--muted); }
-    footer p + p { margin-top: 6px; }
+    footer { margin-top: 24px; font-size: 15px; color: var(--muted); }
+    .about-link { display: inline-flex; align-items: center; min-height: 44px; margin-top: 2px; font-size: 15px; letter-spacing: 0.1em; color: var(--muted); text-decoration: none; }
+    .about-link:hover { color: var(--gold); }
 
-    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .switch::after { transition: none; } }
     @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
   </style>
   <script src="/assets/telemetry.js" async></script>
+  <script src="/assets/season.js?v=2" defer></script>
   <script src="/assets/back.js?v=1" defer></script>
   <script src="/choir/player.js?v=1" defer></script>
   <script src="/choir/tools.js?v=2" defer></script>
 </head>
 <body>
+  <div class="stars" aria-hidden="true"></div>
   <div class="wrap">
     <header>
       <a class="back" href="/build.html" data-back>&lsaquo; build</a>
       <h1>Cantate</h1>
-      <span class="subtitle">Choir practice</span>
+      <p class="subtitle">Sing to the Lord</p>
     </header>
 
     <div class="tabs-wrap">
       <div class="tabs" role="tablist" aria-label="Cantate">
         <button type="button" class="tab" role="tab" id="tab-sunday" data-tab="sunday" aria-controls="p-sunday" aria-selected="true">Sunday</button>
-        <button type="button" class="tab" role="tab" id="tab-library" data-tab="library" aria-controls="p-library" aria-selected="false" tabindex="-1">Library</button>
-        <button type="button" class="tab" role="tab" id="tab-warm" data-tab="warm" aria-controls="p-warm" aria-selected="false" tabindex="-1">Warm-up</button>
+        <button type="button" class="tab" role="tab" id="tab-songs" data-tab="songs" aria-controls="p-songs" aria-selected="false" tabindex="-1">Songs</button>
+        <button type="button" class="tab" role="tab" id="tab-voice" data-tab="voice" aria-controls="p-voice" aria-selected="false" tabindex="-1">Voice</button>
         <button type="button" class="tab" role="tab" id="tab-guide" data-tab="guide" aria-controls="p-guide" aria-selected="false" tabindex="-1">Guide</button>
       </div>
     </div>
 
     <main>
-      <!-- ── Sunday: the coming Sunday, today's practice, its songs ── -->
+      <!-- ── Sunday: the coming Sunday's songs, in the order they're sung ── -->
       <section id="p-sunday" role="tabpanel" aria-labelledby="tab-sunday">
         <h2 class="sunday-name" id="sunday-name">&hellip;</h2>
-        <p class="when" id="sunday-date"></p>
-        <p class="heads-up" id="heads-up" hidden></p>
-        <div id="flags"></div>
-
-        <div class="today" id="today" hidden>
-          <p class="label" id="today-label"></p>
-          <ul id="today-list"></ul>
-          <details class="week" id="plan-section">
-            <summary>This week&rsquo;s plan</summary>
-            <p class="lead">One new song a day, plus a quick look back at one you know. Tick &ldquo;Practiced&rdquo; on a song and the plan moves on; skip a day and the song waits for you.</p>
-            <ol class="days" id="plan"></ol>
-          </details>
+        <div class="sun-line">
+          <p class="when" id="sunday-date"></p>
+          <button type="button" class="confirm-chip" id="confirm" aria-expanded="false" aria-controls="flags" hidden></button>
         </div>
-
-        <section aria-labelledby="h-songs">
-          <h2 id="h-songs">The songs</h2>
-          <div id="songs"><p class="notice">Loading&hellip;</p></div>
-        </section>
-
-        <section aria-labelledby="h-mass" id="mass-section" hidden>
-          <h2 id="h-mass">Mass parts</h2>
-          <div id="mass"></div>
-        </section>
-
-        <section aria-labelledby="h-others" id="others-section" hidden>
-          <h2 id="h-others">Other Sundays</h2>
-          <div id="others"></div>
-        </section>
+        <p class="heads-up" id="heads-up" hidden></p>
+        <div id="flags" hidden></div>
+        <p class="week" id="week" hidden></p>
+        <ol class="board" id="board" aria-label="This Sunday’s songs, in the order they’re sung"><li class="notice">Loading&hellip;</li></ol>
+        <div id="mass-note"></div>
+        <div id="others"></div>
+        <label class="track">
+          <span><b>Keep track of my practice</b><small>A tick and notes for each song, kept on this phone.</small></span>
+          <input type="checkbox" class="switch" id="track" role="switch" />
+        </label>
       </section>
 
-      <!-- ── Library: every song, searchable ───────────────────────── -->
-      <section id="p-library" role="tabpanel" aria-labelledby="tab-library" hidden>
+      <!-- ── Songs: every song, searchable ─────────────────────────── -->
+      <section id="p-songs" role="tabpanel" aria-labelledby="tab-songs" hidden>
         <input type="search" class="search" id="search" placeholder="Search by title, composer or number" aria-label="Search the songs" autocomplete="off" />
         <p class="lib-count" id="lib-count" aria-live="polite"></p>
-        <div id="library"></div>
+        <ol class="board" id="library" aria-label="Every song"></ol>
       </section>
 
-      <!-- ── Warm-up: your part, the warm-up, a held note ──────────── -->
-      <section id="p-warm" role="tabpanel" aria-labelledby="tab-warm" hidden>
+      <!-- ── Voice: your part, the warm-up, a held note ────────────── -->
+      <section id="p-voice" role="tabpanel" aria-labelledby="tab-voice" hidden>
         <div class="part-pick" role="group" aria-labelledby="part-label">
           <p class="moment" id="part-label">Your part</p>
           <div class="row">
@@ -436,14 +486,13 @@
             <button type="button" class="chip" data-part="tenor" aria-pressed="false">Tenor</button>
             <button type="button" class="chip" data-part="bass" aria-pressed="false">Bass</button>
           </div>
-          <p class="tip" id="part-tip">Sets the notes of the warm-up and the held note. Not sure which you sing? See <a href="#guide" data-guide="find-part">Finding your part</a> in the Guide, or ask the director.</p>
+          <p class="tip" id="part-tip">Your part sets the notes of the warm-up and the held note. Not sure which you sing? See <a href="#guide" data-guide="find-part">Finding your part</a> in the Guide, or ask whoever leads your choir.</p>
+          <p class="tip" id="part-none" data-no-part>Until you choose, they start on C3; most women sing them an octave higher.</p>
         </div>
 
         <div class="tool" id="warm">
           <h3>Warm-up</h3>
           <p>Sing along on &ldquo;ah&rdquo; or a hum: up five notes and back down (1-2-3-4-5-4-3-2-1). Each round starts a half step higher<span id="warm-range"></span>, then back down. Breathe in the gap between rounds.</p>
-          <p class="status need-part" data-need-part>Choose your part above to set its notes.</p>
-          <div data-has-part hidden>
           <div class="dial">
             <button type="button" class="chip" data-t="wbpm-down" aria-label="Slower">&minus;</button>
             <output id="wbpm" aria-live="polite">80<small>beats a minute</small></output>
@@ -454,37 +503,33 @@
           <div class="row">
             <button type="button" class="btn" data-t="warm" aria-pressed="false">Start</button>
           </div>
-          </div>
         </div>
 
         <div class="tool" id="hold">
           <h3>Hold one note</h3>
           <p>Hum the note, then sing it on &ldquo;ah&rdquo;. Stay with it until your voice and the tone sound like one sound.</p>
-          <p class="status need-part" data-need-part>Choose your part above to set its notes.</p>
-          <div data-has-part hidden>
           <div class="dial">
             <button type="button" class="chip" data-t="note-down" aria-label="Lower note">&minus;</button>
-            <output id="note" aria-live="polite">A2<small>the note</small></output>
+            <output id="note" aria-live="polite">C3<small>the note</small></output>
             <button type="button" class="chip" data-t="note-up" aria-label="Higher note">+</button>
           </div>
           <div class="row">
             <button type="button" class="btn" data-t="drone" aria-pressed="false">Play</button>
           </div>
-          </div>
         </div>
         <p class="tip">Phone speakers are weak on low notes, so these use a buzzy tone you can still hear. Headphones make the notes much clearer, above all for tenors and basses. The screen stays on while a tool is playing; the warm-up and the held note stop when you leave this tab.</p>
       </section>
 
-      <!-- ── Guide: how to practice ─────────────────────────────────── -->
+      <!-- ── Guide: how to practise ─────────────────────────────────── -->
       <section id="p-guide" role="tabpanel" aria-labelledby="tab-guide" class="guide" hidden>
         <details id="find-part">
           <summary>Finding your part</summary>
           <div class="inner">
-            <p>A choir has four parts, from highest to lowest: soprano, alto, tenor and bass. Women usually sing soprano (higher) or alto (lower); men usually sing tenor (higher) or bass (lower). Not sure which is yours? Ask the director to hear you sing a few notes.</p>
+            <p>A choir has four parts, from highest to lowest: soprano, alto, tenor and bass. Women usually sing soprano (higher) or alto (lower); men usually sing tenor (higher) or bass (lower). Not sure which is yours? Ask whoever leads your choir to hear you sing a few notes.</p>
             <ul>
               <li>When everyone sings the tune together, sing the tune. Men sing it an octave lower without trying: the same tune, just lower.</li>
               <li>When the choir sings in harmony, each part has a line of its own. In four-part music on two staves, the soprano sings the upper notes on the top staff (usually the tune), the alto the lower notes on the top staff, the tenor the upper notes on the bottom staff, and the bass the lowest notes.</li>
-              <li>Choose your part on the Warm-up tab, and the warm-up and the held note move to your range.</li>
+              <li>Choose your part on the Voice tab, and the warm-up and the held note move to your range.</li>
             </ul>
           </div>
         </details>
@@ -493,10 +538,10 @@
           <div class="inner">
             <ol>
               <li>Stand tall, shoulders loose; breathe low and slow. <span class="mins">2&ndash;3 min</span></li>
-              <li>The warm-up for your part, on the Warm-up tab. <span class="mins">3 min</span></li>
+              <li>The warm-up for your part, on the Voice tab. <span class="mins">3 min</span></li>
               <li>Rhythm: start the metronome at the foot of the screen, tap or clap the beat, then speak the words in time. <span class="mins">3&ndash;5 min</span></li>
-              <li>Today&rsquo;s new song, step by step (below). <span class="mins">10&ndash;15 min</span></li>
-              <li>Review one song you already know. <span class="mins">3&ndash;5 min</span></li>
+              <li>A new song, step by step (below). <span class="mins">10&ndash;15 min</span></li>
+              <li>Sing through one song you already know. <span class="mins">3&ndash;5 min</span></li>
             </ol>
           </div>
         </details>
@@ -532,7 +577,7 @@
 
     <footer>
       <p id="songbook-credit"></p>
-      <p>Videos come from YouTube, and load only when you tap one. Your ticks and notes stay on this phone.</p>
+      <a class="about-link" href="/choir/about.html">About Cantate &rsaquo;</a>
     </footer>
   </div>
 
@@ -576,24 +621,32 @@
       const PLAY = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6L13 8z"/></svg>';
       const GO = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.8v10.4L13 8z"/></svg>';
       const HALT = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5h9v9h-9z"/></svg>';
+      const TICK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.4l3 3 6-6.6"/></svg>';
 
       // ── Dates: always the phone's own calendar day ─────────────────
       const pad = n => String(n).padStart(2, '0');
       const keyOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
       const dateOf = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
       const addDays = (k, n) => { const d = dateOf(k); return keyOf(new Date(d.getFullYear(), d.getMonth(), d.getDate() + n)); };
-      const dayNo = k => { const [y, m, d] = k.split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / 86400000); };
       const short = k => dateOf(k).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
-      const long = k => dateOf(k).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+      const day = k => dateOf(k).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      const long = k => dateOf(k).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
       const today = keyOf(new Date());
 
       // ── This phone's notebook: a tick and a note per song ──────────
       // Storage can be missing or refused (private browsing, blocked site
-      // data): every touch is guarded, and the page still works without it.
+      // data): every touch is guarded, and then the page keeps what you do in
+      // memory, for this visit only.
+      const memory = new Map();
       const store = {
-        get(key) { try { const v = localStorage.getItem(key); return v === null ? null : JSON.parse(v); } catch (e) { return null; } },
-        set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (e) { return false; } },
-        remove(key) { try { localStorage.removeItem(key); } catch (e) { /* nothing kept */ } },
+        get(key) {
+          if (memory.has(key)) return memory.get(key);
+          try { const v = localStorage.getItem(key); return v === null ? null : JSON.parse(v); } catch (e) { return null; }
+        },
+        set(key, value) {
+          try { localStorage.setItem(key, JSON.stringify(value)); memory.delete(key); return true; } catch (e) { memory.set(key, value); return false; }
+        },
+        remove(key) { memory.delete(key); try { localStorage.removeItem(key); } catch (e) { /* nothing kept */ } },
       };
       const songKey = id => `choir.song.${id}`;
       function mine(id) {
@@ -606,10 +659,36 @@
         else store.set(songKey(id), v);
       }
 
-      // ── Tabs: Sunday · Library · Warm-up · Guide ──────────────────
-      // As on Logos: the address remembers the tab (#library…) without
-      // adding a step to the phone's Back button.
-      const TABS = { sunday: '', library: '#library', warm: '#warm-up', guide: '#guide' };
+      // ── Keeping track: your ticks and notes, only when you want them ─
+      // Off for a newcomer, so the page is just the songs. A phone that
+      // already keeps ticks or notes starts with it on: nothing of yours
+      // disappears. Once you flip the switch, the phone remembers your choice.
+      const TRACK = 'choir.track';
+      function tracking() {
+        const v = store.get(TRACK);
+        if (typeof v === 'boolean') return v;
+        try {
+          for (let i = 0; i < localStorage.length; i++) if (String(localStorage.key(i)).startsWith('choir.song.')) return true;
+        } catch (e) { /* no storage: nothing kept */ }
+        return false;
+      }
+      function showTracking(on) {
+        document.body.classList.toggle('tracking', on);
+        $('track').checked = on;
+      }
+      showTracking(tracking());
+      $('track').addEventListener('change', e => {
+        store.set(TRACK, e.target.checked);
+        showTracking(e.target.checked);
+        renderWeek();
+      });
+
+      // ── Tabs: Sunday · Songs · Voice · Guide ──────────────────────
+      // As on Logos: the address remembers the tab (#songs…) without adding
+      // a step to the phone's Back button. Addresses from before the tabs
+      // were renamed (#library, #warm-up) still open the right one.
+      const TABS = { sunday: '', songs: '#songs', voice: '#voice', guide: '#guide' };
+      const OLD = { '#library': 'songs', '#warm-up': 'voice' };
       function selectTab(name, { focus = false } = {}) {
         if (!(name in TABS)) return;
         const was = document.querySelector('[role="tab"][aria-selected="true"]');
@@ -643,13 +722,27 @@
         e.preventDefault();
       });
 
-      // Open a song's card (and any fold around it) and bring it into view.
+      // ── A song, opened and folded in place ────────────────────────
+      function setOpen(item, open) {
+        item.classList.toggle('open', open);
+        item.querySelector('.line').setAttribute('aria-expanded', String(open));
+        item.querySelector('.inner').hidden = !open;
+        // A song folded away takes its player with it.
+        const p = window.mcChoirPlayer && window.mcChoirPlayer.current;
+        if (!open && p && item.contains(p.host)) window.mcChoirPlayer.close();
+      }
+      document.addEventListener('click', e => {
+        const b = e.target.closest('.line');
+        if (b) setOpen(b.closest('.item'), b.getAttribute('aria-expanded') !== 'true');
+      });
+
+      // Open a song on the Sunday's board and bring it up, just under the tabs.
       function showSong(id) {
         const el = document.getElementById(`song-${id}`);
         if (!el) return;
         const panel = el.closest('[role="tabpanel"]');
         if (panel && panel.hidden) selectTab(panel.id.slice(2));
-        for (let d = el; d; d = d.parentElement && d.parentElement.closest('details')) d.open = true;
+        setOpen(el, true);
         el.scrollIntoView({ block: 'start' });
       }
       document.addEventListener('click', e => {
@@ -662,6 +755,13 @@
           const d = $(g.dataset.guide);
           if (d) { d.open = true; d.scrollIntoView({ block: 'start' }); }
         }
+      });
+
+      // "2 to confirm": the Sunday's open questions, shown on a tap.
+      $('confirm').addEventListener('click', () => {
+        const open = $('confirm').getAttribute('aria-expanded') !== 'true';
+        $('confirm').setAttribute('aria-expanded', String(open));
+        $('flags').hidden = !open;
       });
 
       // ── The data ──────────────────────────────────────────────────
@@ -679,23 +779,69 @@
       const massIdsOf = season => (season ? [...new Set(season.parts.flatMap(p => p.songIds))] : []);
       // New: not on any earlier Sunday.
       const isNew = (id, sunday) => (sung[id] || [])[0] === sunday.date;
-      function momentOf(id, sunday) {
-        const p = sunday && sunday.parts.find(x => x.songIds.includes(id));
-        if (p) return p.moment;
-        const season = sunday && seasonFor(sunday.date);
-        const q = season && season.parts.find(x => x.songIds.includes(id));
-        return q ? q.moment : '';
+
+      // ── The order of the Mass ─────────────────────────────────────
+      // A Sunday's list names its own songs (Entrance, Offertory, Communion,
+      // Final); the season adds its Mass parts (Kyrie, Holy…). On the board
+      // they're one list, in the order they're sung. A moment the page
+      // doesn't know keeps its place after the one written before it.
+      const ORDER = ['entrance', 'kyrie', 'gloria', 'offertory', 'holy', 'memorial acclamation', 'amen', 'lamb of god', 'communion', 'final'];
+      const ALIAS = {
+        gathering: 'entrance', opening: 'entrance', processional: 'entrance', introit: 'entrance',
+        'lord, have mercy': 'kyrie', 'lord have mercy': 'kyrie', 'glory to god': 'gloria',
+        'preparation of the gifts': 'offertory', 'presentation of the gifts': 'offertory',
+        sanctus: 'holy', 'mystery of faith': 'memorial acclamation', 'great amen': 'amen', 'agnus dei': 'lamb of god',
+        recessional: 'final', sending: 'final', 'sending forth': 'final', closing: 'final',
+      };
+      const rankOf = moment => { const k = String(moment).trim().toLowerCase(); return ORDER.indexOf(ALIAS[k] || k); };
+      function ranked(parts, from) {
+        let last = -1;
+        return parts.map((p, i) => {
+          const r = rankOf(p.moment);
+          last = r === -1 ? last + 0.01 : r;
+          return { p, rank: last, from, i };
+        });
+      }
+      // A "to confirm" question about a moment starts with its name ("Amen: …").
+      const flagged = (sunday, moment) => (sunday.flags || []).some(f => f.toLowerCase().startsWith(`${moment.toLowerCase()}:`));
+      function boardItems(sunday) {
+        const season = seasonFor(sunday.date);
+        const all = [...ranked(sunday.parts, 0), ...ranked(season ? season.parts : [], 1)]
+          .sort((a, b) => a.rank - b.rank || a.from - b.from || a.i - b.i);
+        const seen = new Set();
+        const items = [];
+        for (const { p, from } of all) {
+          p.songIds.forEach((id, k) => {
+            if (seen.has(id) || !songs[id]) return;
+            seen.add(id);
+            items.push({ id, moment: p.moment, mass: from === 1, join: k > 0 ? (p.join === 'or' ? 'or' : 'and') : null, flag: k === 0 && flagged(sunday, p.moment) });
+          });
+        }
+        return { items, season };
+      }
+      // The line under a title: when it's sung, and who wrote it (for a Mass
+      // part, the Mass it comes from; its title often says the moment already).
+      function metaOf(it, season) {
+        const s = songs[it.id];
+        const said = it.mass && s.title.toLowerCase().includes(it.moment.toLowerCase());
+        const moment = said ? '' : esc(it.moment);
+        const lead = it.join ? `<i>${it.join}</i>${moment ? ` ${moment}` : ''}` : moment;
+        const who = it.mass && season ? esc(season.setting) : esc(s.credit);
+        return [lead, who].filter(Boolean).join(' &middot; ');
       }
 
-      // ── One song's card ───────────────────────────────────────────
-      // Folded, it's a line: the title, who wrote it, its number, "New".
-      // Opened: the video, a tick, and notes (open at once if there are any).
-      function card(id, { sunday = null, anchor = false, lib = null } = {}) {
+      // ── One song, as a line on a board ────────────────────────────
+      // Folded, it's a line: its number (and "New"), its title, and what's
+      // under it. Opened: its video, and your notes when you keep track. The
+      // ring at the end, there only when you keep track, is the tick.
+      let uid = 0;
+      function line(id, { sunday = null, meta = '', flag = false, anchor = false, hay = '' } = {}) {
         const s = songs[id];
         if (!s) return '';
         const m = mine(id);
-        const tags = [];
-        if (s.source === 'found') tags.push('<span class="tag found">Found by Claude, confirm at rehearsal</span>');
+        const panel = `in-${++uid}`;
+        const fresh = sunday && isNew(id, sunday) ? '<span class="tag new">New</span>' : '';
+        const confirm = flag ? ' <span class="tag confirm">To confirm</span>' : '';
         const many = s.videoIds.length > 1;
         const videos = s.videoIds.map((v, i) => `
           <div>
@@ -704,40 +850,34 @@
             </div>
             <a class="yt" href="${esc(window.mcChoirPlayer ? window.mcChoirPlayer.watchUrl(v) : `https://www.youtube.com/watch?v=${v}`)}" target="_blank" rel="noopener">Open in YouTube${many ? ` (version ${i + 1})` : ''} &rsaquo;</a>
           </div>`).join('');
-        const no = s.songbookNo ? `<span class="no">#${esc(s.songbookNo)}</span>` : '';
-        const title = lib && no ? `${esc(s.title)} ${no}` : esc(s.title);
-        const meta = lib
-          ? `${esc(s.credit)}${lib.where ? ` &middot; ${esc(lib.where)}` : ''}`
-          : `${esc(s.credit)}${no ? ` &middot; ${no}` : ''}`;
-        const done = `<span class="done-mark" data-done${m.practiced ? '' : ' hidden'}> &middot; ✓ practiced</span>`;
-        const fresh = sunday && isNew(id, sunday) ? ' <span class="tag new">New</span>' : '';
         return `
-          <details class="song${lib ? ' lib' : ''}" data-song="${esc(id)}"${anchor ? ` id="song-${esc(id)}"` : ''}${lib ? ` data-hay="${esc(lib.hay)}"` : ''}>
-            <summary><h3>${title}</h3><span class="meta">${meta}${done}${fresh}</span></summary>
-            <div class="inner">
-              ${tags.length ? `<p class="tags">${tags.join('')}</p>` : ''}
+          <li class="item" data-song="${esc(id)}"${anchor ? ` id="song-${esc(id)}"` : ''}${hay ? ` data-hay="${esc(hay)}"` : ''}>
+            <div class="song-row">
+              <button type="button" class="line" aria-expanded="false" aria-controls="${panel}">
+                <span class="num${s.songbookNo ? '' : ' none'}">${s.songbookNo ? esc(s.songbookNo) : '&ndash;'}${fresh}</span>
+                <span class="txt"><span class="title">${esc(s.title)}</span><span class="meta">${meta}${confirm}</span></span>
+                <span class="chev" aria-hidden="true"></span>
+              </button>
+              <button type="button" class="ring" data-practiced aria-pressed="${m.practiced}" aria-label="Practiced: ${esc(s.title)}"><i>${TICK}</i></button>
+            </div>
+            <div class="inner" id="${panel}" hidden>
+              ${s.source === 'found' ? '<p class="tags"><span class="tag found">Found by Claude, confirm at rehearsal</span></p>' : ''}
               ${s.note ? `<p class="note">${esc(s.note)}</p>` : ''}
               <div class="videos">${videos}</div>
               <div class="mine">
-                <div class="mine-row">
-                  <label class="practiced"><input type="checkbox" data-practiced${m.practiced ? ' checked' : ''} /> Practiced</label>
-                  <button type="button" class="notes-btn" data-notes-open aria-expanded="${m.notes ? 'true' : 'false'}">My notes</button>
-                </div>
+                <button type="button" class="notes-btn" data-notes-open aria-expanded="${m.notes ? 'true' : 'false'}">My notes</button>
                 <label class="notes"${m.notes ? '' : ' hidden'}>My notes
                   <textarea data-notes rows="2" maxlength="600" placeholder="e.g. breathe after “Lord”; the low note in line 2">${esc(m.notes)}</textarea>
                 </label>
               </div>
             </div>
-          </details>`;
+          </li>`;
       }
-
-      function partsHtml(parts, opts) {
-        return parts.map(p => {
-          const cards = p.songIds.map(id => card(id, opts));
-          const word = p.join === 'or' ? 'or' : 'and';
-          return `<div class="part"><p class="moment">${esc(p.moment)}</p>${cards.join(`<p class="joiner">${word}</p>`)}</div>`;
-        }).join('');
+      function boardHtml(sunday, { anchor = false } = {}) {
+        const { items, season } = boardItems(sunday);
+        return items.map(it => line(it.id, { sunday, meta: metaOf(it, season), flag: it.flag, anchor })).join('');
       }
+      const flagsBox = flags => `<div class="flags"><b>To confirm</b><ul>${flags.map(f => `<li>${esc(f)}</li>`).join('')}</ul></div>`;
 
       // ── Which Sunday ──────────────────────────────────────────────
       function pickSunday() {
@@ -750,59 +890,18 @@
         return { sunday: s, note: s.date > next ? `The songs for ${short(next)} aren’t in yet. Here is the next Sunday with songs.` : '' };
       }
 
-      // ── This week's plan ──────────────────────────────────────────
-      // The days from today to the day before Sunday (or just today, on the
-      // Sunday). The Sunday's new songs that weren't ticked before today are
-      // shared out over those days, doubled up when days are short; each day
-      // also reviews one song you know or a Mass part, the same one all day.
-      function plan(sunday) {
-        if (!sunday || today > sunday.date) return [];
-        const last = sunday.date === today ? today : addDays(sunday.date, -1);
-        const days = [];
-        for (let k = today; k <= last; k = addDays(k, 1)) days.push(k);
-        const newIds = songsOf(sunday).filter(id => isNew(id, sunday));
-        const learn = newIds.filter(id => { const m = mine(id); return !(m.practiced && m.on && m.on < today); });
-        const pool = [...songsOf(sunday).filter(id => !isNew(id, sunday)), ...massIdsOf(seasonFor(sunday.date))];
-        const n = days.length;
-        const L = learn.length;
-        return days.map((k, i) => ({
-          key: k,
-          learn: learn.slice(Math.ceil((i * L) / n), Math.ceil(((i + 1) * L) / n)),
-          review: pool.length ? pool[((dayNo(k) % pool.length) + pool.length) % pool.length] : null,
-          runThrough: newIds.length > 0,
-        }));
-      }
-
-      const songLink = id => {
-        const s = songs[id];
-        const tick = mine(id).practiced ? ' <span class="done-mark" aria-label="practiced">✓</span>' : '';
-        return `<a href="#song-${esc(id)}">${esc(s ? s.title : id)}</a>${tick}`;
-      };
-
-      function renderPlan() {
-        const days = plan(main);
-        $('plan-section').hidden = !days.length;
-        $('plan').innerHTML = days.map(d => {
-          const learn = d.learn.length
-            ? `Learn: ${d.learn.map(songLink).join(', ')}`
-            : (d.runThrough ? 'Run through this week’s new songs' : 'Sing through this Sunday’s songs');
-          const review = d.review ? `<br>Review: ${songLink(d.review)}` : '';
-          return `<li class="${d.key === today ? 'is-today' : ''}"><span class="d">${esc(short(d.key))}</span>${learn}${review}</li>`;
-        }).join('');
-
-        const t = days.find(d => d.key === today);
-        $('today').hidden = !t;
-        if (t) {
-          const items = [];
-          if (t.learn.length) {
-            for (const id of t.learn) items.push(`<li><span>New &middot; ${esc(momentOf(id, main))}</span>${songLink(id)}</li>`);
-          } else {
-            items.push(`<li><span>New songs</span>${t.runThrough ? 'Run through this week’s new songs' : 'No new songs this week'}</li>`);
-          }
-          if (t.review) items.push(`<li><span>Review &middot; ${esc(momentOf(t.review, main))}</span>${songLink(t.review)}</li>`);
-          $('today-label').innerHTML = `Today &middot; ${esc(short(today))}`;
-          $('today-list').innerHTML = items.join('');
-        }
+      // ── Keeping track: how far along, and what's next ─────────────
+      // The next song is the first one not yet ticked: the new songs first,
+      // then the rest, each in the order they're sung.
+      function renderWeek() {
+        const el = $('week');
+        if (!main) { el.hidden = true; return; }
+        const ids = boardItems(main).items.map(it => it.id);
+        const done = ids.filter(id => mine(id).practiced).length;
+        const next = [...ids.filter(id => isNew(id, main)), ...ids.filter(id => !isNew(id, main))].find(id => !mine(id).practiced);
+        el.innerHTML = `<span class="sub">Practiced</span><span>${done === ids.length ? `all ${ids.length}` : `${done} of ${ids.length}`}${next
+          ? ` &middot; next: <a href="#song-${esc(next)}"><span>${esc(songs[next].title)}</span></a>` : ''}</span>`;
+        el.hidden = false;
       }
 
       // ── The page ──────────────────────────────────────────────────
@@ -810,45 +909,65 @@
         const picked = pickSunday();
         main = picked.sunday;
         $('songbook-credit').textContent = data.songbook ? `Numbers are from the ${data.songbook}.` : '';
+        renderLibrary();
         if (!main) {
           $('sunday-name').textContent = 'No Sundays yet';
-          $('songs').innerHTML = '<p class="notice">No songs have been added yet.</p>';
-          renderLibrary();
+          $('board').innerHTML = '<li class="notice">No songs have been added yet.</li>';
           return;
         }
+        // The colour of the Sunday on show (see the top of the page).
+        document.documentElement.dataset.seasonDate = main.date;
         $('sunday-name').textContent = main.name;
         $('sunday-date').textContent = long(main.date) + (main.date === today ? ' · today' : '');
         $('heads-up').hidden = !picked.note;
         $('heads-up').textContent = picked.note;
-        $('flags').innerHTML = (main.flags && main.flags.length)
-          ? `<div class="flags"><b>To confirm</b><ul>${main.flags.map(f => `<li>${esc(f)}</li>`).join('')}</ul></div>` : '';
+        const flags = main.flags || [];
+        $('confirm').hidden = !flags.length;
+        $('confirm').textContent = `${flags.length} to confirm`;
+        $('confirm').setAttribute('aria-expanded', 'false');
+        $('flags').innerHTML = flags.length ? flagsBox(flags) : '';
+        $('flags').hidden = true;
 
-        $('songs').innerHTML = partsHtml(main.parts, { sunday: main, anchor: true });
+        $('board').innerHTML = boardHtml(main, { anchor: true });
 
+        // The Mass the season's parts come from, and all of it on YouTube.
         const season = seasonFor(main.date);
-        $('mass-section').hidden = !season;
-        if (season) {
-          const list = season.playlistId
-            ? `<p><a class="yt" href="https://www.youtube.com/playlist?list=${encodeURIComponent(season.playlistId)}" target="_blank" rel="noopener">The whole ${esc(season.setting)} on YouTube &rsaquo;</a></p>` : '';
-          $('mass').innerHTML = `
-            <p class="lead">${esc(season.season)}: ${esc(season.setting)}${season.credit ? ` (${esc(season.credit)})` : ''}. ${esc(season.note || '')}</p>
-            ${partsHtml(season.parts, { anchor: true })}${list}`;
-        }
+        $('mass-note').innerHTML = season ? `
+          <p class="board-note">Mass parts: ${esc(season.setting)}${season.credit ? ` (${esc(season.credit)})` : ''}.${season.note ? ` ${esc(season.note)}` : ''}</p>
+          ${season.playlistId ? `<a class="yt" href="https://www.youtube.com/playlist?list=${encodeURIComponent(season.playlistId)}" target="_blank" rel="noopener">The whole ${esc(season.setting)} on YouTube &rsaquo;</a>` : ''}` : '';
 
-        // Other Sundays: the ones still to come, then the past ones folded away.
-        const others = sundays.filter(s => s !== main);
-        const ahead = others.filter(s => s.date > main.date);
-        const past = others.filter(s => s.date < main.date).reverse();
-        const foldSunday = s => `<details class="sunday" data-date="${esc(s.date)}"><summary><span>${esc(s.name)}<small>${esc(short(s.date))}</small></span></summary><div class="inner">${s.flags && s.flags.length ? `<div class="flags"><b>To confirm</b><ul>${s.flags.map(f => `<li>${esc(f)}</li>`).join('')}</ul></div>` : ''}${partsHtml(s.parts, { sunday: s })}</div></details>`;
-        $('others-section').hidden = !others.length;
-        $('others').innerHTML = ahead.map(foldSunday).join('') +
-          (past.length ? `<details class="past"><summary><span>Past Sundays<small>${past.length}</small></span></summary><div class="inner">${past.map(foldSunday).join('')}</div></details>` : '');
+        // Other Sundays, folded: the ones still to come, then the past ones.
+        // A Sunday's songs are drawn the first time it's opened.
+        const ahead = sundays.filter(s => s.date > main.date);
+        const past = sundays.filter(s => s.date < main.date).reverse();
+        const foldOf = (s, label) => `
+          <details class="sunday" data-date="${esc(s.date)}">
+            <summary><span>${esc(s.name)}<small>${esc(label)}</small></span></summary>
+            <div class="inner">${s.flags && s.flags.length ? flagsBox(s.flags) : ''}<ol class="board" data-board="${esc(s.date)}" aria-label="${esc(s.name)}"></ol></div>
+          </details>`;
+        $('others').innerHTML = ahead.map((s, i) => foldOf(s, i === 0 ? `Next Sunday · ${short(s.date)}` : short(s.date))).join('') +
+          (past.length ? `<details class="past"><summary><span>Past Sundays<small>${past.length === 1 ? '1 Sunday' : `${past.length} Sundays`}</small></span></summary><div class="inner">${past.map(s => foldOf(s, short(s.date))).join('')}</div></details>` : '');
+        $('others').hidden = !(ahead.length || past.length);
 
-        renderPlan();
-        renderLibrary();
+        renderWeek();
       }
 
-      // ── Song library ──────────────────────────────────────────────
+      // A fold opened: draw its Sunday's songs (once). A fold closed: a
+      // video playing inside it stops.
+      document.addEventListener('toggle', e => {
+        const d = e.target;
+        if (d.tagName !== 'DETAILS') return;
+        if (d.open) {
+          const b = d.querySelector(':scope > .inner > [data-board]');
+          const s = b && !b.childElementCount && sundays.find(x => x.date === b.dataset.board);
+          if (s) b.innerHTML = boardHtml(s);
+          return;
+        }
+        const p = window.mcChoirPlayer && window.mcChoirPlayer.current;
+        if (p && d.contains(p.host)) window.mcChoirPlayer.close();
+      }, true);
+
+      // ── Songs: every song, searchable ─────────────────────────────
       const fold = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’']/g, "'").toLowerCase();
       function renderLibrary() {
         const massOf = {};
@@ -856,18 +975,21 @@
         const ids = Object.keys(songs).sort((a, b) => songs[a].title.localeCompare(songs[b].title));
         $('library').innerHTML = ids.map(id => {
           const s = songs[id];
-          const when = sung[id] ? `Sung ${sung[id].map(short).join('; ')}` : '';
           const season = massOf[id];
-          const where = [season ? `Mass part: ${season.season} (${season.setting})` : '', when].filter(Boolean).join(' · ');
+          const meta = [
+            esc(s.credit),
+            season ? `Mass part in ${esc(season.season)}` : '',
+            sung[id] ? `Sundays: ${sung[id].map(day).join(', ')}` : '',
+          ].filter(Boolean).join(' &middot; ');
           const hay = fold(`${s.title} ${s.credit} ${s.songbookNo || ''} #${s.songbookNo || ''}`);
-          return card(id, { lib: { where, hay } });
+          return line(id, { meta, hay });
         }).join('');
         filterLibrary();
       }
       function filterLibrary() {
         const q = fold($('search').value.trim());
         let shown = 0;
-        for (const d of $('library').querySelectorAll('details.lib')) {
+        for (const d of $('library').querySelectorAll('.item')) {
           const hit = !q || q.split(/\s+/).every(w => d.dataset.hay.includes(w.replace(/^#/, '')));
           d.hidden = !hit;
           if (hit) shown++;
@@ -878,19 +1000,18 @@
       $('search').addEventListener('input', filterLibrary);
 
       // ── Ticks and notes ───────────────────────────────────────────
+      // A song can be on several boards at once: every copy agrees.
       const copiesOf = id => document.querySelectorAll(`[data-song="${CSS.escape(id)}"]`);
-      const noteTimers = {};
-      document.addEventListener('change', e => {
-        const box = e.target.closest('[data-practiced]');
-        if (!box) return;
-        const id = box.closest('[data-song]').dataset.song;
-        saveMine(id, { practiced: box.checked, on: box.checked ? today : null });
-        for (const c of copiesOf(id)) {
-          c.querySelector('[data-practiced]').checked = box.checked;
-          c.querySelector('[data-done]').hidden = !box.checked;
-        }
-        renderPlan();
+      document.addEventListener('click', e => {
+        const ring = e.target.closest('[data-practiced]');
+        if (!ring) return;
+        const id = ring.closest('[data-song]').dataset.song;
+        const on = ring.getAttribute('aria-pressed') !== 'true';
+        saveMine(id, { practiced: on, on: on ? today : null });
+        for (const c of copiesOf(id)) c.querySelector('[data-practiced]').setAttribute('aria-pressed', String(on));
+        renderWeek();
       });
+      const noteTimers = {};
       document.addEventListener('input', e => {
         const area = e.target.closest('[data-notes]');
         if (!area) return;
@@ -924,12 +1045,6 @@
         if (!btn || !window.mcChoirPlayer) return;
         window.mcChoirPlayer.open(btn.closest('.video'), btn.dataset.play, btn.dataset.title);
       });
-      // A song folded away takes its player with it.
-      document.addEventListener('toggle', e => {
-        const d = e.target;
-        const p = window.mcChoirPlayer && window.mcChoirPlayer.current;
-        if (d.tagName === 'DETAILS' && !d.open && p && d.contains(p.host)) window.mcChoirPlayer.close();
-      }, true);
 
       // ── Practice tools ────────────────────────────────────────────
       function tools() {
@@ -941,12 +1056,14 @@
         T.metronome.beats = [2, 3, 4, 6].includes(saved.beats) ? saved.beats : 4;
         T.warmup.bpm = clamp(saved.wbpm, 50, 120, 80);
         // Your part (soprano, alto, tenor, bass) sets the warm-up's and the
-        // held note's notes. Until one is chosen, those two tools wait.
+        // held note's notes. Until one is chosen they work anyway, from C3
+        // (the tenor's notes): most men sing them as they sound, and most
+        // women an octave higher, as the page says under the parts.
         let part = Object.prototype.hasOwnProperty.call(T.PARTS, saved.part) ? saved.part : null;
-        if (part) {
-          T.warmup.setRange(T.PARTS[part].low, T.PARTS[part].high);
-          T.drone.midi = clamp(saved.note, 36, 79, T.PARTS[part].low);
-        }
+        const MIDDLE = T.PARTS.tenor;
+        const range = () => (part ? T.PARTS[part] : MIDDLE);
+        T.warmup.setRange(range().low, range().high);
+        T.drone.midi = clamp(saved.note, 36, 79, range().low);
         const keep = () => store.set('choir.tools', { bpm: T.metronome.bpm, beats: T.metronome.beats, wbpm: T.warmup.bpm, part, note: T.drone.midi });
         const say = msg => { $('tool-status').textContent = msg; };
         const noSound = 'This browser can’t make sounds here.';
@@ -967,10 +1084,9 @@
         const showNote = () => { $('note').firstChild.textContent = T.noteName(T.drone.midi); };
         const showPart = () => {
           for (const b of document.querySelectorAll('[data-part]')) b.setAttribute('aria-pressed', String(b.dataset.part === part));
-          for (const el of document.querySelectorAll('[data-need-part]')) el.hidden = Boolean(part);
-          for (const el of document.querySelectorAll('[data-has-part]')) el.hidden = !part;
-          const p = part && T.PARTS[part];
-          $('warm-range').textContent = p ? `, from ${T.noteName(p.low)} up to ${T.noteName(p.high)}` : '';
+          for (const el of document.querySelectorAll('[data-no-part]')) el.hidden = Boolean(part);
+          const p = range();
+          $('warm-range').textContent = `, from ${T.noteName(p.low)} up to ${T.noteName(p.high)}`;
           if (!T.warmup.running) $('warm-status').textContent = `${T.warmup.rounds.length} rounds, about two minutes.`;
         };
         showBpm(); dots(); warmDots(); showW(); showNote(); showPart();
@@ -1011,7 +1127,7 @@
         document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('metro-more').hidden) { more(false); tempo.focus(); } });
         // The warm-up and the held note sound only while their tab is open.
         document.addEventListener('choir:tab', e => {
-          if (e.detail === 'warm') return;
+          if (e.detail === 'voice') return;
           if (T.warmup.running) { T.warmup.stop(); warmStopped('Stopped.'); }
           if (T.drone.running) { T.drone.stop(); setBtn('drone', false); }
         });
@@ -1066,8 +1182,8 @@
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn, { once: true });
         else fn();
       }
-      // The address may name a tab (#library, #warm-up, #guide).
-      const hashTab = Object.keys(TABS).find(k => TABS[k] && TABS[k] === location.hash);
+      // The address may name a tab (#songs, #voice, #guide, or an old name).
+      const hashTab = Object.keys(TABS).find(k => TABS[k] && TABS[k] === location.hash) || OLD[location.hash];
       if (hashTab) selectTab(hashTab);
       // Asked fresh each visit (no-cache): a Sunday added this morning shows at once.
       fetch('/choir/songs.json', { cache: 'no-cache' })
@@ -1079,12 +1195,12 @@
           for (const s of sundays) for (const id of songsOf(s)) (sung[id] = sung[id] || []).push(s.date);
           ready(() => {
             render();
-            // …or a song (#song-…): open its card.
+            // …or a song (#song-…): open it.
             if (/^#song-[\w-]+$/.test(location.hash)) showSong(location.hash.slice(6));
           });
         })
         .catch(() => {
-          ready(() => { $('songs').innerHTML = '<p class="notice">The songs couldn’t be loaded just now. Please try again in a moment.</p>'; });
+          ready(() => { $('board').innerHTML = '<li class="notice">The songs couldn’t be loaded just now. Please try again in a moment.</li>'; });
         });
       ready(tools);
     })();

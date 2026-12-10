@@ -1,7 +1,7 @@
 {
-  "name": "Cantate · choir practice",
+  "name": "Cantate",
   "short_name": "Cantate",
-  "description": "The coming Sunday's songs, a weekly plan, a metronome and a warm-up for your voice part.",
+  "description": "This Sunday's songs in the order they're sung, a video for each, a metronome and a warm-up for your voice.",
   "start_url": "/choir/",
   "scope": "/choir",
   "display": "standalone",

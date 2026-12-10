@@ -1417,10 +1417,10 @@ waiter. Nothing is taken away; the page just stops shouting it all at once.
 Tabs, folds that open in place (a `<details>` element, which the browser
 knows how to open and close by itself), and "more" buttons are its usual
 tools.
-*Here:* Cantate, the choir practice page (AB#184), was one page 13 phone
-screens long. Now it has four tabs; each song is one line until it's
-tapped; the week's plan folds under Today; and "My notes" opens only when
-tapped, or at once when a note is already there.
+*Here:* Cantate (AB#184) was one page 13 phone screens long. Now it has
+four tabs; each song is one line until it's tapped; the Sunday's open
+questions wait behind one "2 to confirm" button (AB#186); and "My notes"
+opens only when tapped, or at once when a note is already there.
 
 **Pinned controls (a bar that stays put).** A strip of buttons fixed to an
 edge of the screen, so the page scrolls underneath it and the buttons never
@@ -1431,3 +1431,15 @@ leave room at the end of the page so nothing hides behind them.
 *Here:* Cantate's metronome sits in a bar at the foot of every tab, so it can
 keep time while a song's video plays above it; the four tabs stay pinned at
 the top once you scroll.
+
+**Opt-in (off until you turn it on).** A feature that stays out of sight
+until the person chooses it, usually with one switch. The opposite,
+"opt-out", is on until someone finds the way to turn it off. Like a
+notebook left on the table rather than pressed into your hands: whoever
+wants it picks it up. Opt-in keeps a page simple for a newcomer, and asks
+nothing of people who don't need the extra. The care is in the edge: someone
+who was already using the feature must not find their things gone.
+*Here:* on Cantate (AB#186), ticks, notes and the "Practiced" count appear
+only after "Keep track of my practice" is switched on. A phone that already
+has ticks or notes starts with it on, and switching it off hides them
+without deleting them.

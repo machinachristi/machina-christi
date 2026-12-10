@@ -1,6 +1,6 @@
 // The Build page (three gates, step 1, AB#172): the Workshop, and a Projects
 // card with one line per side project (Camino, Logos, and since AB#184
-// Cantate, the choir practice page). Until step 2 opens its
+// Cantate, for learning the songs of Sunday Mass). Until step 2 opens its
 // gate on the front door it is reached by its address alone.
 const { test, expect } = require('@playwright/test');
 
@@ -8,7 +8,7 @@ const ROOMS = [
   { name: 'Workshop', words: 'how it’s built', href: '/workshop.html', sel: '.card' },
   { name: 'Camino', words: 'the pilgrim road', href: '/game.html', sel: '.project' },
   { name: 'Logos', words: 'learning Thai, letter by letter', href: '/logos.html', sel: '.project' },
-  { name: 'Cantate', words: 'choir practice, part by part', href: '/choir/', sel: '.project' },
+  { name: 'Cantate', words: 'the songs of Sunday Mass', href: '/choir/', sel: '.project' },
 ];
 
 function watchErrors(page) {
