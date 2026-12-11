@@ -18,6 +18,8 @@ import { createConsider } from './consider.js';
 import { createDance } from './dance.js';
 import { createBehold } from './behold.js';
 import { createWings } from './wings.js';
+import { createWorks } from './works.js';
+import { createLeading } from './leading.js';
 import { riverEdgeDist } from './scenes/terrain.js';
 import { TREE_OF_LIFE_POS, TREE_OF_KNOWLEDGE_POS } from './scenes/vegetation.js';
 import { LADDER_FOOT } from './scenes/ladder.js';
@@ -229,6 +231,57 @@ function updateNamingCaption() {
   naming.classList.toggle('naming--shown', !!given);
 }
 
+// What Adam can do (AB#187): the gold light that leads a visitor to one thing
+// after another, and the page of pictures behind the leaf in the corner — see
+// works.js. It only listens: each line below asks the garden's own tallies
+// whether a thing on the list (works-list.js) has been done. Wrapped one by
+// one, so that a tally a later version renames can never stop the garden;
+// that thing is only never found.
+const DID = {
+  dance: () => dance.state().times > 0,
+  fruit: () => garden.gather().eaten > 0,
+  praise: () => garden.praise().times > 0,
+  lamb: () => garden.flock().carry.lifts > 0,
+  eagle: () => wings.state().rides > 0,
+  parting: () => garden.parting().crossings > 0,
+  naming: metABeast,
+  heavens: () => consider.state().times > 0,
+  river: () => seated,
+  ladder: () => realm.now === 'heaven',
+  dove: () => garden.cleft().calls > 0,
+  ground: () => garden.watering().watered > 0,
+  planting: () => garden.planting().planted > 0,
+  living: () => garden.livingSong().notes > 0,
+  road: () => stations.state().visits > 0,
+};
+
+// Whether he has walked up to an animal and stopped by it, and been given
+// its name: one that only passes him as he stands is not his doing. (The
+// flock's own sheep are left for the lamb he carries.)
+const BEASTS = new Set(['lion', 'wolf', 'ox', 'goat', 'hart', 'hind', 'fawn', 'tortoise', 'wildass',
+  'fox', 'coney', 'ostrich', 'behemoth', 'stork', 'ram', 'quail']);
+let walkedAt = -Infinity;
+function metABeast() {
+  const n = garden.named();
+  return !!n && BEASTS.has(n.kind) && character.speed < 0.3 && performance.now() - walkedAt < 4000;
+}
+
+// What a visitor did before there was a list to keep it on, as far as this
+// device remembers (each module's own small memory).
+function doneBefore() {
+  const has = (key, yes) => {
+    try { const v = localStorage.getItem(key); return v !== null && yes(v); } catch (_) { return false; }
+  };
+  const list = v => { const a = JSON.parse(v); return Array.isArray(a) ? a.filter(Boolean) : []; };
+  const done = [];
+  if (has('camino_planted', v => list(v).length > 0)) done.push('fruit', 'planting');
+  if (has('camino_tended', v => list(v).length > 0)) done.push('ground');
+  if (has('camino_eagle', v => v === 'rode')) done.push('eagle');
+  if (has('camino_stones', v => v === '1')) done.push('parting');
+  if (has('camino_beheld', v => v === '1')) done.push('ladder');
+  return done;
+}
+
 // The companion — always the other one of the pair, walking on its own.
 // Never wired into CameraRig, so the camera keeps following only `character`.
 const companion = createCharacter({ eve: !eve });
@@ -247,8 +300,35 @@ const wings = createWings({
     { x: companion.group.position.x, z: companion.group.position.z },
     ...garden.fauna().grazers.map(g => ({ x: g.x, z: g.z })),
   ],
-  note: text => showNote(text, 9000),
 });
+
+// Where the gold light stands for each thing he can do, and what a tap on it
+// sets him doing (AB#187) — see leading.js.
+const leading = createLeading({
+  garden, character, camera, wings, stations, wayfinding,
+  may: { dance: mayDance, fly: eagleFree },
+  act: {
+    ready() {
+      rig.skipIntro();
+      if (consider.lying) consider.rise();
+      dance.stop();
+      wings.ask(false);
+      forceSit = false;
+    },
+    dance() {
+      rig.skipIntro();
+      return beginDance();
+    },
+    lie: liePutDown,
+  },
+});
+const works = createWorks({
+  who: eve ? 'Eve' : 'Adam', leading,
+  did: id => { try { return !!DID[id] && !!DID[id](); } catch (_) { return false; } },
+  before: () => { try { return doneBefore(); } catch (_) { return []; } },
+  night: () => garden.hour.night > 0.5,
+});
+
 let heardCries = 0;
 let heardTakeoffs = 0;
 let heardLandings = 0;
@@ -452,6 +532,7 @@ function readIntent(dt, kit) {
   const tap = controls.takeTap();
   if (tap) {
     rig.skipIntro();
+    leading.letGo();
     if (behold.on) behold.end();
     else if (consider.lying) consider.rise();
     else if (realm.idle && dance.onHim(tap.x, tap.y) && (dance.dancing || mayDance())) {
@@ -477,15 +558,17 @@ function readIntent(dt, kit) {
   if (Math.hypot(v.x, v.z) > 0.001) {
     rig.skipIntro();
     kit.wayfinding.cancel();
+    leading.letGo();
     wings.ask(false);
     dance.stop();
     behold.end();
     if (consider.lying) consider.rise();
     return { move: v, world: false };
   }
-  // (Sent to the eagle, he goes on to her side: a creature named as he
-  // passes does not stop him beside it, as it would on a walk elsewhere.)
-  const step = kit.wayfinding.intent(character.group.position, wings.asked ? null : kit.namedThing(), dt);
+  // (Sent to the eagle, or by the gold light to some place, he goes on to it:
+  // a creature named as he passes does not stop him beside it, as it would
+  // on a walk elsewhere.)
+  const step = kit.wayfinding.intent(character.group.position, wings.asked || leading.sent ? null : kit.namedThing(), dt);
   return step ? { move: step, world: true } : { move: v, world: false };
 }
 
@@ -546,6 +629,30 @@ function eagleFree() {
   return realm.idle && realm.now === 'eden' && stations.idle && !dance.dancing && !consider.lying
     && character.lie === 0 && !garden.carrying && !garden.gathering && !garden.cradling && !behold.on
     && !garden.plantingBusy;
+}
+
+// AB#187: whether the gold light may show now: not over the opening shot, nor
+// while he is taken up with something.
+function lightFree() {
+  return !rig.intro && !dance.dancing && !consider.lying && character.lie === 0 && !wings.riding
+    && !garden.gathering && !garden.plantingBusy && garden.between < 0.2;
+}
+
+// …and the light itself, once a frame. A fault in it puts it out, and the
+// garden goes on without.
+let guideOut = false;
+function guide(dt, inEden) {
+  if (guideOut) return;
+  try {
+    const settled = realm.idle && stations.idle;
+    if (inEden) leading.update(dt);
+    works.update(dt, inEden && settled, settled, lightFree());
+  } catch (err) {
+    guideOut = true;
+    leading.letGo();
+    works.putOut();
+    console.error('the gold light is out:', err);
+  }
 }
 
 // Down onto the grass where he stands: any walk he was on is let go, and
@@ -730,6 +837,9 @@ function frame() {
     heavenSong();
   }
   updateNamingCaption();
+  // AB#187: the gold light, and what it has led him to.
+  if (character.speed > 0.5) walkedAt = performance.now();
+  guide(dt, inEden);
   if (fpsNote && (fpsNoteIn -= dt) <= 0) {
     fpsNoteIn = 0.5;
     const l = lightPass.state();
@@ -749,17 +859,9 @@ function frame() {
     document.body.dataset.worldReady = '1';
     performance.mark('eden:ready');
     post({ type: 'world:ready', timing: marks() });
-    showHowTo();
   }
 }
 renderer.setAnimationLoop(frame);
-
-// AB#164 (new scheme): a few words on how to go about, shown as the garden
-// opens and let go a little after. They take no touch.
-function showHowTo() {
-  if (SCHEME !== 'new') return;
-  showNote('Tap a place to walk there. Slide your thumb low on the screen to steer, or higher up to look around.', 18000);
-}
 
 // A few quiet words near the top of the screen, let go after `hold` ms (or
 // sooner, by calling what this gives back). They take no touch.
@@ -890,23 +992,20 @@ function plantingSounds() {
   }
 }
 
-// v47: a few quiet words the first time he holds a seed, and after the first
-// tree he plants — only on a device that has planted nothing before. If
-// other words are up just then (how to go about, say), these wait for them
-// to go; a later word replaces one still waiting.
-const PLANT_WORDS = {
-  seed: 'He keeps its seed. Stand still on the grass near the river, and he will plant it.',
-  water: 'Bring it water from the river, and it will grow.',
-};
+// v47: a few quiet words after the first tree he plants — only on a device
+// that has planted nothing before. If other words are up just then (the verse
+// he is given for it, AB#187), these wait for them to go. (What to do with
+// the seed itself, the gold light shows.)
+const PLANT_WORDS = { water: 'Bring it water from the river, and it will grow.' };
 let plantWordsWaiting = null;
 let plantWordsCheck = 0;
 function plantingHint(dt) {
   const h = garden.plantHint();
-  if (h) plantWordsWaiting = h;
+  if (h) plantWordsWaiting = PLANT_WORDS[h] || null;
   if (!plantWordsWaiting || (plantWordsCheck -= dt) > 0) return;
   plantWordsCheck = 0.5;
-  if (document.querySelector('.howto')) return;
-  showNote(PLANT_WORDS[plantWordsWaiting], 9000);
+  if (works.busy || document.querySelector('.howto')) return;
+  showNote(plantWordsWaiting, 9000);
   plantWordsWaiting = null;
 }
 
@@ -922,7 +1021,7 @@ function edenFrame(dt) {
   // lying back, nor on the ladder.
   const free = realm.idle && !realm.drive() && !consider.lying && character.lie === 0 && !wings.riding;
   const hour = garden.update(dt, character.group.position, lure, character.group.rotation.y, consider.gaze,
-    realm.drive() ? null : character.cradleAt(cradleSpot), dance.dancing, character.speed, free);
+    realm.drive() ? null : character.cradleAt(cradleSpot), dance.dancing, character.speed, free, leading.handsWanted);
   // "Lift up your hands in the sanctuary, and bless the LORD" (v44, Psalm
   // 134:2): he lifts his hands while the garden's praise goes out from the
   // tree he stands under — if they are empty.
@@ -1368,6 +1467,12 @@ window.__world = {
       ladder: garden.ladder(),
       heaven: realm.heavenState(),
       caption: captionNow,
+      // AB#187: what he can do — `found` what he has done, in order, on this
+      // device, and `all` there is; `target` the thing the gold light is for
+      // (`chosen` if it was asked for on the page), `light` whether it shows
+      // just now and `say` its words; `giving` the one whose verse is up;
+      // `open` whether the page is, `leaf` whether its button is there.
+      works: works.state(),
       // v31: the flock that knows him (John 10:4; Psalm 23:2) — `following`
       // how many walk behind him, `lying` how many lie down (round him, or
       // where they graze at noon and by night), `gathered` while they stand

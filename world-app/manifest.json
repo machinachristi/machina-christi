@@ -1,5 +1,5 @@
 {
-  "version": 49,
+  "version": 50,
   "threeVersion": "0.185.1",
   "log": [
     {
@@ -651,6 +651,19 @@
         { "text": "Behemoth, who used to lie across the road at the water's edge, lies a little to one side of it now with his head toward it, and lifts his head when the waters part, by day or by night.", "source": "Job 40:23" },
         { "text": "Two willows and a chestnut that stood in the way are set a few strides along their own banks, and the ground of the road is drawn in finer triangles where the river's bed is walked on in plain sight.", "source": null },
         { "text": "Nothing of this is drawn while the river runs whole, but the twelve stones once they stand (one draw call): the garden's opening view is 137 draws of the 200 allowed, two fewer than before. While the waters stand parted they are six draw calls at most.", "source": null }
+      ]
+    },
+    {
+      "version": 50,
+      "date": "2026-12-11",
+      "realm": "eden",
+      "focus": "whatsoever thy hand findeth to do",
+      "changes": [
+        { "text": "A gold light now leads you through the garden. It stands over one thing Adam can do, with two or three words; tap it, and he goes and does it. The first says only: this is Adam, tap him.", "source": "Isaiah 30:21" },
+        { "text": "The first time he does a thing, its picture turns to gold and its verse is given.", "source": "Psalm 119:18" },
+        { "text": "A gold leaf in the corner opens one page of pictures, all that Adam can do: an outline until he has done it, gold after. Touch one, and it says what it is and leads him there.", "source": "Psalm 104:24" },
+        { "text": "When every picture is gold there is no prize. The page bids you rest, and be with someone you love.", "source": "Genesis 2:2" },
+        { "text": "The instructions that greeted you at the gate are gone: let thy words be few.", "source": "Ecclesiastes 5:2" }
       ]
     }
   ],

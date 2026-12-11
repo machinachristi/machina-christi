@@ -231,6 +231,250 @@
       text-shadow: 0 1px 10px rgba(11, 10, 8, 0.8), 0 0 3px rgba(11, 10, 8, 0.6);
     }
     .howto--shown { opacity: 1; }
+    /* AB#187, what Adam can do (works.js). The leaf in the corner, across from
+       the sound toggle: it opens the page of pictures. */
+    .works-leaf[hidden], .works-light[hidden], .works[hidden], .works-shade[hidden] { display: none; }
+    .works-leaf svg, .works-light svg, .works-given svg, .work svg {
+      display: block;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .works-leaf, .works-light, .works-given, .works, .works button {
+      font-family: "Iowan Old Style", Palatino, "Palatino Linotype", "Book Antiqua", Georgia, serif;
+    }
+    .works-leaf {
+      position: fixed;
+      left: max(14px, env(safe-area-inset-left));
+      bottom: max(14px, env(safe-area-inset-bottom));
+      z-index: 13;
+      width: 46px;
+      height: 46px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      border: 1px solid rgba(201, 162, 39, 0.55);
+      background: rgba(11, 10, 8, 0.5);
+      color: #f2d777;
+      cursor: pointer;
+      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
+      touch-action: manipulation;
+    }
+    .works-leaf svg { width: 25px; height: 25px; stroke-width: 1.6; fill: rgba(242, 215, 119, 0.3); }
+    .works-leaf:hover, .works-leaf:focus-visible { border-color: #f0cf6a; background: rgba(11, 10, 8, 0.65); outline: none; }
+    .works-leaf--new { border-color: #f0cf6a; animation: worksGlow 2.2s ease-in-out infinite; }
+    @keyframes worksGlow {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(255, 215, 100, 0.12), 0 0 14px rgba(255, 214, 110, 0.4); }
+      50% { box-shadow: 0 0 0 6px rgba(255, 215, 100, 0.22), 0 0 26px rgba(255, 214, 110, 0.85); }
+    }
+
+    /* The light: a gold picture over one thing in the garden, and its name. */
+    .works-light {
+      position: fixed;
+      left: 0;
+      top: 0;
+      z-index: 9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      padding: 6px;
+      border: 0;
+      background: none;
+      color: #fff3cf;
+      font-size: 18px;
+      line-height: 1.2;
+      white-space: nowrap;
+      cursor: pointer;
+      outline: none;
+      touch-action: manipulation;
+      animation: worksCome 0.6s ease;
+    }
+    @keyframes worksCome { from { opacity: 0; } }
+    .works-light__say {
+      padding: 5px 13px 6px;
+      border-radius: 999px;
+      background: rgba(17, 13, 7, 0.74);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+    }
+    .works-light__pic {
+      width: 52px;
+      height: 52px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: #3a2600;
+      background: radial-gradient(circle at 36% 28%, #fff6cf, #f6d878 48%, #c9972a);
+      box-shadow: 0 0 0 5px rgba(255, 226, 140, 0.28), 0 0 34px 8px rgba(255, 220, 120, 0.7);
+      animation: worksBreathe 2.4s ease-in-out infinite;
+    }
+    .works-light__pic svg { width: 34px; height: 34px; }
+    .works-light:focus-visible .works-light__pic { outline: 3px solid #fff6cf; outline-offset: 3px; }
+    @keyframes worksBreathe {
+      50% { transform: translateY(-5px); box-shadow: 0 0 0 9px rgba(255, 226, 140, 0.2), 0 0 44px 14px rgba(255, 220, 120, 0.75); }
+    }
+    /* The thing is out of sight: an arrow toward it. */
+    .works-light__arrow {
+      display: none;
+      position: absolute;
+      bottom: 25px;
+      width: 14px;
+      height: 14px;
+      border: solid #ffe9a8;
+      border-width: 3px 3px 0 0;
+      filter: drop-shadow(0 0 5px rgba(60, 40, 0, 0.8));
+    }
+    .works-light--left .works-light__arrow { display: block; left: calc(50% - 58px); transform: rotate(-135deg); }
+    .works-light--right .works-light__arrow { display: block; right: calc(50% - 58px); transform: rotate(45deg); }
+
+    /* The verse he is given the first time he does a thing. */
+    .works-given {
+      position: fixed;
+      left: 50%;
+      top: max(70px, calc(env(safe-area-inset-top) + 60px));
+      transform: translateX(-50%);
+      z-index: 14;
+      width: min(330px, calc(100vw - 50px));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+      text-align: center;
+      color: #fff3cf;
+    }
+    .works-given__pic {
+      position: relative;
+      z-index: 1;
+      width: 84px;
+      height: 84px;
+      margin-bottom: -20px;
+      display: grid;
+      place-items: center;
+      border-radius: 22px;
+      color: #3a2600;
+      background: radial-gradient(circle at 35% 25%, #fff6cf, #f3d474 45%, #bd8d20);
+      box-shadow: inset 0 0 0 1px #fff0b0, 0 0 44px 10px rgba(255, 220, 120, 0.7);
+      animation: worksBorn 0.7s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+      transition: transform 0.8s cubic-bezier(0.6, 0, 0.5, 1), opacity 0.6s ease;
+    }
+    .works-given__pic svg { width: 58px; height: 58px; }
+    @keyframes worksBorn { from { transform: scale(0.2); opacity: 0; } }
+    .works-given__card {
+      padding: 30px 20px 12px;
+      border-radius: 20px;
+      background: rgba(17, 13, 7, 0.76);
+      transition: opacity 0.4s ease;
+      animation: worksCome 0.6s 0.15s ease both;
+    }
+    .works-given__verse { display: block; font-size: 19px; line-height: 1.3; text-wrap: balance; }
+    .works-given__source { display: block; margin-top: 4px; font-size: 14px; color: rgba(232, 213, 163, 0.88); }
+    .works-given--going .works-given__pic { animation: none; }
+    .works-given--going .works-given__card, .works-given--fading .works-given__card { animation: none; opacity: 0; }
+    .works-given--fading .works-given__pic { animation: none; opacity: 0; }
+
+    /* The garden's own words wait while these are up. */
+    .works-open .naming, .works-open .howto, .works-giving .howto { opacity: 0; }
+
+    /* The page of pictures. */
+    .works-shade { position: fixed; inset: 0; z-index: 12; background: rgba(11, 10, 8, 0.3); }
+    .works {
+      --tile: 62px;
+      --tile: clamp(50px, calc((100dvh - 366px) / 4), 68px);
+      position: fixed;
+      left: 50%;
+      bottom: max(74px, calc(env(safe-area-inset-bottom) + 70px));
+      transform: translateX(-50%);
+      z-index: 15;
+      width: min(400px, calc(100vw - 24px));
+      max-height: calc(100% - 140px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
+      padding: 16px 14px 18px;
+      border-radius: 24px;
+      border: 1px solid rgba(201, 162, 39, 0.4);
+      background: rgba(17, 13, 7, 0.88);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      color: #f1e3b8;
+      outline: none;
+      animation: worksCome 0.25s ease;
+    }
+    .works__close {
+      position: absolute;
+      right: 8px;
+      top: 8px;
+      width: 44px;
+      height: 44px;
+      border: 0;
+      border-radius: 50%;
+      background: none;
+      color: rgba(232, 213, 163, 0.85);
+      font-size: 27px;
+      line-height: 1;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .works__title { margin: 8px 32px 20px; text-align: center; font-size: min(22px, 5.7vw); font-weight: 500; line-height: 1.2; color: #f6e7bb; }
+    .works__title b { font-weight: 500; color: #ffd766; }
+    .works__grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 8px; justify-items: center; }
+    .work {
+      width: var(--tile);
+      height: var(--tile);
+      display: grid;
+      place-items: center;
+      padding: 0;
+      border-radius: 18px;
+      border: 1.5px solid rgba(201, 162, 39, 0.5);
+      background: none;
+      color: #ecd9a0;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .work svg { width: 73%; height: 73%; }
+    .work--gold {
+      border-color: transparent;
+      color: #3a2600;
+      background: radial-gradient(circle at 35% 25%, #fff0b0, #f0cf6a 45%, #b98a1e) border-box;
+      box-shadow: 0 0 14px rgba(255, 214, 110, 0.5);
+    }
+    .work[aria-pressed="true"] { transform: scale(1.08); box-shadow: 0 0 0 3px #ffe9a8, 0 0 22px rgba(255, 220, 120, 0.6); }
+    /* (Its height is kept whatever stands in it, so the page never jumps.) */
+    .works__foot { min-height: 48px; margin-top: 16px; display: grid; place-items: center; text-align: center; }
+    .works__foot [hidden] { display: none; }
+    .works__hint { font-size: 17px; line-height: 1.35; color: rgba(240, 223, 174, 0.9); text-wrap: balance; }
+    .works__show {
+      min-width: 150px;
+      height: 46px;
+      border: 0;
+      border-radius: 999px;
+      color: #3a2600;
+      background: linear-gradient(#f9e39a, #dcb146);
+      font-size: 18px;
+      cursor: pointer;
+      touch-action: manipulation;
+      animation: worksCome 0.25s ease;
+    }
+    .works__close:focus-visible, .works__show:focus-visible, .work:focus-visible { outline: 2px solid #ffe9a8; outline-offset: 2px; }
+    /* A phone on its side: short and wide, so the pictures stand in two rows. */
+    @media (max-height: 500px) and (min-width: 540px) {
+      .works { --tile: 50px; bottom: 12px; width: min(600px, calc(100vw - 24px)); max-height: calc(100% - 24px); padding: 10px 14px; }
+      .works__title { margin: 6px 40px 12px; font-size: 22px; }
+      .works__grid { grid-template-columns: repeat(8, 1fr); gap: 10px 6px; }
+      .works__foot { margin-top: 8px; }
+      .works-given { top: 14px; }
+      .works-given__pic { width: 60px; height: 60px; }
+      .works-given__pic svg { width: 42px; height: 42px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .works-leaf--new, .works-light, .works-light__pic, .works-given__pic, .works-given__card, .works, .works__show { animation: none; }
+      .works-leaf--new { box-shadow: 0 0 0 4px rgba(255, 215, 100, 0.2), 0 0 22px rgba(255, 214, 110, 0.7); }
+      .works-given__pic { transition: opacity 0.6s ease; }
+    }
   </style>
   <script>
     // Error relay to the parent shell (world.html). Registered before the
@@ -378,6 +622,9 @@
   <link rel="modulepreload" href="dance.js" />
   <link rel="modulepreload" href="behold.js" />
   <link rel="modulepreload" href="wings.js" />
+  <link rel="modulepreload" href="works.js" />
+  <link rel="modulepreload" href="leading.js" />
+  <link rel="modulepreload" href="works-list.js" />
   <link rel="modulepreload" href="troupe.js" />
   <link rel="modulepreload" href="scenes/ladder.js" />
   <link rel="modulepreload" href="realm.js" />

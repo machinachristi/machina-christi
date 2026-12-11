@@ -21,6 +21,9 @@
 //   3. Company while waiting. While the garden downloads, the tree, EDEN and
 //      Genesis 2:8 stay on screen with "entering…" beneath; only the intro's
 //      words and button step aside, and "return home" never does.
+//   4. The page of pictures keeps up (AB#187). Each thing Adam can do is on
+//      the list in world-app/works-list.js, and a new version of the garden
+//      cannot go out until somebody has looked at that list.
 const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
@@ -222,5 +225,51 @@ test.describe('the title card stays while the garden downloads', () => {
       await expect(page.locator('.veil .status')).toHaveCSS('animation-name', 'none');
       await expect(page.locator('.veil .status')).toHaveCSS('opacity', '1');
     });
+  });
+});
+
+// ── 4. The page of pictures keeps up with the garden (AB#187) ────────────────
+
+test.describe('the list of what Adam can do (world-app/works-list.js)', () => {
+  // The list is a browser module with no imports of its own, so it can be
+  // handed to Node as it stands.
+  const load = () => import('data:text/javascript;base64,'
+    + fs.readFileSync(path.join(APP, 'works-list.js')).toString('base64'));
+  // The names down the left of an object in one of the garden's modules.
+  const namesIn = (file, opening, closing) => {
+    const block = fs.readFileSync(path.join(APP, file), 'utf8').split(opening)[1];
+    expect(block, `${file}: "${opening.trim()}"`).toBeTruthy();
+    const indent = closing.match(/^\n( *)/)[1] + '  ';
+    return [...block.split(closing)[0].matchAll(new RegExp(`^${indent}(\\w+):`, 'gm'))].map(m => m[1]);
+  };
+
+  test('it was looked over for this version of the garden', async () => {
+    const { KEPT_FOR } = await load();
+    const { version } = JSON.parse(fs.readFileSync(path.join(APP, 'manifest.json'), 'utf8'));
+    expect(
+      KEPT_FOR,
+      `The garden is now version ${version}. If it gives Adam something new to do, follow the steps at the top `
+        + 'of world-app/works-list.js. Either way, then set KEPT_FOR '
+        + `in works-list.js to ${version}.`,
+    ).toBe(version);
+  });
+
+  test('every entry is whole, and the garden knows how to lead to it and when it is done', async () => {
+    const { WORKS, REST } = await load();
+    const ids = WORKS.map(w => w.id);
+    expect(new Set(ids).size, 'no id twice').toBe(ids.length);
+    for (const w of WORKS) {
+      expect(w.name, `${w.id}: two or three plain words ("Adam can…" runs on into them)`).toMatch(/^[A-Z]\w+( \w+){0,3}$/);
+      expect(w.verse, `${w.id}: its verse, a whole sentence`).toMatch(/^[A-Z].+\.$/);
+      expect(w.source, `${w.id}: chapter and verse`).toMatch(/\d+:\d+$/);
+      expect(w.pic, `${w.id}: its picture`).toMatch(/^<(path|circle|ellipse) /);
+    }
+    expect(REST).toBeTruthy();
+    expect(namesIn('main.js', 'const DID = {', '\n};').sort(), 'DID in main.js and WORKS in works-list.js name the same things')
+      .toEqual([...ids].sort());
+    expect(namesIn('leading.js', '  const LEADS = {', '\n  };').sort(), 'LEADS in leading.js and WORKS in works-list.js name the same things')
+      .toEqual([...ids].sort());
+    // The golden fish is a secret, and the forbidden tree is nothing to be led to.
+    expect(JSON.stringify([WORKS, REST])).not.toMatch(/zahav|golden fish|knowledge/i);
   });
 });
