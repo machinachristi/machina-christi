@@ -18,7 +18,8 @@ import { createConsider } from './consider.js';
 import { createDance } from './dance.js';
 import { createBehold } from './behold.js';
 import { createWings } from './wings.js';
-import { riverEdgeDist } from './scenes/terrain.js';
+import { createWorks } from './works.js';
+import { riverEdgeDist, riverZ } from './scenes/terrain.js';
 import { TREE_OF_LIFE_POS, TREE_OF_KNOWLEDGE_POS } from './scenes/vegetation.js';
 import { LADDER_FOOT } from './scenes/ladder.js';
 import { mulberry32, breathe, shortestAngle } from './util.js';
@@ -228,6 +229,83 @@ function updateNamingCaption() {
   }
   naming.classList.toggle('naming--shown', !!given);
 }
+
+// The page of works (AB#187, Psalm 104:24) — see works.js. It only listens:
+// each line below asks the garden's own tallies whether a thing on the list
+// (works-list.js) has been done. Wrapped one by one, so that a tally a later
+// version renames can never stop the garden; that thing is only never found.
+const DID = {
+  birds: () => garden.murmuration().arrivals > 0,
+  naming: () => !!garden.named(),
+  dance: () => dance.state().times > 0,
+  fruit: () => garden.gather().eaten > 0,
+  heavens: () => consider.state().times > 0,
+  eagle: () => wings.state().rides > 0,
+  lamb: () => garden.flock().carry.lifts > 0,
+  river: () => seated,
+  praise: () => garden.praise().times > 0,
+  parting: () => garden.parting().crossings > 0,
+  ground: () => garden.watering().watered > 0,
+  planting: () => garden.planting().planted > 0,
+  living: () => garden.livingSong().notes > 0,
+  dove: () => garden.cleft().calls > 0,
+  ladder: () => realm.now === 'heaven',
+  road: () => stations.state().visits > 0,
+};
+
+// What a visitor did before there was a page to keep it on, as far as this
+// device remembers (each module's own small memory).
+function doneBefore() {
+  const has = (key, yes) => {
+    try { const v = localStorage.getItem(key); return v !== null && yes(v); } catch (_) { return false; }
+  };
+  const list = v => { const a = JSON.parse(v); return Array.isArray(a) ? a.filter(Boolean) : []; };
+  const done = [];
+  if (has('camino_planted', v => list(v).length > 0)) done.push('fruit', 'planting');
+  if (has('camino_tended', v => list(v).length > 0)) done.push('ground');
+  if (has('camino_eagle', v => v === 'rode')) done.push('eagle');
+  if (has('camino_stones', v => v === '1')) done.push('parting');
+  if (has('camino_beheld', v => v === '1')) done.push('ladder');
+  return done;
+}
+
+// Where "take me there" walks him, for the things that have a place.
+function placeFor(id) {
+  if (!realm.idle || realm.now !== 'eden' || !stations.idle || wings.riding) return null;
+  const me = character.group.position;
+  const nearest = spots => spots.reduce((a, b) => (
+    Math.hypot(a.x - me.x, a.z - me.z) <= Math.hypot(b.x - me.x, b.z - me.z) ? a : b));
+  // A step short of a thing, on his own side of it.
+  const beside = (p, off) => {
+    const dx = me.x - p.x, dz = me.z - p.z, d = Math.hypot(dx, dz) || 1;
+    return { x: p.x + dx / d * off, z: p.z + dz / d * off };
+  };
+  switch (id) {
+    case 'fruit': return beside(nearest(garden.fruit.map(f => f.pos)), 2);
+    case 'lamb': return nearest(garden.flock().sheep);
+    case 'praise': return beside(TREE_OF_LIFE_POS, 3.2);
+    case 'parting': { const z = riverZ(0); return { x: 0, z: z + (me.z < z ? 10 : -10) }; }
+    case 'dove': return { x: -27.4, z: -30 };   // before its rock (cleft.js), on the meadow's side
+    case 'ladder': return { x: LADDER_FOOT.x, z: LADDER_FOOT.z };
+    case 'road': return stations.places().find(p => p.id === 'camino') || null;
+    default: return null;
+  }
+}
+
+const works = createWorks({
+  did: id => { try { return !!DID[id] && !!DID[id](); } catch (_) { return false; } },
+  before: () => { try { return doneBefore(); } catch (_) { return []; } },
+  night: () => garden.hour.night > 0.5,
+  place: id => { try { return placeFor(id); } catch (_) { return null; } },
+  send: p => {
+    if (consider.lying) consider.rise();
+    dance.stop();
+    wings.ask(false);
+    forceSit = false;
+    rig.skipIntro();
+    wayfinding.walkTo(p.x, p.z, garden.namedThing());
+  },
+});
 
 // The companion — always the other one of the pair, walking on its own.
 // Never wired into CameraRig, so the camera keeps following only `character`.
@@ -730,6 +808,7 @@ function frame() {
     heavenSong();
   }
   updateNamingCaption();
+  works.update(dt, inEden && realm.idle);
   if (fpsNote && (fpsNoteIn -= dt) <= 0) {
     fpsNoteIn = 0.5;
     const l = lightPass.state();
@@ -758,7 +837,7 @@ renderer.setAnimationLoop(frame);
 // opens and let go a little after. They take no touch.
 function showHowTo() {
   if (SCHEME !== 'new') return;
-  showNote('Tap a place to walk there. Slide your thumb low on the screen to steer, or higher up to look around.', 18000);
+  showNote('Tap a place to walk there. Slide your thumb low on the screen to steer, or higher up to look around. Stand still, and see what comes.', 18000);
 }
 
 // A few quiet words near the top of the screen, let go after `hold` ms (or
@@ -1368,6 +1447,11 @@ window.__world = {
       ladder: garden.ladder(),
       heaven: realm.heavenState(),
       caption: captionNow,
+      // AB#187: the page of works (Psalm 104:24) — `found` what he has done,
+      // in order, on this device; `fresh` how many of those are not yet seen
+      // on the page; `open` whether it is open, `leaf` whether its button is
+      // there; `offered` the few it would show as still to find.
+      works: works.state(),
       // v31: the flock that knows him (John 10:4; Psalm 23:2) — `following`
       // how many walk behind him, `lying` how many lie down (round him, or
       // where they graze at noon and by night), `gathered` while they stand

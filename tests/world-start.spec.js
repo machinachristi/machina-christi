@@ -21,6 +21,9 @@
 //   3. Company while waiting. While the garden downloads, the tree, EDEN and
 //      Genesis 2:8 stay on screen with "entering…" beneath; only the intro's
 //      words and button step aside, and "return home" never does.
+//   4. The page of works keeps up (AB#187). Each thing Adam can do is on the
+//      list in world-app/works-list.js, and a new version of the garden
+//      cannot go out until somebody has looked at that list.
 const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
@@ -222,5 +225,43 @@ test.describe('the title card stays while the garden downloads', () => {
       await expect(page.locator('.veil .status')).toHaveCSS('animation-name', 'none');
       await expect(page.locator('.veil .status')).toHaveCSS('opacity', '1');
     });
+  });
+});
+
+// ── 4. The page of works keeps up with the garden (AB#187) ───────────────────
+
+test.describe('the list of what Adam can do (world-app/works-list.js)', () => {
+  // The list is a browser module with no imports of its own, so it can be
+  // handed to Node as it stands.
+  const load = () => import('data:text/javascript;base64,'
+    + fs.readFileSync(path.join(APP, 'works-list.js')).toString('base64'));
+
+  test('it was looked over for this version of the garden', async () => {
+    const { KEPT_FOR } = await load();
+    const { version } = JSON.parse(fs.readFileSync(path.join(APP, 'manifest.json'), 'utf8'));
+    expect(
+      KEPT_FOR,
+      `The garden is now version ${version}. If it gives Adam something new to do, add it to WORKS in `
+        + 'world-app/works-list.js and to DID in world-app/main.js. Either way, then set KEPT_FOR '
+        + `in works-list.js to ${version}.`,
+    ).toBe(version);
+  });
+
+  test('every entry is whole, and the garden can tell when each is done', async () => {
+    const { WORKS, KEPT, REST } = await load();
+    const ids = WORKS.map(w => w.id);
+    expect(new Set(ids).size, 'no id twice').toBe(ids.length);
+    for (const w of [...WORKS, KEPT]) {
+      for (const part of ['verse', 'source', 'how', 'go']) expect(w[part], `${w.id}: ${part}`).toBeTruthy();
+      expect(w.verse, `${w.id}: the first letter is the one that turns gold`).toMatch(/^[A-Z]/);
+      expect(w.source, `${w.id}: chapter and verse`).toMatch(/\d+:\d+$/);
+    }
+    expect(REST.verse && REST.source && REST.go).toBeTruthy();
+    const did = fs.readFileSync(path.join(APP, 'main.js'), 'utf8').match(/^const DID = \{\n([\s\S]*?)^\};/m);
+    expect(did, 'DID in main.js').toBeTruthy();
+    const told = [...did[1].matchAll(/^  (\w+):/gm)].map(m => m[1]);
+    expect(told.sort(), 'DID in main.js and WORKS in works-list.js name the same things').toEqual([...ids].sort());
+    // The golden fish is a secret.
+    expect(JSON.stringify([WORKS, KEPT, REST])).not.toMatch(/zahav|golden fish/i);
   });
 });

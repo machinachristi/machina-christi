@@ -1881,6 +1881,8 @@ test.describe('stations: a game opened from the garden (AB#165)', () => {
     const end = await getState(page);
     expect(dist2d(end.pos, again.pos)).toBeLessThan(0.05);
     expect(end.stations.visits).toBe(2);
+    // …and the pilgrim road is gold on the page of works (AB#187).
+    await expect.poll(async () => (await getState(page)).works.found, { timeout: 20000 }).toContain('road');
     await expect(frame.locator('.station__frame')).toHaveCount(0);
     expect(errors).toEqual([]);
   });
@@ -1957,5 +1959,97 @@ test.describe('stations: a game opened from the garden (AB#165)', () => {
     await expect(frame.locator('.station__frame')).toHaveCount(0);
     expect(await homeLink(page)).toBe('visible');
     await expect.poll(async () => (await getState(page)).time.t, { timeout: 20000 }).not.toBe(s.time.t);
+  });
+});
+
+// AB#187: the page of works (world-app/works.js, Psalm 104:24) — the gold leaf
+// in the corner, and behind it what Adam has done, each thing a verse whose
+// first letter has turned to gold. These look at what the page shows and
+// keeps; that each deed is noticed rests on the tallies tested above.
+test.describe('the page of works (AB#187)', () => {
+  // Every id on the list, read from the list itself, so it may grow freely.
+  const everything = [...require('fs').readFileSync(require('path').join(__dirname, '..', 'world-app', 'works-list.js'), 'utf8')
+    .split('export const KEPT =')[0].matchAll(/^    id: '(\w+)'/gm)].map(m => m[1]);
+  const remember = (page, found, read = found.length) => page.addInitScript(
+    v => { if (!localStorage.getItem('camino_works')) localStorage.setItem('camino_works', v); }, JSON.stringify({ found, read }));
+  const work = (frame, id) => frame.locator(`.work[data-work="${id}"]`);
+
+  test('a thing done brings the gold leaf; its page gives the verse, how it is done and what to do next, and is remembered', async ({ page }) => {
+    const errors = watchPageErrors(page);
+    await gotoWorldReady(page);
+    let frame = appFrame(page);
+    // The leaf is there only once something has been found.
+    const s0 = (await getState(page)).works;
+    expect(s0.leaf).toBe(s0.found.length > 0);
+
+    // He lies back to look at the sky (Psalm 8:3).
+    expect(await frame.evaluate(() => window.__world.consider(true))).toBe(true);
+    await expect.poll(async () => (await getState(page)).works.found, { timeout: 20000 }).toContain('heavens');
+    await expect(frame.locator('.works-leaf')).toBeVisible();
+    await expect(frame.locator('.works-leaf')).toHaveClass(/works-leaf--new/);
+    await frame.locator('.works-leaf').click();
+    await expect(frame.locator('.works')).toBeVisible();
+
+    const gold = work(frame, 'heavens');
+    await expect(gold).toHaveClass(/work--gold/);
+    await expect(gold.locator('.work__letter')).toHaveText('W');
+    await expect(gold.locator('.works-aloud')).toHaveText('When I consider thy heavens, the work of thy fingers.');
+    await expect(gold.locator('.work__how')).toContainText('Tap the sky');
+    await expect(gold.locator('.work__go')).toHaveText('Tonight, go outside and look up.');
+    // The tree he leaves alone is gold from the first (Genesis 2:17).
+    await expect(work(frame, 'tree')).toHaveClass(/work--gold/);
+    // Three still to find, each only its verse until he asks; and no count.
+    const plain = frame.locator('.work:not(.work--gold)');
+    await expect(plain).toHaveCount(3);
+    await expect(plain.locator('.work__how')).toHaveCount(0);
+    await plain.first().locator('.work__show').click();
+    await expect(plain.first().locator('.work__how')).toBeVisible();
+    expect(await frame.locator('.works').innerText()).not.toMatch(/\d+ of \d+/);
+
+    // Escape closes it; another visit finds it as it was.
+    await page.keyboard.press('Escape');
+    await expect(frame.locator('.works')).toBeHidden();
+    await expect(frame.locator('.works-leaf')).not.toHaveClass(/works-leaf--new/);
+    await gotoWorldReady(page);
+    frame = appFrame(page);
+    expect((await getState(page)).works.found).toContain('heavens');
+    await expect(frame.locator('.works-leaf')).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test('"take me there" closes the page and sets him walking to it', async ({ page }) => {
+    await remember(page, everything.filter(id => id !== 'dove'));
+    await gotoWorldReady(page);
+    const frame = appFrame(page);
+    const from = (await getState(page)).pos;
+    await frame.locator('.works-leaf').click();
+    const dove = work(frame, 'dove');
+    await dove.locator('.work__show').click();
+    await dove.locator('.work__take').click();
+    await expect(frame.locator('.works')).toBeHidden();
+    await expect.poll(async () => dist2d((await getState(page)).pos, from), { timeout: 20000 }).toBeGreaterThan(2);
+    const s = await getState(page);
+    // On his way to the dove's rock (Song of Solomon 2:14), or already there.
+    expect(dist2d(s.pos, s.cleft)).toBeLessThan(dist2d(from, s.cleft) - 1);
+  });
+
+  test('when every letter is gold the page has nothing left to ask, and bids him rest (Genesis 2:2)', async ({ page }) => {
+    await remember(page, everything);
+    await gotoWorldReady(page);
+    const frame = appFrame(page);
+    const s = (await getState(page)).works;
+    expect([...s.found].sort()).toEqual([...s.all].sort());
+    await frame.locator('.works-leaf').click();
+    await expect(frame.locator('.works__rest')).toContainText('And he rested on the seventh day');
+    await expect(frame.locator('.work:not(.work--gold)')).toHaveCount(0);
+    await expect(frame.locator('.work--gold')).toHaveCount(s.all.length + 1);
+  });
+
+  test('a visitor from before there was a page keeps what this device remembers', async ({ page }) => {
+    await page.addInitScript(() => { localStorage.setItem('camino_eagle', 'rode'); localStorage.setItem('camino_stones', '1'); });
+    await gotoWorldReady(page);
+    const { works } = await getState(page);
+    expect(works.found).toEqual(expect.arrayContaining(['eagle', 'parting']));
+    expect(works.leaf).toBe(true);
   });
 });

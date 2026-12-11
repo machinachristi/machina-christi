@@ -1023,6 +1023,15 @@ having everything that needs it read it from there, like one master clock.
 *Here:* `lifetree.js` says how tall the Tree of Life is and where its
 perches, nest and fruits are; the birds, the shadow and the flock read it.
 
+**Observer (watching without touching), and loose coupling.** One part of a
+program keeping an eye on others without those others knowing, like a doorman
+who writes down who comes in. Parts that can be changed or taken away without
+upsetting each other are *loosely coupled*; parts that break whenever a
+neighbour moves are *tightly coupled*, like books leaning on each other.
+*Here:* Eden's page of works (AB#187) notices sixteen different things Adam
+can do by looking at tallies the garden already kept. None of the sixteen had
+to change.
+
 **Built from parts (composition).** Making something bigger by naming the
 smaller things it is made of, instead of copying them in, like a playlist that
 lists songs rather than holding copies of them. Fix a song and every playlist

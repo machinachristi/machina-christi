@@ -1,5 +1,5 @@
 {
-  "version": 49,
+  "version": 50,
   "threeVersion": "0.185.1",
   "log": [
     {
@@ -651,6 +651,19 @@
         { "text": "Behemoth, who used to lie across the road at the water's edge, lies a little to one side of it now with his head toward it, and lifts his head when the waters part, by day or by night.", "source": "Job 40:23" },
         { "text": "Two willows and a chestnut that stood in the way are set a few strides along their own banks, and the ground of the road is drawn in finer triangles where the river's bed is walked on in plain sight.", "source": null },
         { "text": "Nothing of this is drawn while the river runs whole, but the twelve stones once they stand (one draw call): the garden's opening view is 137 draws of the 200 allowed, two fewer than before. While the waters stand parted they are six draw calls at most.", "source": null }
+      ]
+    },
+    {
+      "version": 50,
+      "date": "2026-12-11",
+      "realm": "eden",
+      "focus": "how manifold are thy works",
+      "changes": [
+        { "text": "A small gold leaf comes to the corner of the screen with the first thing you find. Tap it, and each thing Adam has done is written there as its verse, the first letter turned to gold the way a scribe would have painted it.", "source": "Psalm 104:24" },
+        { "text": "Three things not yet found stand there too, and the verse itself is the clue: do what it says. If it keeps its secret, \"show me\" tells you plainly, and for some, \"take me there\" sets Adam walking.", "source": "James 1:22" },
+        { "text": "Each one ends with a small thing to do away from the garden: grace to say, a friend to call, a sky to go outside and look at.", "source": "Luke 10:37" },
+        { "text": "One letter is gold from the first: the tree he leaves alone. And when every letter is gold, the page's last word is to rest.", "source": "Genesis 2:2" },
+        { "text": "The garden's opening words now also say: stand still, and see what comes.", "source": "Psalm 46:10" }
       ]
     }
   ],
