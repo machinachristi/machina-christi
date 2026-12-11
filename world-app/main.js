@@ -1021,7 +1021,7 @@ function edenFrame(dt) {
   // lying back, nor on the ladder.
   const free = realm.idle && !realm.drive() && !consider.lying && character.lie === 0 && !wings.riding;
   const hour = garden.update(dt, character.group.position, lure, character.group.rotation.y, consider.gaze,
-    realm.drive() ? null : character.cradleAt(cradleSpot), dance.dancing, character.speed, free);
+    realm.drive() ? null : character.cradleAt(cradleSpot), dance.dancing, character.speed, free, leading.handsWanted);
   // "Lift up your hands in the sanctuary, and bless the LORD" (v44, Psalm
   // 134:2): he lifts his hands while the garden's praise goes out from the
   // tree he stands under — if they are empty.

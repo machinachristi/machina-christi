@@ -66,6 +66,7 @@ export function createLeading({ garden, character, camera, wings, stations, wayf
   let followLeft = 0;
   let calling = 0;           // s left of his calling the eagle down
   let callWait = 0;
+  let handsWanted = false;   // on his way to something, or the eagle come for him
 
   function go(places, { after = null, following = null } = {}) {
     act.ready();
@@ -85,6 +86,8 @@ export function createLeading({ garden, character, camera, wings, stations, wayf
   }
 
   function update(dt) {
+    const { mode } = wings.state();
+    handsWanted = sent || calling > 0 || (mode !== 'soar' && mode !== 'leaving');
     if (sent) {
       const { target, how } = wayfinding.state();
       if (target) {
@@ -99,7 +102,7 @@ export function createLeading({ garden, character, camera, wings, stations, wayf
     }
     if (calling > 0) {
       calling -= dt;
-      if (wings.state().mode !== 'soar') calling = 0;       // she comes
+      if (mode !== 'soar') calling = 0;                     // she comes
       else if (!sent && (callWait -= dt) <= 0 && may.fly() && character.speed < 0.1) {
         callWait = 1;
         if (!wings.come()) {
@@ -285,5 +288,8 @@ export function createLeading({ garden, character, camera, wings, stations, wayf
     far: l => (l.far !== undefined ? l.far : apart(l.at, me)),
     get sent() { return sent; },
     get busy() { return sent || calling > 0; },
+    // Whether he is to keep his hands free for what he was sent to do (a lamb
+    // at his feet as he set out would go up in his arms, and that be lost).
+    get handsWanted() { return handsWanted; },
   };
 }

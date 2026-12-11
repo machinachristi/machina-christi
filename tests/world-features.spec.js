@@ -2054,6 +2054,26 @@ test.describe('what Adam can do: the light, the verse and the pictures (AB#187)'
     expect(errors).toEqual([]);
   });
 
+  test('what he was asked to do is not lost on the way: called among the flock, the eagle comes, and no lamb goes up in his arms meanwhile', async ({ page }) => {
+    test.setTimeout(180000);
+    await remember(page, ['dance', 'praise']);
+    await gotoWorldReady(page);
+    const frame = appFrame(page);
+    const { home } = (await getState(page)).flock;
+    await frame.locator('.works-leaf').click();
+    await tile(frame, 'eagle').click();
+    await frame.evaluate(([x, z]) => {
+      window.__world.teleport(x, z, Math.PI / 2);
+      document.querySelector('.works__show').click();
+    }, [home.x, home.z]);
+    // He stands among them while she comes down, longer than it takes him to
+    // stoop for the lamb (v36): his hands are kept for what was asked.
+    await expect.poll(async () => (await getState(page)).eagle.mode, { timeout: 120000 }).toBe('waiting');
+    const s = await getState(page);
+    expect(s.flock.carry).toMatchObject({ stage: 'none', lifts: 0 });
+    expect(s.works).toMatchObject({ target: 'eagle', chosen: true });
+  });
+
   test('when every picture is gold there is no light and no prize: it bids them rest (Genesis 2:2)', async ({ page }) => {
     await remember(page, everything);
     await gotoWorldReady(page, '?character=eve');

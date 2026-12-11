@@ -440,8 +440,10 @@ export async function createGarden(scene, rng) {
   // speed, free (v44): how fast he goes, m/s, and whether he stands on his
   // feet as himself (not lying back, nor on the ladder) — what the Tree of
   // Life asks before the garden's praise goes out from it.
+  // handsWanted (v50): whether he is on his way to something the visitor
+  // asked for — he takes up no lamb until he has come to it.
   function update(dt, playerPos, lure = null, facing = 0, gaze = null, arms = null, dancing = false,
-    speed = 0, free = true) {
+    speed = 0, free = true, handsWanted = false) {
     sky.setGaze(gaze ? gaze.k : 0);
     const hour = sky.update(dt, playerPos);   // the rain's drum rides with the walker
     // On the seventh day (v11, Genesis 2:2-3) the wind holds still and every
@@ -527,7 +529,7 @@ export async function createGarden(scene, rng) {
     // the ladder.
     planting.update(dt, playerPos, facing, flock.cradling || dancing || !!lure || !free, watering.carrying);
     flock.update(dt, playerPos, hour.t, hour.night, {
-      arms, facing, resting: !!lure, handsFull: watering.carrying || gather.busy || planting.busy || dancing, joy: dancing || parting.rejoicing,
+      arms, facing, resting: !!lure, handsFull: watering.carrying || gather.busy || planting.busy || dancing || handsWanted, joy: dancing || parting.rejoicing,
       praise: praise.ring,
     });
     host.update(dt, hour, gaze);

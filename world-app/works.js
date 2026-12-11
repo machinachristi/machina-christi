@@ -31,6 +31,7 @@ const REST_SOON = 1200;       // from one thing to the light over the next…
 const REST_LONG = 9000;       // …and once it hangs back
 const STILL_AFTER = 1500;     // beside a thing that wants only his standing still, before it says so
 const PASSED_OVER = 45000;    // a thing not taken up for so long: the light tries another
+const HINDERED = 20000;       // a thing asked for on the page that cannot be done just now: waited for
 const ALREADY_FOR = 25000;    // the light stays over a thing he has done before, asked for on the page
 
 const byId = new Map(WORKS.map(w => [w.id, w]));
@@ -128,6 +129,7 @@ export function createWorks({ who, did, before, night, leading }) {
   let passed = null;         // the one last passed over
   let resting = found.length < LEADS_CLOSELY ? 0 : performance.now() + REST_LONG;   // no light until then
   let seenFor = 0;           // how long the light has been up for it
+  let hindered = 0;          // how long something has stood in the way of it
   let stillSince = 0;
   let at = null;             // where the light is on the screen
   let half = 0;              // half the width of its words
@@ -200,6 +202,7 @@ export function createWorks({ who, did, before, night, leading }) {
     target = id;
     chosen = asked;
     seenFor = 0;
+    hindered = 0;
     stillSince = 0;
   }
   // Asked for on the page: he sets about it at once, and the light goes
@@ -245,7 +248,12 @@ export function createWorks({ who, did, before, night, leading }) {
 
   function placeLight(dt, now) {
     let l = target && leading.lead(target);
-    if (!l || l.not) { hideLight(); aim(null); return; }
+    if (!l || l.not) {
+      hideLight();
+      if (!chosen || (hindered += dt * 1000) > HINDERED) aim(null);
+      return;
+    }
+    hindered = 0;
     const w = byId.get(target);
     if (light.dataset.work !== w.id) {
       light.dataset.work = w.id;
