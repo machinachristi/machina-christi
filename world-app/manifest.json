@@ -1,5 +1,5 @@
 {
-  "version": 48,
+  "version": 49,
   "threeVersion": "0.185.1",
   "log": [
     {
@@ -633,13 +633,32 @@
         { "text": "Every other fish falling in beyond him plucks a harp, climbing and coming down again, and when the last is in, a chime. While they come and leap he does not lift his hands to pray; kept standing there once they are done, he prays, with the fish going round him still, and when he goes on they go back to their swimming.", "source": null },
         { "text": "The fish are one draw call between them, every one's swimming and leaping worked out on the graphics chip, and their rings are drawn by the sea of glass itself: heaven's arrival is 31 draws of the 200 allowed, one more than before, and the garden is untouched.", "source": null }
       ]
+    },
+    {
+      "version": 49,
+      "date": "2026-12-11",
+      "realm": "eden",
+      "focus": "a way in the sea",
+      "changes": [
+        { "text": "Walk up the road through the heart of the garden — between the two sacred trees, toward the ladder — and as he comes near the river it divides before him: it draws back to the right hand and to the left and stands up in two walls of clear water, tall as the trees, with a rushing sound, the harp climbing as they rise, and his hands lifted up. Vayibake'u hamayim, and the waters were divided. It parts for him from either bank; everywhere else the river is waded as it always was.", "source": "Exodus 14:21" },
+        { "text": "He goes over on dry ground. The walls stand on either side of him with fish swimming in them, the spray falling from their crests and the light off the water moving over the wet sand, pebbles and shells; the view draws in close behind him and the wind and the river fall quiet. By night the water shines with its own light.", "source": "Exodus 14:22" },
+        { "text": "As he comes down between the walls a great creature of the deep leaps out of the one, over the road before him, and into the other: Livyatan, made to play therein.", "source": "Psalm 104:26" },
+        { "text": "The flock, which never wades, comes over after him on the dry ground: Nachita chatson, thou leddest them like a flock.", "source": "Psalm 77:20" },
+        { "text": "On the far bank there is a timbrel and a harp, he lifts up his hands, and the lamb leaps: Sham nismechah bo, there did we rejoice in him.", "source": "Psalm 66:6" },
+        { "text": "The first time he goes over toward the ladder, twelve stones are set up on the far bank beside the road, one upon another, and there they stay: the garden remembers them on every visit after. Draw near and it is asked, What mean these stones? They are kept in this browser only (camino_stones); where that cannot be kept, they stand for the visit.", "source": "Joshua 4:6-7" },
+        { "text": "Stand still between the walls and the fish come to look at him through the water.", "source": "Genesis 1:28" },
+        { "text": "When he has gone on, and no one is left on the bed, the waters come together again and the river runs whole.", "source": "Joshua 4:18" },
+        { "text": "Behemoth, who used to lie across the road at the water's edge, lies a little to one side of it now with his head toward it, and lifts his head when the waters part, by day or by night.", "source": "Job 40:23" },
+        { "text": "Two willows and a chestnut that stood in the way are set a few strides along their own banks, and the ground of the road is drawn in finer triangles where the river's bed is walked on in plain sight.", "source": null },
+        { "text": "Nothing of this is drawn while the river runs whole, but the twelve stones once they stand (one draw call): the garden's opening view is 137 draws of the 200 allowed, two fewer than before. While the waters stand parted they are six draw calls at most.", "source": null }
+      ]
     }
   ],
   "next": [
+    "A psaltery of ten strings: a harp hung in a tree by the river that he may take down and play — draw a finger across its strings and the garden answers each note, the lilies opening, the birds joining in, the stars by night (Psalm 33:2; Psalm 144:9)",
+    "The ninety and nine: now and then the lamb strays off alone toward the hills, and when he goes after it and finds it he carries it home on his shoulders, and the flock comes running to meet them (Luke 15:4-6)",
     "Waters to swim in: walk up heaven's river toward the glory and it deepens round him — to the ankles, to the knees, to the loins — until it is a river to swim in, and he swims up it among the fish (Ezekiel 47:3-5)",
-    "Planted in the house of the LORD: every tree he has planted in the garden stands also on the banks of heaven's river, grown and in fruit, wherever he planted it below (Psalm 92:13; Ezekiel 47:12)",
-    "A leaf carried home: take a leaf of heaven's Tree of Life down the ladder and lay it at the foot of Eden's own, and the garden's praise goes out from it at once, brighter than ever (Revelation 22:2; Psalm 150:6)",
     "Under his own fig tree: sit in the shade of a tree he planted once it is grown, and his companion comes and sits with him there, and the birds come to sing among its branches (Micah 4:4; Psalm 104:12)",
-    "The ninety and nine: now and then the lamb strays off alone toward the hills, and when he goes after it and finds it he carries it home on his shoulders, and the flock comes running to meet them (Luke 15:4-6)"
+    "A leaf carried home: take a leaf of heaven's Tree of Life down the ladder and lay it at the foot of Eden's own, and the garden's praise goes out from it at once, brighter than ever (Revelation 22:2; Psalm 150:6)"
   ]
 }

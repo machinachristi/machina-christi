@@ -7,6 +7,7 @@
 
 import * as THREE from 'three';
 import { riverCourse } from './terrain.js';
+import { way, WAY_GLSL } from './parting.js';
 
 const SURFACE_Y = -0.5;   // between the bed (-1.3) and the banks — wadable
 const X_MIN = -90;
@@ -58,6 +59,17 @@ export function createWater(scene) {
     transparent: true,
     opacity: 0.84,
   }));
+  // v49 (Isaiah 43:16): where the river stands parted, its surface is gone
+  // from between the walls of water (parting.js says where).
+  mesh.material.onBeforeCompile = (shader) => {
+    shader.uniforms.uWay = way;
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec2 vWayXZ;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWayXZ = position.xz;');
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', `#include <common>\nvarying vec2 vWayXZ;\n${WAY_GLSL}`)
+      .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif (wayDry(vWayXZ)) discard;');
+  };
   scene.add(mesh);
 
   // The sky mirrored (v9): the water wears the hour's colour — day-blue under

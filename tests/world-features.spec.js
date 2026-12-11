@@ -1587,6 +1587,72 @@ test.describe('the garden\'s features', () => {
     await expect.poll(async () => (await getState(page)).planting.seed, { timeout: 60000 }).toBe('pomegranate');
     expect(errors).toEqual([]);
   });
+
+  test('the waters part: on the road to the ladder the river divides before him and he goes over on dry ground between two walls of water, the flock after him; twelve stones stand for it on the far bank, and it runs whole again when he has gone (v49, Isaiah 43:16; Psalm 66:6; Joshua 4:7)', async ({ page }) => {
+    test.setTimeout(300000);
+    const errors = watchPageErrors(page);
+    await gotoWorldReady(page);
+    const frame = appFrame(page);
+    const start = await getState(page);
+    expect(start.parting).toMatchObject({ stage: 'whole', open: 0, times: 0, crossings: 0, drawn: false });
+    expect(start.parting.memorial.stones).toBe(0);
+    const mid = start.parting.road.z;
+
+    // In among the flock, until they fall in behind him…
+    const { home } = start.flock;
+    await frame.evaluate(h => window.__world.teleport(h.x, h.z, 0), home);
+    await expect.poll(async () => (await getState(page)).flock.following, { timeout: 60000 }).toBeGreaterThanOrEqual(2);
+
+    // …and on up the road, over the river. It parts before he comes to it:
+    // not one step of the way is waded.
+    let waded = 0, between = 0;
+    await expect.poll(async () => {
+      const s = await getState(page);
+      if (!s.walk.target && s.pos.z < mid + 8) {
+        await frame.evaluate(z => window.__world.walkTo(0, z), mid + 10);
+      }
+      if (s.walk.wading) waded++;
+      if (s.parting.on && Math.abs(s.pos.z - mid) < 2.6) {
+        between++;
+        expectInBudget(s, 'between the walls of water');
+      }
+      return s.parting.crossings;
+    }, { timeout: 120000, intervals: [150] }).toBe(1);
+    expect(waded).toBe(0);
+    expect(between).toBeGreaterThan(0);
+
+    // It parted the once, the great one leapt over the road before him, and
+    // twelve stones are set up on the far bank.
+    const over = await getState(page);
+    expect(over.parting).toMatchObject({ stage: 'parted', times: 1, leaps: 1 });
+    expect(over.parting.memorial.stones).toBe(12);
+    // Every sheep that follows him (they never wade) comes over too.
+    await expect.poll(async () => {
+      const f = (await getState(page)).flock;
+      const led = f.sheep.filter(s => s.mode !== 'graze' && s.mode !== 'walk');
+      return led.length >= 2 && led.every(s => s.z > mid + 3);
+    }, { timeout: 60000, intervals: [400] }).toBe(true);
+
+    // The way between the walls does not draw him to it against his will:
+    // sent somewhere beside it, he goes there.
+    await expect.poll(async () => {
+      const s = await getState(page);
+      if (!s.walk.target && s.pos.x > -3.5) await frame.evaluate(() => window.__world.walkTo(-4.5, 18.3));
+      return s.pos.x;
+    }, { timeout: 60000, intervals: [400] }).toBeLessThan(-3.5);
+
+    // He goes off: the waters come together, none of it is drawn any more,
+    // and where the way was he wades like anywhere else.
+    await frame.evaluate(() => window.__world.teleport(22, 30, 0));
+    await expect.poll(async () => {
+      const { stage, drawn } = (await getState(page)).parting;
+      return `${stage} ${drawn}`;
+    }, { timeout: 90000, intervals: [400] }).toBe('whole false');
+    await frame.evaluate(z => window.__world.teleport(0, z, Math.PI / 2), mid);
+    await expect.poll(async () => (await getState(page)).walk.wading, { timeout: 20000 }).toBe(true);
+    expect((await getState(page)).parting.times).toBe(1);
+    expect(errors).toEqual([]);
+  });
 });
 
 // AB#164: how the touches are read (the default since the owner tried it on

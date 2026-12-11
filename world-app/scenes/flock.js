@@ -45,6 +45,7 @@
 
 import * as THREE from 'three';
 import { heightAt, riverEdgeDist, GARDEN_RADIUS } from './terrain.js';
+import { crossing } from './parting.js';
 import { TREE_OF_LIFE_POS, TREE_OF_KNOWLEDGE_POS } from './vegetation.js';
 import { LIFE_TREE } from './lifetree.js';
 import { createFooting } from '../footing.js';
@@ -290,6 +291,7 @@ export function createFlock(scene, solids = [], trees = []) {
 
   const sung = { notes: 0, note: MELODY[0], bleats: 0, calls: 0 };
   const back = { x: 0, z: 0 };
+  const mouth = { x: 0, z: 0 };     // the end of the dry way (v49)
 
   // v36 (Isaiah 40:11): the lamb in his arms. `stage` is none | lifting |
   // held | lowering; the mother is the first of the two grown sheep.
@@ -792,7 +794,9 @@ export function createFlock(scene, solids = [], trees = []) {
             clamp((Math.abs(d - ring) - 0.1) * 1.4, 0, 2.2), dt);
           // They lie down round him when they always did, lamb in his arms
           // or not — looking up at it while they still stand.
-          if (!waiting && still > GATHER_AFTER + LIE_AFTER && left < 0.7) lieTo = 1;
+          // (Nor do they lie down in the bed of the parted river, v49.)
+          if (!waiting && still > GATHER_AFTER + LIE_AFTER && left < 0.7
+            && !crossing.on(S.pos.x, S.pos.z)) lieTo = 1;
           dipTo = holding && S.lie < 0.6 ? -0.2 : 0.15;
         } else {
           // Strung out along the way he went, a little to one side or the
@@ -804,10 +808,28 @@ export function createFlock(scene, solids = [], trees = []) {
           let ox = walker.x - back.x, oz = walker.z - back.z;
           const ol = Math.hypot(ox, oz) || 1;
           ox /= ol; oz /= ol;
-          const tx = back.x + oz * S.side * 0.55, tz = back.z - ox * S.side * 0.55;
+          let tx = back.x + oz * S.side * 0.55, tz = back.z - ox * S.side * 0.55;
+          // v49 (Psalm 77:20): over the river after him, where it stands
+          // parted — between the walls of water, and turning in to the end
+          // of the way first if it comes to the bank a little wide of it.
+          tx = crossing.keepIn(tx, tz);
+          if (Math.abs(S.pos.x - crossing.x) > 0.9 && crossing.across(S.pos.x, S.pos.z, tx, tz)
+            && crossing.mouth(S.pos.x, S.pos.z, mouth)) {
+            tx = mouth.x;
+            tz = mouth.z;
+          }
           const d = Math.hypot(tx - S.pos.x, tz - S.pos.z);
           walkToward(S, tx, tz, clamp((d - 0.1) * 1.6, 0, 4.6), dt);
         }
+      } else if (crossing.on(S.pos.x, S.pos.z)) {
+        // v49: left on the dry bed of the parted river, it goes up out of
+        // it before it grazes or lies down — and then grazes a while on the
+        // bank, so that the waters have room to come together.
+        S.rested = false;
+        S.mode = 'graze';
+        S.until = 6;
+        if (crossing.out(S.pos.x, S.pos.z, mouth)) walkToward(S, mouth.x, mouth.z, 1.4, dt);
+        dipTo = 0.1;
       } else if (S.rested) {
         // Lying where it lay down round him, while he stays near.
         S.pace = damp(S.pace, 0, 8, dt);
@@ -952,6 +974,9 @@ export function createFlock(scene, solids = [], trees = []) {
     get cradling() { return stage !== 'none'; },
     get stoop() { return stoop; },
     get shoulder() { return shoulder; },
+    // v49: how many walk after him, and where each of them all stands.
+    get following() { return followers; },
+    places: sheep.map(S => S.pos),
     state() {
       return {
         count: COUNT,

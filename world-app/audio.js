@@ -927,6 +927,91 @@ export function createAmbience() {
     first.onended = () => { for (const n of nodes) n.disconnect(); };
   }
 
+  // v49 (Exodus 15:8; Revelation 14:2, "as the voice of many waters"): the
+  // river parting and standing up — a deep rushing that swells and opens
+  // out, with the hiss of spray over it — or, when he has gone over, coming
+  // together again: the same, falling away.
+  function waters(parting = true) {
+    if (!ctx || ctx.state !== 'running' || muted || !master || !refs) return;
+    const t0 = ctx.currentTime + 0.02;
+    const swell = parting ? 1.7 : 1.2, long = parting ? 4.4 : 4.8, k = parting ? 1 : 0.7;
+    const rush = (buf, type, from, to, after, Q, loud) => {
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.loop = true;
+      const f = ctx.createBiquadFilter();
+      f.type = type;
+      f.Q.value = Q;
+      f.frequency.setValueAtTime(from, t0);
+      f.frequency.exponentialRampToValueAtTime(to, t0 + swell);
+      f.frequency.exponentialRampToValueAtTime(after, t0 + long);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(loud * k, t0 + swell);
+      g.gain.exponentialRampToValueAtTime(0.0004, t0 + long);
+      src.connect(f);
+      f.connect(g).connect(master);
+      src.start(t0, Math.random() * 1.5);
+      src.stop(t0 + long + 0.1);
+      src.onended = () => { src.disconnect(); f.disconnect(); g.disconnect(); };
+    };
+    rush(refs.rollBuf, 'lowpass', parting ? 120 : 700, parting ? 760 : 420, 160, 0.6, 0.24);
+    rush(refs.rustleBuf, 'bandpass', parting ? 420 : 1500, parting ? 1500 : 900, 600, 0.6, 0.055);
+  }
+
+  // "There is that leviathan, whom thou hast made to play therein" (v49,
+  // Psalm 104:26): the great one leaping over the road — a long glad call,
+  // rising and falling, and the splash as it goes in again.
+  function leviathan() {
+    if (!ctx || ctx.state !== 'running' || muted || !master || !refs) return;
+    const t0 = ctx.currentTime + 0.1;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(0.07, t0 + 0.35);
+    g.gain.linearRampToValueAtTime(0.05, t0 + 1.1);
+    g.gain.exponentialRampToValueAtTime(0.0004, t0 + 2.1);
+    g.connect(master);
+    const nodes = [g];
+    for (const [k, level] of [[1, 1], [2, 0.3]]) {
+      const osc = ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(123.47 * k, t0);
+      osc.frequency.exponentialRampToValueAtTime(329.63 * k, t0 + 0.8);
+      osc.frequency.exponentialRampToValueAtTime(246.94 * k, t0 + 1.3);
+      osc.frequency.exponentialRampToValueAtTime(164.81 * k, t0 + 2.1);
+      const og = ctx.createGain();
+      og.gain.value = level;
+      osc.connect(og).connect(g);
+      osc.start(t0);
+      osc.stop(t0 + 2.2);
+      nodes.push(osc, og);
+    }
+    const splash = ctx.createBufferSource();
+    splash.buffer = refs.rustleBuf;
+    splash.loop = true;
+    const f = ctx.createBiquadFilter();
+    f.type = 'bandpass';
+    f.Q.value = 0.5;
+    f.frequency.value = 1100;
+    const sg = ctx.createGain();
+    sg.gain.setValueAtTime(0.0001, t0);
+    sg.gain.linearRampToValueAtTime(0.03, t0 + 0.4);     // out of the one wall…
+    sg.gain.linearRampToValueAtTime(0.008, t0 + 1.0);
+    sg.gain.linearRampToValueAtTime(0.05, t0 + 1.6);     // …and into the other
+    sg.gain.exponentialRampToValueAtTime(0.0004, t0 + 2.9);
+    splash.connect(f);
+    f.connect(sg).connect(master);
+    splash.start(t0, Math.random() * 1.5);
+    splash.stop(t0 + 3);
+    nodes.push(splash, f, sg);
+    splash.onended = () => { for (const n of nodes) n.disconnect(); };
+  }
+
+  // How far he is in between the walls of water (v49), 0..1: the garden's
+  // wind and the river's run fall quiet there.
+  let between = 0;
+  function hush(k) { between = k; }
+
   // The garden's voices as the praise goes out (v44), each its own: the
   // lamb's and the ewe's bleat, a bird's call, the dove's coo, the cattle
   // lowing, and the trees clapping their hands — `k` softer the farther out
@@ -1076,7 +1161,7 @@ export function createAmbience() {
     // The cool of the day (Genesis 3:8, foreshadowed): the wind bed swells
     // and brightens as the evening gust passes over — heard moving through
     // the garden, not just present in it.
-    refs.windGain.gain.setTargetAtTime(0.045 + 0.1 * wind, tc, 0.6);
+    refs.windGain.gain.setTargetAtTime((0.045 + 0.1 * wind) * (1 - 0.6 * between), tc, 0.6);
     refs.windFilter.frequency.setTargetAtTime(340 + 260 * wind, tc, 0.6);
 
     // The river grows on the ear as the walker nears the water — and now it
@@ -1085,7 +1170,7 @@ export function createAmbience() {
     // (and the swaying reeds along it) come into view.
     const d = riverEdgeDist(pos.x, pos.z);
     const nearness = 1 - clamp(d / 26, 0, 1);
-    refs.waterGain.gain.setTargetAtTime(0.006 + 0.062 * Math.pow(nearness, 1.35), tc, 0.5);
+    refs.waterGain.gain.setTargetAtTime((0.006 + 0.062 * Math.pow(nearness, 1.35)) * (1 - 0.65 * between), tc, 0.5);
 
     // The spring's murmur is a small discovery: heard only right at the
     // place where the river rises, west of everything else in the garden.
@@ -1151,5 +1236,5 @@ export function createAmbience() {
     };
   }
 
-  return { update, setMuted, rest, chime, thunder, call, cry, bloom, star, pipe, bleat, harp, timbrel, alleluia, praise, voice, state };
+  return { update, setMuted, rest, chime, thunder, call, cry, bloom, star, pipe, bleat, harp, timbrel, alleluia, praise, waters, leviathan, hush, voice, state };
 }

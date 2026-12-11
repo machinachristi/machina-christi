@@ -111,9 +111,11 @@ export function createRods(scene) {
   const trees = [
     { dx: -3.4, kind: poplar, name: 'Livneh', label: 'the poplar' },
     { dx: 0.2, kind: hazel, name: 'Luz', label: 'the hazel' },
-    { dx: 3.6, kind: chestnut, name: 'Armon', label: 'the chestnut' },
+    { dx: 2.0, kind: chestnut, name: 'Armon', label: 'the chestnut' },
   ];
 
+  // (v49: the chestnut a step or two west of where it was, its crown clear of
+  // the road through the river, parting.js.)
   const spots = [];
   for (const tree of trees) {
     const x = AT_X + tree.dx;

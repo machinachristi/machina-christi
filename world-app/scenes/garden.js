@@ -6,6 +6,8 @@ import * as THREE from 'three';
 import { createSky, HORIZON } from './sky.js';
 import { createTerrain, heightAt, riverZ, riverEdgeDist, GARDEN_RADIUS, CROSSING } from './terrain.js';
 import { createWater } from './water.js';
+import { createParting, ROAD_X } from './parting.js';
+import { createMemorial } from './memorial.js';
 import { createVegetation, TREE_OF_LIFE_POS, TREE_OF_KNOWLEDGE_POS } from './vegetation.js';
 import { createCreatures } from './creatures.js';
 import { createStones } from './stones.js';
@@ -401,6 +403,18 @@ export async function createGarden(scene, rng) {
   // tender's lines), and counts the planted trees it reaches. Its own seeded
   // stream, drawn only here.
   const praise = createPraise(scene, terrain.mesh.material, vegetation.treeSpots);
+  // v49 (Isaiah 43:16; Psalm 66:6): the waters part. Walking up the road
+  // through the heart of the garden he comes to the river, and it divides
+  // and stands up in two walls, and he goes over on dry ground, the flock
+  // after him. Built after everything that stands in the river or by it.
+  const parting = createParting(scene);
+  // …and the twelve stones set up on the far bank the first time he does
+  // (Joshua 4:7), named like any living thing once they stand.
+  const memorial = createMemorial(scene, { onStand: spot => namables.push(spot) });
+  const onTheWay = [];   // whoever may be on the bed, for whom the waters wait
+
+  for (const p of flock.places) onTheWay.push(p);
+  const partedFor = { free: true, nightNow: 0, others: onTheWay, following: 0, sky: scene.fog ? scene.fog.color : null };
 
   // Where the establishing shot gazes: between the two sacred trees.
   const sacredMidpoint = new THREE.Vector3()
@@ -437,6 +451,13 @@ export async function createGarden(scene, rng) {
     // The praise first (v44): the tree, the trees, the river and the flock
     // below each answer where its ring stands this frame.
     praise.update(dt, playerPos, speed, free && !dancing, hour.night);
+    // The waters next (v49): whether they stand parted is asked by everything
+    // below that walks, grows, swims or drinks.
+    partedFor.free = free;
+    partedFor.nightNow = hour.night;
+    partedFor.following = flock.following;
+    parting.update(dt, playerPos, partedFor);
+    memorial.update(dt, parting.northward);
     water.update(dt, hour.night);
     reverence = vegetation.update(dt, hour.night, playerPos, hour.t, hour.sabbath, praise);
     creatures.update(dt, hour.night, playerPos, lure, hour.sabbath, hour.t);
@@ -471,7 +492,7 @@ export async function createGarden(scene, rng) {
     hoarfrost.update(dt, hour.year, hour.t);
     springs.update(dt, hour.rain);
     mandrakes.update(dt, hour.t);
-    behemoth.update(dt, hour.night);
+    behemoth.update(dt, hour.night, parting.rising);
     rays.update(dt, hour.sunElev, hour.sunAz, hour.rain);
     owl.update(dt, hour.night);
     deeps.update(dt, hour.rain);
@@ -506,7 +527,7 @@ export async function createGarden(scene, rng) {
     // the ladder.
     planting.update(dt, playerPos, facing, flock.cradling || dancing || !!lure || !free, watering.carrying);
     flock.update(dt, playerPos, hour.t, hour.night, {
-      arms, facing, resting: !!lure, handsFull: watering.carrying || gather.busy || planting.busy || dancing, joy: dancing,
+      arms, facing, resting: !!lure, handsFull: watering.carrying || gather.busy || planting.busy || dancing, joy: dancing || parting.rejoicing,
       praise: praise.ring,
     });
     host.update(dt, hour, gaze);
@@ -537,7 +558,7 @@ export async function createGarden(scene, rng) {
   // the small ones (a lily, an ant, a coney) she will not land on, but may
   // fly low over.
   const LOW_KINDS = new Set(['lily', 'hyssop', 'mandrake', 'spice', 'ant', 'honey', 'manna', 'sheaf',
-    'eggs', 'spring', 'deep', 'flag', 'coney', 'fox', 'dove', 'sparrow', 'swallow', 'spider', 'stump', 'rock']);
+    'eggs', 'spring', 'deep', 'flag', 'coney', 'fox', 'dove', 'sparrow', 'swallow', 'spider', 'stump', 'rock', 'stones']);
   const tall = [
     ...vegetation.treeSpots.map(t => ({ p: t, r: 3.6 })),
     ...cedars.spots.map(c => ({ p: c, r: 3.6 })),
@@ -552,6 +573,7 @@ export async function createGarden(scene, rng) {
     { p: LADDER_FOOT, r: 8 },
     { p: GATE_POS, r: 8 },
     { p: SPRING_POS, r: 6 },
+    { p: memorial.at, r: 2.4, low: true },
   ];
   function openGround(x, z) {
     if (Math.hypot(x, z) > GARDEN_RADIUS - 7) return false;
@@ -603,6 +625,7 @@ export async function createGarden(scene, rng) {
     { p: LADDER_FOOT, r: 6 },
     { p: GATE_POS, r: 6 },
     { p: SPRING_POS, r: 4.5 },
+    { p: { x: ROAD_X, z: riverZ(ROAD_X) }, r: 8.5 },   // the road through the river (v49)
     ...watering.spots.map(p => ({ p, r: 4.2 })),
   ];
   const planting = createPlanting(scene, {
@@ -704,10 +727,23 @@ export async function createGarden(scene, rng) {
     // then the living water's name (v30); then the sheep's, as they fall in
     // behind him or lie down round him (v31); then the great flock of birds'
     // own name, the moment it comes to him (v29).
-    tending: () => planting.caption() || watering.caption() || gather.caption() || praise.caption() || living.caption()
+    // (Before them all, v49, the waters' own word as they part.)
+    tending: () => parting.caption() || planting.caption() || watering.caption() || gather.caption() || praise.caption() || living.caption()
       || flock.caption() || murmuration.caption(),
     // v44: the garden's praise — its state, its notes and voices, whether he
     // lifts up his hands in it, and a way to call it now (tests, the curious).
+    // v49: the parted waters — their state, their sounds, how far he is in
+    // between them, how close the view draws in there, whether he lifts up
+    // his hands; and for his steps, what holds him off the standing water
+    // and what leads him to the end of the way.
+    parting: () => ({ ...parting.state(), memorial: memorial.state() }),
+    partingSong: parting.song,
+    get between() { return parting.within; },
+    get partingNear() { return parting.near; },
+    get partingHands() { return parting.hands; },
+    keepDry: parting.keepIn,
+    leadDry: parting.lead,
+    onDryBed: parting.onBed,
     praise: praise.state,
     praiseSong: praise.song,
     praiseNow: praise.start,
@@ -743,7 +779,10 @@ export async function createGarden(scene, rng) {
     signNamed: host.caption,
     starSong: host.song,
     heavensGuide,
-    alsoWalking: blossom.alsoWalking,
+    alsoWalking(pos) {
+      blossom.alsoWalking(pos);
+      onTheWay.push(pos);   // (v49: nor do the waters close on her)
+    },
     solids,
     get carrying() { return watering.carrying; },
     // v38: whether a fruit is falling into his hands, held, or being eaten.

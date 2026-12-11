@@ -131,7 +131,7 @@ if (SCHEME === 'new') {
 const footing = createFooting(garden.solids, garden.radius);
 
 // Tap the ground and he walks there (v26, Proverbs 16:9) — see wayfinding.js.
-const wayfinding = createWayfinding(scene, camera, renderer.domElement, garden.heightAt, garden.radius, footing);
+const wayfinding = createWayfinding(scene, camera, renderer.domElement, garden.heightAt, garden.radius, footing, garden.onDryBed);
 
 // The garden's procedural soundscape — wind, near-water, birds by day,
 // crickets by night. It follows the sky's clock and the walker's position.
@@ -417,6 +417,16 @@ let heardMeasured = 0;
 let heardKindle = 0;
 let heardFlares = 0;
 let heardVoices = 0;
+// v49: the waters parting and coming together, the harp climbing as they
+// rise, the chime when they stand, and the timbrel on the far bank.
+let heardParts = 0;
+let heardCloses = 0;
+let heardPartNotes = 0;
+let heardPartChimes = 0;
+let heardPartBeats = 0;
+let heardPartLeaps = 0;
+// …and how the camera stands when he is not between them.
+const FOLLOW = { distance: rig.distance, height: rig.height };
 
 // Stillness (Genesis 2:19, the creatures drawn to the man): stand quiet by
 // the water a moment and the walker settles down to sit, and the shyer
@@ -587,6 +597,28 @@ function beginDance() {
   return true;
 }
 
+// v49: what he is asked to do this frame, bent toward the end of the dry
+// way if he is making for the parted river a little wide of it. A step
+// asked for by the thumb or the keys is read against the camera, so it is
+// turned into the world's own directions first (as character.js does).
+const _toDry = { move: { x: 0, z: 0, quick: false }, world: true };
+function towardDry(intent) {
+  const m = intent.move;
+  let wx = m.x, wz = m.z;
+  if (!intent.world) {
+    const yaw = rig.getYaw(), sin = Math.sin(yaw), cos = Math.cos(yaw);
+    wx = -cos * m.x + sin * m.z;
+    wz = sin * m.x + cos * m.z;
+  }
+  const p = character.group.position;
+  const bent = garden.leadDry(p.x, p.z, wx, wz, wayfinding.target);
+  if (!bent) return intent;
+  _toDry.move.x = bent.x;
+  _toDry.move.z = bent.z;
+  _toDry.move.quick = m.quick;
+  return _toDry;
+}
+
 function updateStillness(dt, v) {
   if (consider.lying) {
     stillFor = 0;
@@ -650,7 +682,11 @@ function frame() {
     stillFor = 0;
     character.setSitting(false);
   }
+  // v49: making for the parted waters a little wide of them, he is led to
+  // the end of the dry way; and between the walls he keeps to it.
+  if (kit.name === 'eden' && !driven) intent = towardDry(intent);
   character.update(dt, intent.move, intent.world ? null : rig.getYaw(), kit.heightAt, kit.radius, kit.footing.keepOut);
+  if (kit.name === 'eden' && !driven) garden.keepDry(character.group.position, dt);
   kit.wayfinding.update(dt);
   // The ladder: may carry him up out of the garden, or back down into it.
   realm.update(dt);
@@ -669,6 +705,11 @@ function frame() {
   // v46: the great eagle, in the garden (while he is in heaven she waits).
   // Last before the camera, so that on her back the view is hers.
   if (inEden) wings.update(dt, eagleFree());
+  // v49: between the walls of water the view draws in behind him, so that
+  // they tower.
+  const drawIn = inEden ? garden.partingNear : 0;
+  rig.distance = FOLLOW.distance - 3.2 * drawIn;
+  rig.height = FOLLOW.height + 0.8 * drawIn;
   rig.update(dt);
   // In heaven the garden waits, its clock stilled — "there shall be no
   // night there" (Revelation 21:25) — and his companion with it.
@@ -885,8 +926,10 @@ function edenFrame(dt) {
   // "Lift up your hands in the sanctuary, and bless the LORD" (v44, Psalm
   // 134:2): he lifts his hands while the garden's praise goes out from the
   // tree he stands under — if they are empty.
-  character.setPraying(garden.praising && !garden.carrying && !garden.gathering && !garden.cradling);
+  // (And v49, as the waters part before him, and when he is over them.)
+  character.setPraying((garden.praising || garden.partingHands) && !garden.carrying && !garden.gathering && !garden.cradling);
   praiseSong();
+  partingSounds();
   // v38: the dance keeps its own time, with its sounds (danceSounds).
   dance.update(dt, hour.night);
   danceSounds();
@@ -990,6 +1033,42 @@ function praiseSong() {
   }
 }
 
+// The waters parting (v49, Isaiah 43:16): the rushing of them, a small stir
+// in the phone, and the harp climbing as they rise; a chime when they stand;
+// the timbrel and the harp on the far bank ("and all the women went out
+// after her with timbrels and with dances", Exodus 15:20); the rushing again
+// as they come together behind him. Between them all else falls quiet.
+function partingSounds() {
+  const s = garden.partingSong();
+  ambience.hush(garden.between);
+  if (s.parts !== heardParts) {
+    heardParts = s.parts;
+    ambience.waters(true);
+    try { if (navigator.vibrate) navigator.vibrate([10, 60, 14, 60, 18, 60, 24]); } catch (_) { /* not every phone */ }
+  }
+  if (s.closes !== heardCloses) {
+    heardCloses = s.closes;
+    ambience.waters(false);
+  }
+  if (s.notes !== heardPartNotes) {
+    heardPartNotes = s.notes;
+    ambience.harp(s.note);
+  }
+  if (s.beats !== heardPartBeats) {
+    heardPartBeats = s.beats;
+    ambience.timbrel(s.accent);
+  }
+  if (s.chimes !== heardPartChimes) {
+    heardPartChimes = s.chimes;
+    ambience.chime();
+  }
+  // "That leviathan, whom thou hast made to play therein" (Psalm 104:26).
+  if (s.leaps !== heardPartLeaps) {
+    heardPartLeaps = s.leaps;
+    ambience.leviathan();
+  }
+}
+
 // Deliberately tiny, always-on state accessor for tests and debugging.
 window.__world = {
   getState() {
@@ -1071,6 +1150,13 @@ window.__world = {
       // AB#165: the stations — which there are, where each stands, and
       // whether one's game is open over the garden just now.
       stations: stations.state(),
+      // v49 (Isaiah 43:16; Psalm 66:6): the waters parting. `stage` whole |
+      // parting | parted | closing; `open` how far, 0..1; `on` whether he is
+      // on the dry bed between them; `times` how often they have parted,
+      // `crossings` how often he has gone over; `leaps` how often the great
+      // one has leapt over the road; `drawn` whether any of it is
+      // being drawn at all; `memorial` the twelve stones on the far bank.
+      parting: garden.parting(),
       // How many reed blades stand along the banks.
       reeds: garden.reeds,
       // Reflections on the water (v9): how many bank trees lay an impression

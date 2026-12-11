@@ -22,6 +22,7 @@ const FRONDS = 9;
 // The river runs as one 5.2-wide course until it parts at x = 22; that whole
 // upstream stretch is where it is widest, and where the willows keep.
 const REACH = { min: -42, max: 18 };
+const ROAD = 2.5;   // none within this of the road through the river (x = 0)
 
 const BARK = new THREE.Color(0x6B5B44);
 const LEAF_LO = new THREE.Color(0x6E8A52);
@@ -73,6 +74,17 @@ export function createWillows(scene) {
       if (Math.hypot(p.x - x, p.z - z) < 6) { ok = false; break; }
     }
     if (ok) spots.push({ x, z, side, yaw: rng() * Math.PI * 2 });
+  }
+
+  // v49: two of them came up in the road from the heart of the garden to the
+  // ladder, just where the waters now part (parting.js). Each is set a few
+  // strides downstream along its own bank — after every draw is taken, so
+  // nothing else here moves.
+  for (const sp of spots) {
+    if (Math.abs(sp.x) > ROAD) continue;
+    const back = sp.z - riverZ(sp.x);
+    sp.x = sp.side > 0 ? 6.4 : 5.6;
+    sp.z = riverZ(sp.x) + back;
   }
 
   const leaf = new THREE.Color();
