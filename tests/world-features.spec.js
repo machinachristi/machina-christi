@@ -1426,11 +1426,12 @@ test.describe('the garden\'s features', () => {
     // the open south-western meadow (far from the flock), facing on across
     // it, away from the Tree of Life, and left to stand, he sees her come
     // down out of her wheel to the grass a few strides off; her name is
-    // given, and a word says what she is there for.
+    // given, and the gold light shows what she is there for.
     await page.mouse.click(12, vp.height - 12);
     await frame.evaluate(() => window.__world.teleport(-12, -18, -2.4));
     await expect.poll(async () => (await getState(page)).eagle.mode, { timeout: 150000, intervals: [500] }).toBe('waiting');
-    await expect(frame.locator('.howto', { hasText: 'great eagle' })).toHaveCount(1, { timeout: 5000 });
+    // …the gold light over her, whatever it was over before (AB#187).
+    await expect.poll(async () => (await getState(page)).works.target, { timeout: 15000 }).toBe('eagle');
     await expect.poll(async () => { const c = (await getState(page)).caption; return c && c.name; }, { timeout: 15000 })
       .toBe('Hanesher hagadol');
     const waiting = await getState(page);
@@ -1682,7 +1683,7 @@ test.describe('the new way of steering (AB#164)', () => {
     await gotoWorldReady(page, '?controls=new');
     const frame = appFrame(page);
     expect((await getState(page)).controls.scheme).toBe('new');
-    await expect(frame.locator('.howto')).toBeVisible();
+    await expect(frame.locator('.howto')).toHaveCount(0);   // nothing to read first (AB#187)
     await settle(page);
 
     const s0 = await getState(page);
@@ -1881,7 +1882,7 @@ test.describe('stations: a game opened from the garden (AB#165)', () => {
     const end = await getState(page);
     expect(dist2d(end.pos, again.pos)).toBeLessThan(0.05);
     expect(end.stations.visits).toBe(2);
-    // …and the pilgrim road is gold on the page of works (AB#187).
+    // …and the pilgrim road is one of the things he has done (AB#187).
     await expect.poll(async () => (await getState(page)).works.found, { timeout: 20000 }).toContain('road');
     await expect(frame.locator('.station__frame')).toHaveCount(0);
     expect(errors).toEqual([]);
@@ -1962,94 +1963,116 @@ test.describe('stations: a game opened from the garden (AB#165)', () => {
   });
 });
 
-// AB#187: the page of works (world-app/works.js, Psalm 104:24) — the gold leaf
-// in the corner, and behind it what Adam has done, each thing a verse whose
-// first letter has turned to gold. These look at what the page shows and
-// keeps; that each deed is noticed rests on the tallies tested above.
-test.describe('the page of works (AB#187)', () => {
+// AB#187: what Adam can do (world-app/works.js) — the gold light that leads a
+// visitor to one thing after another, the verse given the first time a thing
+// is done, and the page of pictures behind the leaf in the corner. These look
+// at what is shown and kept; that each deed is noticed rests on the tallies
+// tested above. (The light is tapped by `dispatchEvent`: it rides on things
+// that move, and Playwright will not click what does not hold still.)
+test.describe('what Adam can do: the light, the verse and the pictures (AB#187)', () => {
   // Every id on the list, read from the list itself, so it may grow freely.
   const everything = [...require('fs').readFileSync(require('path').join(__dirname, '..', 'world-app', 'works-list.js'), 'utf8')
-    .split('export const KEPT =')[0].matchAll(/^    id: '(\w+)'/gm)].map(m => m[1]);
-  const remember = (page, found, read = found.length) => page.addInitScript(
-    v => { if (!localStorage.getItem('camino_works')) localStorage.setItem('camino_works', v); }, JSON.stringify({ found, read }));
-  const work = (frame, id) => frame.locator(`.work[data-work="${id}"]`);
+    .matchAll(/^    id: '(\w+)'/gm)].map(m => m[1]);
+  const remember = (page, found) => page.addInitScript(
+    v => { if (!localStorage.getItem('camino_works')) localStorage.setItem('camino_works', v); }, JSON.stringify({ found }));
+  const works = async page => (await getState(page)).works;
+  const tile = (frame, id) => frame.locator(`.work[data-work="${id}"]`);
 
-  test('a thing done brings the gold leaf; its page gives the verse, how it is done and what to do next, and is remembered', async ({ page }) => {
+  test('a newcomer is shown Adam; a tap on the light and he dances, the verse is given, and the light moves on', async ({ page }) => {
     const errors = watchPageErrors(page);
     await gotoWorldReady(page);
-    let frame = appFrame(page);
-    // The leaf is there only once something has been found.
-    const s0 = (await getState(page)).works;
-    expect(s0.leaf).toBe(s0.found.length > 0);
+    const frame = appFrame(page);
 
-    // He lies back to look at the sky (Psalm 8:3).
-    expect(await frame.evaluate(() => window.__world.consider(true))).toBe(true);
-    await expect.poll(async () => (await getState(page)).works.found, { timeout: 20000 }).toContain('heavens');
-    await expect(frame.locator('.works-leaf')).toBeVisible();
+    // One light, over Adam, and six words; nothing else on the screen yet.
+    await expect(frame.locator('.works-light')).toBeVisible({ timeout: 60000 });
+    await expect(frame.locator('.works-light__say')).toHaveText('This is Adam. Tap him.');
+    expect(await works(page)).toMatchObject({ found: [], leaf: false, target: 'dance', giving: null });
+    await expect(frame.locator('.howto')).toHaveCount(0);
+
+    await frame.locator('.works-light').dispatchEvent('click');
+    await expect.poll(async () => (await getState(page)).dance.times, { timeout: 20000 }).toBe(1);
+    await expect(frame.locator('.works-given__verse')).toHaveText('Praise him with the timbrel and dance.', { timeout: 20000 });
+    await expect(frame.locator('.works-given__source')).toHaveText('Psalm 150:4');
+
+    // Its picture flies to the corner, and there is the leaf; and the light
+    // goes to something else.
+    await expect(frame.locator('.works-leaf')).toBeVisible({ timeout: 20000 });
     await expect(frame.locator('.works-leaf')).toHaveClass(/works-leaf--new/);
-    await frame.locator('.works-leaf').click();
-    await expect(frame.locator('.works')).toBeVisible();
-
-    const gold = work(frame, 'heavens');
-    await expect(gold).toHaveClass(/work--gold/);
-    await expect(gold.locator('.work__letter')).toHaveText('W');
-    await expect(gold.locator('.works-aloud')).toHaveText('When I consider thy heavens, the work of thy fingers.');
-    await expect(gold.locator('.work__how')).toContainText('Tap the sky');
-    await expect(gold.locator('.work__go')).toHaveText('Tonight, go outside and look up.');
-    // The tree he leaves alone is gold from the first (Genesis 2:17).
-    await expect(work(frame, 'tree')).toHaveClass(/work--gold/);
-    // Three still to find, each only its verse until he asks; and no count.
-    const plain = frame.locator('.work:not(.work--gold)');
-    await expect(plain).toHaveCount(3);
-    await expect(plain.locator('.work__how')).toHaveCount(0);
-    await plain.first().locator('.work__show').click();
-    await expect(plain.first().locator('.work__how')).toBeVisible();
-    expect(await frame.locator('.works').innerText()).not.toMatch(/\d+ of \d+/);
-
-    // Escape closes it; another visit finds it as it was.
-    await page.keyboard.press('Escape');
-    await expect(frame.locator('.works')).toBeHidden();
-    await expect(frame.locator('.works-leaf')).not.toHaveClass(/works-leaf--new/);
-    await gotoWorldReady(page);
-    frame = appFrame(page);
-    expect((await getState(page)).works.found).toContain('heavens');
-    await expect(frame.locator('.works-leaf')).toBeVisible();
+    await expect.poll(async () => (await works(page)).target, { timeout: 60000 }).not.toBe(null);
+    const then = await works(page);
+    expect(everything.slice(1)).toContain(then.target);
+    expect(then.found[0]).toBe('dance');
+    expect(JSON.parse(await frame.evaluate(() => localStorage.getItem('camino_works'))).found[0]).toBe('dance');
     expect(errors).toEqual([]);
   });
 
-  test('"take me there" closes the page and sets him walking to it', async ({ page }) => {
-    await remember(page, everything.filter(id => id !== 'dove'));
+  test('the leaf opens a page of pictures; a picture says what it is, and "Show me" sets him going', async ({ page }) => {
+    const errors = watchPageErrors(page);
+    await remember(page, ['dance', 'lamb']);
     await gotoWorldReady(page);
     const frame = appFrame(page);
-    const from = (await getState(page)).pos;
     await frame.locator('.works-leaf').click();
-    const dove = work(frame, 'dove');
-    await dove.locator('.work__show').click();
-    await dove.locator('.work__take').click();
-    await expect(frame.locator('.works')).toBeHidden();
-    await expect.poll(async () => dist2d((await getState(page)).pos, from), { timeout: 20000 }).toBeGreaterThan(2);
-    const s = await getState(page);
-    // On his way to the dove's rock (Song of Solomon 2:14), or already there.
-    expect(dist2d(s.pos, s.cleft)).toBeLessThan(dist2d(from, s.cleft) - 1);
+    const pane = frame.locator('.works');
+    await expect(pane).toBeVisible();
+
+    // Every thing is there, gold or not yet, with hardly a word and no count.
+    await expect(frame.locator('.work')).toHaveCount(everything.length);
+    await expect(frame.locator('.work--gold')).toHaveCount(2);
+    await expect(tile(frame, 'lamb')).toHaveClass(/work--gold/);
+    await expect(frame.locator('.works__title')).toHaveText('Adam can…');
+    await expect(frame.locator('.works__hint')).toHaveText('Tap a picture');
+    await expect(frame.locator('.works__show')).toBeHidden();
+    expect((await pane.innerText()).replace(/\W+/g, ' ').trim().split(' ').length).toBeLessThan(7);
+    // …and for one who cannot see it, each picture is named.
+    await expect(tile(frame, 'lamb')).toHaveAttribute('aria-label', 'Adam can carry a lamb (done)');
+
+    // What can only be done by night says so by day, and nothing jumps.
+    const tall = () => pane.evaluate(el => el.offsetHeight);
+    const h = await tall();
+    await frame.evaluate(() => window.__world.setTime(0.35));
+    await tile(frame, 'living').click();
+    await expect(frame.locator('.works__title')).toHaveText('Adam can light the river');
+    await expect(frame.locator('.works__hint')).toHaveText('Wait for night');
+    await expect(frame.locator('.works__show')).toBeHidden();
+    await tile(frame, 'dove').click();
+    await expect(frame.locator('.works__title')).toHaveText('Adam can find the dove');
+    await expect(frame.locator('.works__show')).toBeVisible();
+    expect(await tall()).toBe(h);
+
+    // Escape closes it, and so does "Show me", which sends him on his way to
+    // the dove's rock (Song of Solomon 2:14), the light before him.
+    await page.keyboard.press('Escape');
+    await expect(pane).toBeHidden();
+    const from = await getState(page);
+    await frame.locator('.works-leaf').click();
+    await tile(frame, 'dove').click();
+    await frame.locator('.works__show').click();
+    await expect(pane).toBeHidden();
+    await expect.poll(async () => dist2d((await getState(page)).pos, from.cleft), { timeout: 60000 })
+      .toBeLessThan(dist2d(from.pos, from.cleft) - 2);
+    expect(await works(page)).toMatchObject({ target: 'dove', chosen: true });
+    expect(errors).toEqual([]);
   });
 
-  test('when every letter is gold the page has nothing left to ask, and bids him rest (Genesis 2:2)', async ({ page }) => {
+  test('when every picture is gold there is no light and no prize: it bids them rest (Genesis 2:2)', async ({ page }) => {
     await remember(page, everything);
-    await gotoWorldReady(page);
+    await gotoWorldReady(page, '?character=eve');
     const frame = appFrame(page);
-    const s = (await getState(page)).works;
+    const s = await works(page);
     expect([...s.found].sort()).toEqual([...s.all].sort());
     await frame.locator('.works-leaf').click();
-    await expect(frame.locator('.works__rest')).toContainText('And he rested on the seventh day');
-    await expect(frame.locator('.work:not(.work--gold)')).toHaveCount(0);
-    await expect(frame.locator('.work--gold')).toHaveCount(s.all.length + 1);
+    await expect(frame.locator('.works__title')).toHaveText('Eve can…');
+    await expect(frame.locator('.work--gold')).toHaveCount(everything.length);
+    await expect(frame.locator('.works__hint')).toHaveText('Rest now. Put the phone down, and be with someone you love.');
+    await frame.locator('.works__close').click();
+    expect(await works(page)).toMatchObject({ open: false, light: false, target: null });
   });
 
-  test('a visitor from before there was a page keeps what this device remembers', async ({ page }) => {
+  test('a visitor from before there was a list keeps what this device remembers', async ({ page }) => {
     await page.addInitScript(() => { localStorage.setItem('camino_eagle', 'rode'); localStorage.setItem('camino_stones', '1'); });
     await gotoWorldReady(page);
-    const { works } = await getState(page);
-    expect(works.found).toEqual(expect.arrayContaining(['eagle', 'parting']));
-    expect(works.leaf).toBe(true);
+    const s = await works(page);
+    expect(s.found).toEqual(expect.arrayContaining(['eagle', 'parting']));
+    expect(s).toMatchObject({ leaf: true, giving: null });   // known already: no verse is given again
   });
 });

@@ -1,243 +1,381 @@
-// "O LORD, how manifold are thy works!" (Psalm 104:24; AB#187). The page of
-// works: a small gold leaf at the foot of the screen opens it. Each thing
-// Adam has done stands there as its verse, its first letter turned to gold
-// the way a scribe would have painted it, with how it is done and one small
-// thing to do outside the garden. A few things not yet done stand there too,
-// their letters still plain: the verse is the clue, and "show me" tells the
-// rest. Nothing is counted, and nothing here can be lost or failed.
+// What Adam can do (AB#187), shown a visitor who knows nothing of him or of
+// the garden by letting him do it. Three parts, and as few words as will do:
 //
-// The leaf is not there at first. It comes with the first thing done — and
-// since the birds come to a visitor who only stands still, the first is
-// usually simply given.
+//   the light — one gold picture over one next thing in the garden, with two
+//     or three plain words. A tap on it, and he goes and does it. It leads a
+//     newcomer closely, and once he has found a few things it hangs back.
+//   the verse — the first time he does a thing, by the light or by chance,
+//     its picture comes up gold with its verse, for a few seconds, and then
+//     flies to the corner.
+//   the page — the gold leaf in the corner opens one page of pictures, all
+//     there is to do: an outline until it is done, gold after. Tap one and it
+//     says what it is, and will lead him to it.
+//
+// Nothing is counted, and nothing here can be lost or failed.
 //
 // This module changes nothing in the garden. A few times a second it asks
 // `did(id)` of each thing not yet done (main.js answers from the tallies the
-// garden's own modules already keep), and keeps what it learns on this
-// device alone (localStorage `camino_works`).
+// garden's own modules already keep), and it keeps what it learns on this
+// device alone (localStorage `camino_works`). Where the light stands, and
+// what a tap on it does, is leading.js's to know.
 
-import { WORKS, KEPT, REST } from './works-list.js';
+import { WORKS, REST } from './works-list.js';
 
 const KEY = 'camino_works';
 const ASK_EVERY = 0.3;        // s between asking what has been done
-const OFFERED = 3;            // how many not yet done are shown at once
-const WORD_FOR = 6000;        // ms the words beside the leaf stay
+// By the clock on the wall, in ms, for the visitor's own sake:
+const VERSE_FOR = 4600;       // the verse is up
+const FLY_FOR = 850;          // its picture flies to the corner
+const LEADS_CLOSELY = 4;      // things found, before the light hangs back
+const REST_SOON = 1200;       // from one thing to the light over the next…
+const REST_LONG = 9000;       // …and once it hangs back
+const STILL_AFTER = 1500;     // beside a thing that wants only his standing still, before it says so
+const PASSED_OVER = 45000;    // a thing not taken up for so long: the light tries another
+const ALREADY_FOR = 25000;    // the light stays over a thing he has done before, asked for on the page
+
 const byId = new Map(WORKS.map(w => [w.id, w]));
-
-// Painted leaf for the button, and the vine in a gold letter's corners.
 const LEAF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19C4.2 11.5 9 5 19.5 4.5 20 14.5 14 20 6.6 18M5 20.5C7 15 10.5 11.5 14.5 9"/></svg>';
-const VINE = '<svg class="work__vine" viewBox="0 0 48 48" aria-hidden="true"><rect x="3" y="3" width="42" height="42" rx="3"/><path d="M6 41c0-6 1-9 4-11M6 41c5 0 9-1 11-4M6 36c2 0 3-1 4-3M11 41c0-2 1-3 3-4M42 7c0 6-1 9-4 11M42 7c-5 0-9 1-11 4M42 12c-2 0-3 1-4 3M37 7c0 2-1 3-3 4"/></svg>';
+const picture = w => `<svg viewBox="0 0 48 48" aria-hidden="true">${w.pic}</svg>`;
+const inside = w => w.name[0].toLowerCase() + w.name.slice(1);   // as "Adam can…" runs on into it
 
-// What this device remembers: `found` the ids in the order they were done,
-// `read` how many of them had been seen on the page. Null on a device that
-// has never kept a page.
-function recall() {
+function make(tag, cls, text) {
+  const el = document.createElement(tag);
+  el.className = cls;
+  if (tag === 'button') el.type = 'button';
+  if (text) el.textContent = text;
+  return el;
+}
+
+// What this device remembers having been done, in order — or null, if it has
+// never been asked to.
+function remembered() {
   try {
-    const v = JSON.parse(localStorage.getItem(KEY) || 'null');
-    if (!v || !Array.isArray(v.found)) return null;
-    const found = [...new Set(v.found)].filter(id => byId.has(id));
-    const read = Number.isFinite(v.read) ? Math.max(0, Math.min(found.length, Math.floor(v.read))) : 0;
-    return { found, read };
+    const { found } = JSON.parse(localStorage.getItem(KEY)) || {};
+    return Array.isArray(found) ? found.filter((id, i) => byId.has(id) && found.indexOf(id) === i) : null;
   } catch (_) {
     return null;
   }
 }
 
-function el(tag, cls, text) {
-  const e = document.createElement(tag);
-  if (cls) e.className = cls;
-  if (text) e.textContent = text;
-  return e;
-}
-
-// did(id): whether he has done it. before(): ids done on earlier visits, asked
-// once, on a device that has never kept a page. night(): whether it is night.
-// place(id): somewhere to walk to for it, or null. send(place): walk there.
-export function createWorks({ did, before, night, place, send }) {
-  const kept = recall();
-  const found = kept ? kept.found : before().filter(id => byId.has(id));
-  let read = kept ? kept.read : found.length;
-  let open = false;
-  let here = false;         // he is in the garden, so the leaf may be shown
-  let wait = 0;
-  let wordTimer = 0;
-
+// who: 'Adam' or 'Eve'. did(id): whether it has been done this visit.
+// before(): what was done on earlier visits, as far as the garden's own
+// memory goes. night(): whether it is. leading: leading.js.
+export function createWorks({ who, did, before, night, leading }) {
+  const found = remembered() || before().filter(id => byId.has(id));
+  const has = id => found.includes(id);
   function keep() {
-    try { localStorage.setItem(KEY, JSON.stringify({ found, read })); } catch (_) { /* for this visit alone */ }
+    try { localStorage.setItem(KEY, JSON.stringify({ found })); } catch (_) { /* a private window: kept for the visit */ }
   }
+  if (found.length) keep();
 
-  // ── The leaf ────────────────────────────────────────────────────────────
-  const leaf = el('button', 'works-leaf');
-  leaf.type = 'button';
+  const calm = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  // ── The leaf in the corner ──
+  const leaf = make('button', 'works-leaf');
   leaf.innerHTML = LEAF;
-  leaf.setAttribute('aria-label', 'What you have found in the garden');
-  leaf.setAttribute('aria-haspopup', 'dialog');
   leaf.hidden = true;
-  const word = el('p', 'works-word');
-  word.setAttribute('role', 'status');
-  document.body.append(leaf, word);
+  leaf.setAttribute('aria-label', `What ${who} can do`);
+  leaf.setAttribute('aria-expanded', 'false');
 
-  // ── The page ────────────────────────────────────────────────────────────
-  const shade = el('div', 'works-shade');
-  const page = el('section', 'works');
-  page.setAttribute('role', 'dialog');
-  page.setAttribute('aria-label', 'How manifold are thy works');
-  const close = el('button', 'works__close', '×');
-  close.type = 'button';
-  close.setAttribute('aria-label', 'Close');
-  const body = el('div', 'works__body');
-  page.tabIndex = body.tabIndex = -1;
-  page.append(close, body);
+  // ── The light ──
+  const light = make('button', 'works-light');
+  light.hidden = true;
+  const lightSay = make('span', 'works-light__say');
+  const lightPic = make('span', 'works-light__pic');
+  light.append(lightSay, lightPic, make('i', 'works-light__arrow'));
+
+  // ── The verse ──
+  const given = make('div', 'works-given');
+  given.setAttribute('role', 'status');
+  const givenPic = make('span', 'works-given__pic');
+  const givenVerse = make('span', 'works-given__verse');
+  const givenSource = make('span', 'works-given__source');
+  const givenCard = make('span', 'works-given__card');
+  givenCard.append(givenVerse, givenSource);
+
+  // ── The page ──
+  const shade = make('div', 'works-shade');
+  const page = make('section', 'works');
   shade.hidden = page.hidden = true;
-  document.body.append(shade, page);
+  page.tabIndex = -1;
+  page.setAttribute('role', 'dialog');
+  page.setAttribute('aria-modal', 'true');
+  page.setAttribute('aria-labelledby', 'works-title');
+  const close = make('button', 'works__close', '×');
+  close.setAttribute('aria-label', 'Close');
+  const title = make('h2', 'works__title');
+  title.id = 'works-title';
+  title.setAttribute('aria-live', 'polite');
+  const grid = make('div', 'works__grid');
+  const foot = make('div', 'works__foot');
+  const hint = make('p', 'works__hint');
+  const show = make('button', 'works__show', 'Show me');
+  foot.append(hint, show);
+  page.append(close, title, grid, foot);
 
-  // One thing: its first letter, its verse, and the rest.
-  function row(w, gold) {
-    const r = el('article', gold ? 'work work--gold' : 'work');
-    r.dataset.work = w.id;
-    const letter = el('span', 'work__letter');
-    letter.setAttribute('aria-hidden', 'true');
-    if (gold) letter.innerHTML = VINE;
-    letter.append(el('b', '', w.verse[0]));
-    const say = el('div', 'work__say');
-    const verse = el('p', 'work__verse');
-    // The letter stands apart from its word: read aloud, the verse is whole.
-    const seen = el('span', '', w.verse.slice(1));
-    seen.setAttribute('aria-hidden', 'true');
-    verse.append(seen, el('span', 'works-aloud', w.verse));
-    say.append(verse, el('p', 'work__source', w.source));
-    if (gold) say.append(el('p', 'work__how', w.how), el('p', 'work__go', w.go));
-    else {
-      const show = el('button', 'work__show', 'show me');
-      show.type = 'button';
-      show.setAttribute('aria-label', 'Show me how: ' + w.verse);
-      show.addEventListener('click', () => {
-        const how = el('p', 'work__how', w.how);
-        show.replaceWith(how);
-        const at = place(w.id);
-        if (at) {
-          const take = el('button', 'work__show work__take', 'take me there');
-          take.type = 'button';
-          take.addEventListener('click', () => {
-            shut();
-            // Asked again: he, or what he is going to, may have moved.
-            const now = place(w.id);
-            if (now) send(now);
-          });
-          how.after(take);
-          take.focus({ preventScroll: true });
-        } else {
-          how.tabIndex = -1;
-          how.focus({ preventScroll: true });
-        }
-      });
-      say.append(show);
-    }
-    r.append(letter, say);
-    return r;
-  }
+  document.body.append(light, given, leaf, shade, page);
 
-  // The next few not yet done: those this hour allows, in the list's order
-  // (and if the hour leaves too few, the others after them).
-  function offered() {
-    const dark = night();
-    const left = WORKS.filter(w => !found.includes(w.id));
-    const now = left.filter(w => !w.by || (w.by === 'night') === dark);
-    return [...now, ...left.filter(w => !now.includes(w))].slice(0, OFFERED);
-  }
+  // ── What is going on ──
+  let open = false;
+  let here = false;          // in the garden, on his own feet
+  let askIn = 0;
+  const queue = [];          // done, its verse not yet given
+  let giving = null;         // the one whose verse is up
+  let flying = false;
+  let until = 0;             // when that is over
+  let target = null;         // the one the light is for
+  let chosen = false;        // …because it was asked for on the page
+  let passed = null;         // the one last passed over
+  let resting = found.length < LEADS_CLOSELY ? 0 : performance.now() + REST_LONG;   // no light until then
+  let seenFor = 0;           // how long the light has been up for it
+  let stillSince = 0;
+  let at = null;             // where the light is on the screen
+  let half = 0;              // half the width of its words
+  let picked = null;         // the picture tapped on the page
 
+  // ── The page ──
   function write() {
-    body.replaceChildren();
-    body.append(el('h2', 'works__title', 'How manifold are thy works'), el('p', 'works__source', 'Psalm 104:24'));
-    const fresh = found.slice(read).reverse();
-    const earlier = found.slice(0, read).reverse();
-    for (const id of fresh) body.append(row(byId.get(id), true));
-    const left = offered();
-    if (left.length) {
-      body.append(el('p', 'works__rule', 'still to find'));
-      for (const w of left) body.append(row(w, false));
-    } else {
-      const rest = el('div', 'works__rest');
-      rest.append(el('p', 'works__rest-verse', REST.verse), el('p', 'work__source', REST.source), el('p', 'works__rest-go', REST.go));
-      body.append(rest);
-    }
-    body.append(el('p', 'works__rule', 'found'));
-    for (const id of earlier) body.append(row(byId.get(id), true));
-    body.append(row(KEPT, true));
-    body.scrollTop = 0;
+    picked = null;
+    title.textContent = `${who} can…`;
+    hint.textContent = found.length >= WORKS.length ? REST : 'Tap a picture';
+    hint.hidden = false;
+    show.hidden = true;
+    grid.replaceChildren(...WORKS.map((w) => {
+      const tile = make('button', has(w.id) ? 'work work--gold' : 'work');
+      tile.dataset.work = w.id;
+      tile.setAttribute('aria-label', `${who} can ${inside(w)}${has(w.id) ? ' (done)' : ''}`);
+      tile.setAttribute('aria-pressed', 'false');
+      tile.innerHTML = picture(w);
+      tile.addEventListener('click', () => pick(w, tile));
+      return tile;
+    }));
   }
-
-  function show() {
-    if (open || leaf.hidden) return;
+  function pick(w, tile) {
+    picked = w.id;
+    for (const t of grid.children) t.setAttribute('aria-pressed', String(t === tile));
+    const name = make('b', '', inside(w));
+    title.replaceChildren(`${who} can `, name);
+    const no = w.by === 'night' && !night() ? 'Wait for night' : leading.lead(w.id).not;
+    hint.textContent = no || '';
+    hint.hidden = !no;
+    show.hidden = !!no;
+  }
+  function openPage() {
+    if (open) return;
     open = true;
     write();
-    read = found.length;
-    keep();
-    leaf.classList.remove('works-leaf--new');
-    hush();
     shade.hidden = page.hidden = false;
+    page.scrollTop = 0;
+    leaf.classList.remove('works-leaf--new');
+    leaf.setAttribute('aria-expanded', 'true');
     document.body.classList.add('works-open');
-    body.focus({ preventScroll: true });
+    page.focus({ preventScroll: true });
   }
-
-  function shut() {
+  function closePage() {
     if (!open) return;
     open = false;
+    const within = page.contains(document.activeElement);
     shade.hidden = page.hidden = true;
+    leaf.setAttribute('aria-expanded', 'false');
     document.body.classList.remove('works-open');
-    if (!leaf.hidden) leaf.focus({ preventScroll: true });
+    if (within) leaf.focus({ preventScroll: true });
   }
-
-  function hush() {
-    clearTimeout(wordTimer);
-    word.classList.remove('works-word--shown');
-  }
-
-  leaf.addEventListener('click', show);
-  close.addEventListener('click', shut);
-  shade.addEventListener('click', shut);
-  // While the page is open its keys are its own: the arrows scroll it and
-  // do not walk him (controls.js listens at the window).
-  page.addEventListener('keydown', e => {
-    if (e.key === 'Escape') shut();
+  leaf.addEventListener('click', () => (open ? closePage() : openPage()));
+  shade.addEventListener('click', closePage);
+  close.addEventListener('click', closePage);
+  // Keys meant for the page do not walk him about behind it.
+  page.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closePage();
     e.stopPropagation();
   });
+  show.addEventListener('click', () => {
+    const id = picked;
+    closePage();
+    if (document.activeElement === leaf) leaf.blur();
+    if (id) follow(id);
+  });
 
-  // (Found while the page lies open, it waits for the next opening: what is
-  // being read does not move.)
-  function find(id) {
-    found.push(id);
-    keep();
+  // ── The light ──
+  function aim(id, asked = false) {
+    target = id;
+    chosen = asked;
+    seenFor = 0;
+    stillSince = 0;
+  }
+  // Asked for on the page: he sets about it at once, and the light goes
+  // before him — unless the asking was the whole of it.
+  function follow(id) {
+    const l = leading.lead(id);
+    if (l.not) return;
+    aim(l.once && has(id) ? null : id, true);
+    resting = 0;
+    l.act();
+  }
+  light.addEventListener('click', () => {
+    light.blur();           // so that a key pressed next walks him, and is not a second tap
+    const l = target && leading.lead(target);
+    if (l && !l.not) l.act();
+  });
+
+  // The next thing to lead him to. Dancing is the first of all, being only a
+  // tap on him; and then whatever is nearest, in sight for choice, with a
+  // leaning to the order of the list.
+  function next() {
+    let best = null, least = Infinity;
+    WORKS.forEach((w, i) => {
+      if (has(w.id) || (w.by === 'night' && !night())) return;
+      const l = leading.lead(w.id);
+      if (l.not) return;
+      let cost = leading.far(l) + i * 1.2;
+      if (w.id === 'dance') cost = -100;
+      if (w.id === passed) cost += 40;
+      if (!l.sky) {
+        const p = leading.look(l.at);
+        if (!p.ahead || p.x < 20 || p.x > innerWidth - 20) cost += 16;
+      }
+      if (cost < least) { least = cost; best = w.id; }
+    });
+    return best;
+  }
+
+  function hideLight() {
+    light.hidden = true;
+    at = null;
+  }
+
+  function placeLight(dt, now) {
+    let l = target && leading.lead(target);
+    if (!l || l.not) { hideLight(); aim(null); return; }
+    const w = byId.get(target);
+    if (light.dataset.work !== w.id) {
+      light.dataset.work = w.id;
+      lightPic.innerHTML = picture(w);
+      at = null;
+    }
+    seenFor += dt * 1000;
+    if (!l.still) stillSince = 0;
+    else if (!stillSince) stillSince = now;
+    let say = l.say || w.name;
+    if (!found.length && w.id === 'dance') say = `This is ${who}. Tap ${who === 'Eve' ? 'her' : 'him'}.`;
+    else if (stillSince && now - stillSince > STILL_AFTER) say = 'Stand still';
+    if (lightSay.textContent !== say) {
+      lightSay.textContent = say;
+      half = 0;
+    }
+    light.hidden = false;
+    if (!half) half = lightSay.offsetWidth / 2;
+
+    // Over the thing; or, if it is out of sight, at the side of the screen
+    // where it lies, with an arrow.
+    const W = innerWidth, H = innerHeight;
+    const edge = Math.max(54, half + 16);
+    const p = l.sky ? { x: W / 2, y: H * 0.24, ahead: true } : leading.look(l.at);
+    let side = 0;
+    if (p.ahead && p.x > -30 && p.x < W + 30) p.x = Math.min(Math.max(p.x, edge), W - edge);
+    else {
+      side = p.right ? 1 : -1;
+      p.x = side > 0 ? W - edge : edge;
+      p.y = Math.min(Math.max(p.ahead ? p.y : H * 0.45, H * 0.3), H * 0.6);
+    }
+    const top = Math.min(128, H * 0.36);
+    p.y = Math.min(Math.max(p.y, top), Math.max(top, H - 150));
+    const k = at && !calm ? 1 - Math.exp(-9 * dt) : 1;
+    at = at ? { x: at.x + (p.x - at.x) * k, y: at.y + (p.y - at.y) * k } : { x: p.x, y: p.y };
+    light.style.transform = `translate(${at.x.toFixed(1)}px, ${at.y.toFixed(1)}px) translate(-50%, -100%)`;
+    light.classList.toggle('works-light--left', side < 0);
+    light.classList.toggle('works-light--right', side > 0);
+  }
+
+  // ── The verse ──
+  function give(id, now) {
+    const w = byId.get(id);
+    giving = id;
+    flying = false;
+    until = now + VERSE_FOR;
+    givenPic.innerHTML = picture(w);
+    givenPic.style.transform = '';
+    givenVerse.textContent = w.verse;
+    givenSource.textContent = w.source;
+    given.className = 'works-given works-given--up';
+    given.replaceChildren(givenPic, givenCard);
+    document.body.classList.add('works-giving');
+  }
+  function flyOff(now) {
+    flying = true;
+    until = now + FLY_FOR;
+    given.classList.add(here && !calm ? 'works-given--going' : 'works-given--fading');
+    if (!here || calm) return;
+    leaf.hidden = false;
+    const a = givenPic.getBoundingClientRect(), b = leaf.getBoundingClientRect();
+    const x = b.left + b.width / 2 - a.left - a.width / 2, y = b.top + b.height / 2 - a.top - a.height / 2;
+    givenPic.style.transform = `translate(${x}px, ${y}px) scale(.35)`;
+  }
+  function givenUp(now) {
+    giving = null;
+    given.className = 'works-given';
+    given.replaceChildren();
+    document.body.classList.remove('works-giving');
     leaf.classList.add('works-leaf--new');
-    word.textContent = 'You found one.';
-    word.classList.add('works-word--shown');
-    clearTimeout(wordTimer);
-    wordTimer = setTimeout(hush, WORD_FOR);
+    resting = now + (found.length < LEADS_CLOSELY ? REST_SOON : REST_LONG);
   }
 
-  // Once a frame. `inGarden`: he is in Eden and not on the way out of it.
-  function update(dt, inGarden) {
-    if ((wait -= dt) <= 0) {
-      wait = ASK_EVERY;
-      for (const w of WORKS) if (!found.includes(w.id) && did(w.id)) find(w.id);
-    }
+  // Once a frame. inGarden: whether he is in the garden, on his own feet.
+  // settled: in the garden or heaven, and not on the way between them, nor
+  // in a game. free: his hands and his time his own, so the light may show.
+  function update(dt, inGarden, settled, free) {
+    const now = performance.now();
     here = inGarden;
-    if (!here) shut();
-    const hide = !here || !found.length;
-    if (leaf.hidden !== hide) {
-      leaf.hidden = hide;
-      // (The words beside it wait on the leaf: in heaven neither is shown.)
-      word.hidden = hide;
-    }
-  }
 
-  if (read < found.length) leaf.classList.add('works-leaf--new');
-  if (!kept && found.length) keep();
+    if ((askIn -= dt) <= 0) {
+      askIn = ASK_EVERY;
+      for (const w of WORKS) {
+        if (has(w.id) || !did(w.id)) continue;
+        found.push(w.id);
+        keep();
+        queue.push(w.id);
+        if (target === w.id || !chosen) aim(null);
+      }
+      if (here && !chosen && !giving && !queue.length) {
+        // Something that is for now or not at all — the eagle come down
+        // beside him, the seed in his hand — goes before the rest.
+        const chance = WORKS.find(w => !has(w.id) && leading.lead(w.id).now);
+        if (chance) {
+          if (target !== chance.id) aim(chance.id);
+          resting = Math.min(resting, now + REST_SOON);
+        } else if (!target && now >= resting) aim(next());
+      }
+    }
+
+    if (giving) {
+      if (now >= until) { if (flying) givenUp(now); else flyOff(now); }
+    } else if (queue.length && settled) give(queue.shift(), now);
+
+    if (!here) closePage();
+    // The leaf comes with the first thing found, when its picture flies there.
+    const inLeaf = found.length - queue.length - (giving && !flying ? 1 : 0);
+    leaf.hidden = !here || inLeaf < 1;
+
+    if (!here || !free || open || giving || queue.length || now < resting) { hideLight(); return; }
+    placeLight(dt, now);
+    if (!target) return;
+    if (chosen && has(target)) { if (seenFor > ALREADY_FOR) aim(null); }
+    else if (!chosen && seenFor > PASSED_OVER && !leading.busy && found.length) { passed = target; aim(null); }
+  }
 
   return {
     update,
+    // Away with all of it (main.js, if any of it ever fails).
+    putOut() {
+      for (const el of [light, given, leaf, shade, page]) el.remove();
+      document.body.classList.remove('works-open', 'works-giving');
+      open = false;
+      giving = null;
+    },
+    // Words elsewhere on the screen wait while these are up.
+    get busy() { return open || !!giving; },
     state: () => ({
-      found: [...found], fresh: found.length - read, open,
-      leaf: !leaf.hidden, offered: offered().map(w => w.id), all: WORKS.map(w => w.id),
+      found: [...found], all: WORKS.map(w => w.id), open, leaf: !leaf.hidden,
+      giving, target, chosen, light: !light.hidden, say: light.hidden ? null : lightSay.textContent,
     }),
   };
 }

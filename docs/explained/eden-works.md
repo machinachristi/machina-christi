@@ -1,75 +1,99 @@
-# The page of works: a list that fills with gold
+# What Adam can do: a light, a verse, and a page of pictures
 
 *Board item AB#187. Built December 2026. Words in **bold** are explained in
 [foundations.md](foundations.md).*
 
 ## What changed, in one sentence
 
-Eden now has a small gold leaf in the corner that opens a page of everything
-Adam has done there, each thing written as a Bible verse whose first letter
-has turned to gold.
+Eden now shows a visitor what Adam can do by getting them to do it: a gold
+light stands over one thing at a time, and a tap on it sends him there.
 
 ## Why
 
-There are sixteen things Adam can do in the garden, from riding an eagle to
-planting a fig tree, and almost nobody could know it. The owner's idea was a
-list that marks itself off, and that tells you *how* a thing is done only
-after you have stumbled on it once.
+Adam can do fifteen things in the garden, from carrying a lamb to riding an
+eagle. Almost nobody could know it. The first words a newcomer saw were a
+paragraph of instructions about thumbs and tapping, and most people do not
+read instructions.
 
-That order is an old one. God did not hand Adam a book about the animals; he
-brought them to him, and Adam knew them by meeting them (Genesis 2:19). Saint
-Ambrose taught new Christians the same way: first they were baptized, and
-only afterwards was it explained to them.
-
-It had one weakness. A visitor who found nothing would get no help at all.
-So each thing not yet found shows its verse, and the verse is the clue. "They
-that **wait** upon the LORD… shall mount up with wings as eagles": wait, and
-the eagle comes.
+Think of meeting a friend's new puppy. Nobody hands you a leaflet about
+puppies. They hand you the ball.
 
 ## What it is like
 
-1. Adam stands still. The birds come. A gold leaf appears, and the words "You
-   found one."
-2. Tap the leaf. The verse is there, its first letter painted gold like the
-   letters in a hand-copied Bible, with how it is done and one small thing to
-   do in real life ("Tonight, go outside and look up").
-3. Under it, three verses still to find. Stuck? "Show me" says it plainly, and
-   for some, "take me there" sets Adam walking.
-4. One is gold from the start: the tree he must leave alone. It is the only
-   one you keep by doing nothing.
-5. When the last turns gold there is no prize. The page says to rest.
+1. The garden opens. A gold light hangs over a man's head: "This is Adam. Tap
+   him." You do, and he dances.
+2. The dancing turns out to have a verse: "Praise him with the timbrel and
+   dance." Its gold picture comes up with it, stays a few seconds, and flies
+   to a small leaf in the corner.
+3. The light moves to the next thing nearby: "Carry a lamb." Tap it, and off
+   he goes.
+4. After a few of these you know how the place works, so the light hangs back
+   and leaves you to play.
+5. Tap the leaf for one page of fifteen pictures. Outlines are things still to
+   do, gold ones are done. Tap a picture and it tells you what it is, with a
+   button: "Show me."
 
-There is no "4 of 16". The garden's rules are no scores and no way to fail,
-and a number would quietly turn a walk into a chore.
+There is no score and no "4 of 15". When every picture is gold there is no
+prize either. The page says to put the phone down and be with someone you
+love.
+
+## The first try, and what was wrong with it
+
+The first version of this feature was a page of verses with painted first
+letters. It was handsome, and it worked. Then the owner tried it on a phone
+and said it was too crowded: it wasn't clear what the top was, or why some
+things were there and not others.
+
+Counting showed why. The page held 150 words when it first opened and 343
+after a few finds. And its top half listed what you had *already* done, which
+is the one thing you don't need help with.
+
+So before building again, we made a **prototype**, a rough cardboard model
+good enough to play with, and filmed it. The page in the new version opens
+with five words. All the rest became pictures, or moved into the garden
+itself, where the thing is.
+
+Two lessons worth keeping:
+
+- **Watch someone use it.** The builder already knows what everything means,
+  so the builder is the last person who can see that it's confusing.
+- **Cutting is building.** The better version has fewer parts than the first.
+  What a visitor can do grew; what they must read shrank.
 
 ## How it works, as a story
 
-Picture a big house with sixteen rooms, and something happening in each. To
-keep a diary of it all, you could rebuild every room so that it writes in the
-diary itself. Or you could hire a doorman who looks in on each room now and
-then and writes down what he sees. The rooms never know he is there.
+Picture a big house with fifteen rooms, and something happening in each.
 
-The page is the doorman. Each part of the garden already kept its own little
-tally (how many times the birds came, how many lambs were lifted), so three
-times a second the page asks, "Has this happened yet?" Programmers call this
-an **observer**, and parts that can change without upsetting each other
-*loosely coupled*. It is why one new feature could be added without touching
-the sixteen old ones.
+**The doorman** looks in on every room a few times a second and writes down
+what he sees: the lamb was lifted, the eagle was ridden. The rooms never know
+he is there, so none of them had to be rebuilt. Programmers call this an
+**observer**. (`works.js`)
 
-The list itself is one plain file, `world-app/works-list.js`: a verse, how to
-do it, what to do next. The part that draws the page
-(`world-app/works.js`) knows nothing about eagles or lambs. Keeping *what it
-says* apart from *how it looks* means a verse can be corrected without any
-risk of breaking the page.
+**The guide** knows the way to every room, and how to get there. For the
+river, walk to the bank and sit. For the eagle, step out into the open and
+call her. (`leading.js`)
+
+**The card file** holds one card per room: its picture, its name, its verse.
+(`works-list.js`) Because it is a separate file, a verse can be corrected
+without any risk of breaking the doorman or the guide.
+
+The guide has a few manners that took some care:
+
+- It never points at fruit anywhere near the forbidden tree. If the tree would
+  stand in the way, it picks another.
+- It chooses the nearest thing you can already see, so you are rarely marched
+  across the garden.
+- If something is happening right now, like the eagle landing beside you, that
+  goes first.
+- If you walk off on your own, it lets go at once.
 
 ## Keeping it true
 
 The garden gets something new every week, made by an unattended robot. Left
-alone, this list would be out of date in seven days. So the list carries the
-number of the garden's version it was last checked against, and a **test**
-compares the two. If somebody builds version 51 and forgets the list, the
-test fails, the new version cannot go live, and the message says exactly what
-to add.
+alone, this list would be out of date in seven days. So it carries the number
+of the garden's version it was last checked against, and a **test** compares
+the two. If somebody builds version 51 and forgets the list, the test fails,
+the new version cannot go live, and the message says exactly what to add.
 
 That is a habit worth having anywhere: when something is easy to forget,
 don't promise to remember; make forgetting impossible.
@@ -78,5 +102,5 @@ don't promise to remember; make forgetting impossible.
 
 On the visitor's own device, in **browser storage**. Nothing is sent to us or
 anyone. The catch: an iPhone may clear a site's notebook after about a week
-without a visit, and the page then starts again (as do the trees Adam has
-planted).
+without a visit, and the pictures then go back to outlines (as do the trees
+Adam has planted).

@@ -1028,8 +1028,8 @@ program keeping an eye on others without those others knowing, like a doorman
 who writes down who comes in. Parts that can be changed or taken away without
 upsetting each other are *loosely coupled*; parts that break whenever a
 neighbour moves are *tightly coupled*, like books leaning on each other.
-*Here:* Eden's page of works (AB#187) notices sixteen different things Adam
-can do by looking at tallies the garden already kept. None of the sixteen had
+*Here:* Eden's list of what Adam can do (AB#187) notices fifteen different
+things by looking at tallies the garden already kept. None of the fifteen had
 to change.
 
 **Built from parts (composition).** Making something bigger by naming the
@@ -1430,6 +1430,24 @@ tools.
 four tabs; each song is one line until it's tapped; the Sunday's open
 questions wait behind one "2 to confirm" button (AB#186); and "My notes"
 opens only when tapped, or at once when a note is already there.
+
+**Showing instead of telling (learning by doing).** Teaching somebody a
+program by having them use it, one small step at a time, rather than by
+writing down how. A good door needs no sign: a flat plate says "push", a
+handle says "pull". When a screen needs a paragraph to explain it, the screen
+is usually what wants fixing.
+*Here:* Eden used to open with a paragraph about thumbs and tapping. Now a
+gold light hangs over a man and says "This is Adam. Tap him." (AB#187). He
+dances, and the visitor has learned that things in this garden can be tapped.
+
+**Prototype (the cardboard model).** A rough version built quickly, to find
+out whether an idea is any good before spending real care on it, the way a
+kitchen is laid out in masking tape on the floor before any cupboard is
+bought. It is meant to be thrown away, and that is what makes it cheap to be
+wrong.
+*Here:* the first page of what Adam can do (AB#187) was built properly and
+turned out too crowded. Its replacement was tried as a prototype, filmed, and
+approved before a line of the real one was written.
 
 **Pinned controls (a bar that stays put).** A strip of buttons fixed to an
 edge of the screen, so the page scrolls underneath it and the buttons never

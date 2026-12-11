@@ -27,7 +27,7 @@ afterthought: every phase of work adds to them.
   - [The letterbox that cost money — trimming the API's storage bill](storage-bill.md)
   - [Eden on a phone — feet below, eyes above, and taps that find their mark](eden-phone-controls.md)
   - [A game inside the garden — the waymarker at the gate, and Camino behind it](eden-camino-station.md)
-  - [The page of works — a list in Eden that fills with gold](eden-works.md)
+  - [What Adam can do — a gold light, a verse, and a page of pictures](eden-works.md)
   - [Eden revamp — a large place, a great tree, new light, the ladder by night, and verses](eden-revamp.md) (built in stages; grows with each one)
   - [Eden's first seconds — a full shopping list, no double asking, and the title card that stays](eden-first-seconds.md)
   - [A ruler for Eden's opening — how long the garden takes, step by step](eden-timing-readout.md)
