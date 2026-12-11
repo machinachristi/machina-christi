@@ -12,6 +12,7 @@
 
 import * as THREE from 'three';
 import { heightAt, riverZ, riverEdgeDist } from './terrain.js';
+import { besideWay } from './parting.js';
 import { TREE_OF_LIFE_POS, TREE_OF_KNOWLEDGE_POS } from './vegetation.js';
 import { LIFE_PERCHES } from './lifetree.js';
 import { OLIVE_BOUGH } from './olive.js';
@@ -1529,9 +1530,14 @@ export function createCreatures(scene, rng, staticNamables = []) {
       o.rise = damp(o.rise, drawn ? 1 : 0, 1.2, dt);
 
       o.theta += o.speed * dt * REST;
-      const nx = o.cx + Math.cos(o.theta) * o.lx;
-      const nz = riverZ(nx) + Math.sin(o.theta) * o.lz;
       const p = f.group.position;
+      // v49: where the river stands parted, it swims up to the wall of
+      // standing water on its own side and no further — and never faster
+      // than a fish can dart, as it is turned aside or let go on again.
+      let nx = besideWay(o.cx + Math.cos(o.theta) * o.lx, p.x);
+      if (o.placed) nx = p.x + clamp(nx - p.x, -5 * dt, 5 * dt);
+      o.placed = true;
+      const nz = riverZ(nx) + Math.sin(o.theta) * o.lz;
 
       // Face the way it moves — the frame-to-frame delta already folds the
       // meander in, so no derivative of the centreline is needed.

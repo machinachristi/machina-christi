@@ -21,6 +21,10 @@
 // runs into it goes round it instead — so the time spent going round, when
 // the place may for a while be getting no nearer, is not counted as a walk
 // that has stalled. A tap on the rock itself sends him to its foot.
+//
+// v49: where the river stands parted (scenes/parting.js) there is no water
+// to tap on, and its dry bed is ground like any other: `dry(x, z)`, if it is
+// given, says where that is.
 
 import * as THREE from 'three';
 import { clamp, damp } from './util.js';
@@ -42,8 +46,8 @@ const _ray = new THREE.Raycaster();
 const _ndc = new THREE.Vector2();
 const _p = new THREE.Vector3();
 
-export function createWayfinding(scene, camera, canvas, heightAt, radius, footing = null) {
-  const ground = (x, z) => Math.max(heightAt(x, z), WATER_Y);
+export function createWayfinding(scene, camera, canvas, heightAt, radius, footing = null, dry = null) {
+  const ground = (x, z) => (dry && dry(x, z) ? heightAt(x, z) : Math.max(heightAt(x, z), WATER_Y));
 
   const ring = new THREE.Mesh(
     new THREE.RingGeometry(0.24, 0.36, 28).rotateX(-Math.PI / 2),
@@ -190,5 +194,5 @@ export function createWayfinding(scene, camera, canvas, heightAt, radius, footin
     return { target: target ? { x: target.x, z: target.z } : null, arrivals, how, round };
   }
 
-  return { tapAt, walkTo, intent, cancel, update, state, get active() { return !!target; } };
+  return { tapAt, walkTo, intent, cancel, update, state, get active() { return !!target; }, get target() { return target; } };
 }

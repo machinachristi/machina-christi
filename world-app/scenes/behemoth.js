@@ -200,7 +200,9 @@ export function createBehemoth(scene, willowSpots) {
   // Lying along the bank rather than across it, so his whole length is seen
   // from the meadow — the river's own tangent at this point, give or take.
   const slope = 0.495 * Math.cos(bx * 0.055);
-  group.rotation.y = Math.atan2(1, slope) + (rng() - 0.5) * 0.5;
+  // v49: with his head toward the road, where the waters part (parting.js):
+  // "he trusteth that he can draw up Jordan into his mouth" (Job 40:23).
+  group.rotation.y = Math.atan2(1, slope) + (rng() - 0.5) * 0.5 + Math.PI;
   scene.add(group);
 
   const lambert = () => new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
@@ -223,7 +225,9 @@ export function createBehemoth(scene, willowSpots) {
   let looking = 0;
   let breath = 0;
 
-  function update(dt, night = 0) {
+  // `stirred` (v49): the waters are parting beside him, and he lifts his head
+  // to see it — by night as well.
+  function update(dt, night = 0, stirred = false) {
     t += dt;
     // Breathing: the whole bulk of him rising and falling, slower than
     // anything else alive here, and slower again once it is dark.
@@ -233,8 +237,10 @@ export function createBehemoth(scene, willowSpots) {
 
     // Now and then he lifts his muzzle out of the grass, holds it a while,
     // and puts it back down. At night he does not bother.
-    if (night > 0.5) {
-      looking = 0;
+    if (stirred) {
+      looking = 6;
+    } else if (night > 0.5) {
+      looking = Math.max(0, Math.min(looking, 6) - dt);
     } else if (looking > 0) {
       looking -= dt;
     } else if ((lookIn -= dt) <= 0) {

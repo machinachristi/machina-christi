@@ -22,6 +22,7 @@
 
 import * as THREE from 'three';
 import { heightAt, riverCourse, riverEdgeDist } from './terrain.js';
+import { way, WAY_GLSL } from './parting.js';
 import { clamp, damp, mulberry32, smoothstep } from '../util.js';
 
 const GLINTS = 1500;
@@ -56,6 +57,7 @@ const VERTEX = /* glsl */`
   uniform vec3 uPraiseCol;
   varying vec3 vCol;
   varying float vStar;
+  ${WAY_GLSL}
 
   float surf(vec2 p, float t) {
     return -0.5
@@ -87,7 +89,8 @@ const VERTEX = /* glsl */`
     // most of the time — and on a software renderer every one costs).
     vec4 mv = viewMatrix * vec4(P, 1.0);
     vec4 clip = projectionMatrix * mv;
-    if (clip.w < 0.1 || abs(clip.x) > clip.w * 1.1 || abs(clip.y) > clip.w * 1.1 || -mv.z > 112.0) {
+    if (clip.w < 0.1 || abs(clip.x) > clip.w * 1.1 || abs(clip.y) > clip.w * 1.1 || -mv.z > 112.0
+      || wayDry(xz)) {   // (v49: nor where the river stands parted)
       vCol = vec3(0.0); vStar = 0.0;
       gl_PointSize = 0.0;
       gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
@@ -203,6 +206,7 @@ export function createLiving(scene) {
     uGlowCol: { value: new THREE.Color(0.3, 0.8, 0.74) },
     uPraise: { value: new THREE.Vector4(0, 0, 0, 0) },
     uPraiseCol: { value: new THREE.Color(1.0, 0.76, 0.3) },
+    uWay: way,
   };
   const material = new THREE.ShaderMaterial({
     uniforms: u,
