@@ -3,10 +3,11 @@
 // is given once he has done it.
 //
 // ADDING SOMETHING NEW FOR HIM TO DO? Four steps:
-//   1. add its entry below, in the order a newcomer should be led to it;
+//   1. add its entry below, where its picture should stand on the page;
 //   2. add its line to DID in main.js (how the garden knows it was done);
 //   3. add its line to LEADS in leading.js (where the gold light stands for
-//      it, and what a tap on the light sets him doing);
+//      it when "Show me" is tapped, and what a tap on the light sets him
+//      doing);
 //   4. set KEPT_FOR to the new version of the garden.
 // If a version gives him nothing new to do, step 4 alone. The check in
 // tests/world-start.spec.js fails until KEPT_FOR matches manifest.json.

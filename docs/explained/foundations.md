@@ -1436,9 +1436,22 @@ program by having them use it, one small step at a time, rather than by
 writing down how. A good door needs no sign: a flat plate says "push", a
 handle says "pull". When a screen needs a paragraph to explain it, the screen
 is usually what wants fixing.
-*Here:* Eden used to open with a paragraph about thumbs and tapping. Now a
-gold light hangs over a man and says "This is Adam. Tap him." (AB#187). He
-dances, and the visitor has learned that things in this garden can be tapped.
+*Here:* Eden's page of what Adam can do (AB#187) is fifteen pictures and five
+words. Tap one, then "Show me", and a gold light stands over the place: the
+visitor learns where the dove lives by walking there, not by reading about it.
+
+**Push and pull (interrupting, or waiting to be asked).** Software can *push*
+something at you, like a pop-up, an alert or a notification, or wait for you
+to *pull* it, like a menu you open when you want it. A push gets attention,
+but every push interrupts whatever the person was doing, so well-made
+software pushes only what can't wait and lets the rest be pulled. A good
+museum works the same way: nobody wants a guide at their elbow pointing at
+every painting, but everybody is glad of the desk by the door.
+*Here:* the second try at Eden's list of what Adam can do (AB#187) put a gold
+light over the next thing to do the moment the last was done, so Adam was
+always being marched somewhere. Now the light comes only when a visitor taps
+"Show me", and the garden pushes only a moment that will pass, like the eagle
+landing beside him.
 
 **Prototype (the cardboard model).** A rough version built quickly, to find
 out whether an idea is any good before spending real care on it, the way a

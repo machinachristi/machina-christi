@@ -1,15 +1,25 @@
-// What Adam can do (AB#187), shown a visitor who knows nothing of him or of
-// the garden by letting him do it. Three parts, and as few words as will do:
+// What Adam can do (AB#187), for a visitor who knows nothing of him or of the
+// garden. The garden is first of all theirs to wander in: nothing pops up to
+// march him from one thing to the next (the owner, having tried a version
+// that did). What there is to do waits to be asked for, in as few words as
+// will do:
 //
-//   the light — one gold picture over one next thing in the garden, with two
-//     or three plain words. A tap on it, and he goes and does it. It leads a
-//     newcomer closely, and once he has found a few things it hangs back.
-//   the verse — the first time he does a thing, by the light or by chance,
-//     its picture comes up gold with its verse, for a few seconds, and then
-//     flies to the corner.
-//   the page — the gold leaf in the corner opens one page of pictures, all
-//     there is to do: an outline until it is done, gold after. Tap one and it
-//     says what it is, and will lead him to it.
+//   the verse — the first time he does a thing, by chance or by asking, its
+//     picture comes up gold with its verse for a few seconds, and then flies
+//     to the leaf in the corner.
+//   the leaf — it comes with the first thing found, as that picture flies to
+//     it; or of itself, after a minute or so of walking about with nothing
+//     found. Then, after each new thing, and once in a long while with
+//     nothing new, it glows a little while, saying "Adam can…" beside it
+//     until it has been opened once. It opens one page of pictures, all there
+//     is to do: an outline until it is done, gold after. Tap one, and it says
+//     what it is, and "Show me".
+//   the light — one gold picture over the place, with two or three plain
+//     words, there because "Show me" asked for it. The visitor walks him
+//     there (or a tap on the light sends him), he does it, and the light is
+//     gone, with nothing after it. Unasked, it shows only for a moment that
+//     will not wait, come of what he did himself: the eagle down beside him,
+//     a seed in his hand, water in his hands.
 //
 // Nothing is counted, and nothing here can be lost or failed.
 //
@@ -26,13 +36,16 @@ const ASK_EVERY = 0.3;        // s between asking what has been done
 // By the clock on the wall, in ms, for the visitor's own sake:
 const VERSE_FOR = 4600;       // the verse is up
 const FLY_FOR = 850;          // its picture flies to the corner
-const LEADS_CLOSELY = 4;      // things found, before the light hangs back
-const REST_SOON = 1200;       // from one thing to the light over the next…
-const REST_LONG = 9000;       // …and once it hangs back
+const GLOW_FOR = 12000;       // the leaf glows…
+const SAY_FOR = 6000;         // …and says what it is
 const STILL_AFTER = 1500;     // beside a thing that wants only his standing still, before it says so
-const PASSED_OVER = 45000;    // a thing not taken up for so long: the light tries another
-const HINDERED = 20000;       // a thing asked for on the page that cannot be done just now: waited for
-const ALREADY_FOR = 25000;    // the light stays over a thing he has done before, asked for on the page
+// By the garden's own time (which stands still while the page is hidden), in ms:
+const HINDERED = 20000;       // a thing asked for that cannot be done just now: waited for
+const ASKED_FOR = 180000;     // the light stays over a thing asked for, if he never does it…
+const ALREADY_FOR = 25000;    // …and over one done before, once he has come to it
+// …and in s, walked about in the garden with nothing new found:
+const OFFER_AFTER = 60;       // nothing found at all: the leaf comes of itself
+const OFFER_AGAIN = 240;      // nothing new: it glows again
 
 const byId = new Map(WORKS.map(w => [w.id, w]));
 const LEAF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19C4.2 11.5 9 5 19.5 4.5 20 14.5 14 20 6.6 18M5 20.5C7 15 10.5 11.5 14.5 9"/></svg>';
@@ -71,9 +84,10 @@ export function createWorks({ who, did, before, night, leading }) {
 
   const calm = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 
-  // ── The leaf in the corner ──
+  // ── The leaf in the corner, and the two words it says of itself ──
   const leaf = make('button', 'works-leaf');
   leaf.innerHTML = LEAF;
+  leaf.append(make('span', 'works-leaf__say', `${who} can…`));
   leaf.hidden = true;
   leaf.setAttribute('aria-label', `What ${who} can do`);
   leaf.setAttribute('aria-expanded', 'false');
@@ -118,6 +132,7 @@ export function createWorks({ who, did, before, night, leading }) {
 
   // ── What is going on ──
   let open = false;
+  let opened = false;        // the page has been opened, this visit
   let here = false;          // in the garden, on his own feet
   let askIn = 0;
   const queue = [];          // done, its verse not yet given
@@ -126,14 +141,17 @@ export function createWorks({ who, did, before, night, leading }) {
   let until = 0;             // when that is over
   let target = null;         // the one the light is for
   let chosen = false;        // …because it was asked for on the page
-  let passed = null;         // the one last passed over
-  let resting = found.length < LEADS_CLOSELY ? 0 : performance.now() + REST_LONG;   // no light until then
   let seenFor = 0;           // how long the light has been up for it
+  let nearFor = 0;           // …and he beside it
   let hindered = 0;          // how long something has stood in the way of it
   let stillSince = 0;
   let at = null;             // where the light is on the screen
   let half = 0;              // half the width of its words
   let picked = null;         // the picture tapped on the page
+  let quiet = 0;             // s walked about since a thing was found, or the leaf glowed or was opened
+  let offered = false;       // the leaf has come of itself, nothing being found
+  let glowUntil = 0;
+  let sayUntil = 0;
 
   // ── The page ──
   function write() {
@@ -164,11 +182,12 @@ export function createWorks({ who, did, before, night, leading }) {
   }
   function openPage() {
     if (open) return;
-    open = true;
+    open = opened = true;
     write();
     shade.hidden = page.hidden = false;
     page.scrollTop = 0;
-    leaf.classList.remove('works-leaf--new');
+    quiet = glowUntil = sayUntil = 0;
+    leaf.classList.remove('works-leaf--new', 'works-leaf--say');
     leaf.setAttribute('aria-expanded', 'true');
     document.body.classList.add('works-open');
     page.focus({ preventScroll: true });
@@ -197,49 +216,41 @@ export function createWorks({ who, did, before, night, leading }) {
     if (id) follow(id);
   });
 
+  // ── The leaf, beckoning ──
+  // It glows a little while and, until the page has been opened once, says
+  // what it is.
+  function beckon(now) {
+    quiet = 0;
+    glowUntil = now + GLOW_FOR;
+    leaf.classList.add('works-leaf--new');
+    if (opened) return;
+    sayUntil = now + SAY_FOR;
+    leaf.classList.add('works-leaf--say');
+  }
+
   // ── The light ──
   function aim(id, asked = false) {
     target = id;
     chosen = asked;
-    seenFor = 0;
+    seenFor = nearFor = 0;
     hindered = 0;
     stillSince = 0;
   }
-  // Asked for on the page: he sets about it at once, and the light goes
-  // before him — unless the asking was the whole of it.
+  // Asked for on the page: the light goes over it, and the going there is
+  // the visitor's (or a tap on the light sends him). He leaves off whatever
+  // he was at — a dance, lying back — so that it shows.
   function follow(id) {
-    const l = leading.lead(id);
-    if (l.not) return;
-    aim(l.once && has(id) ? null : id, true);
-    resting = 0;
-    l.act();
+    if (leading.lead(id).not) return;
+    aim(id, true);
+    leading.ready();
   }
   light.addEventListener('click', () => {
     light.blur();           // so that a key pressed next walks him, and is not a second tap
     const l = target && leading.lead(target);
-    if (l && !l.not) l.act();
+    if (!l || l.not) return;
+    l.act();
+    if (l.once && has(target)) aim(null);   // a tap was the whole of it, and it was done before
   });
-
-  // The next thing to lead him to. Dancing is the first of all, being only a
-  // tap on him; and then whatever is nearest, in sight for choice, with a
-  // leaning to the order of the list.
-  function next() {
-    let best = null, least = Infinity;
-    WORKS.forEach((w, i) => {
-      if (has(w.id) || (w.by === 'night' && !night())) return;
-      const l = leading.lead(w.id);
-      if (l.not) return;
-      let cost = leading.far(l) + i * 1.2;
-      if (w.id === 'dance') cost = -100;
-      if (w.id === passed) cost += 40;
-      if (!l.sky) {
-        const p = leading.look(l.at);
-        if (!p.ahead || p.x < 20 || p.x > innerWidth - 20) cost += 16;
-      }
-      if (cost < least) { least = cost; best = w.id; }
-    });
-    return best;
-  }
 
   function hideLight() {
     light.hidden = true;
@@ -247,25 +258,25 @@ export function createWorks({ who, did, before, night, leading }) {
   }
 
   function placeLight(dt, now) {
-    let l = target && leading.lead(target);
+    const w = target && byId.get(target);
+    let l = w && leading.lead(target);
+    if (l && !l.not && w.by === 'night' && !night()) l = { not: 'Wait for night' };
     if (!l || l.not) {
       hideLight();
       if (!chosen || (hindered += dt * 1000) > HINDERED) aim(null);
       return;
     }
     hindered = 0;
-    const w = byId.get(target);
     if (light.dataset.work !== w.id) {
       light.dataset.work = w.id;
       lightPic.innerHTML = picture(w);
       at = null;
     }
     seenFor += dt * 1000;
+    if (l.once || leading.near(l)) nearFor += dt * 1000;
     if (!l.still) stillSince = 0;
     else if (!stillSince) stillSince = now;
-    let say = l.say || w.name;
-    if (!found.length && w.id === 'dance') say = `This is ${who}. Tap ${who === 'Eve' ? 'her' : 'him'}.`;
-    else if (stillSince && now - stillSince > STILL_AFTER) say = 'Stand still';
+    const say = stillSince && now - stillSince > STILL_AFTER ? 'Stand still' : l.say || w.name;
     if (lightSay.textContent !== say) {
       lightSay.textContent = say;
       half = 0;
@@ -323,8 +334,7 @@ export function createWorks({ who, did, before, night, leading }) {
     given.className = 'works-given';
     given.replaceChildren();
     document.body.classList.remove('works-giving');
-    leaf.classList.add('works-leaf--new');
-    resting = now + (found.length < LEADS_CLOSELY ? REST_SOON : REST_LONG);
+    beckon(now);
   }
 
   // Once a frame. inGarden: whether he is in the garden, on his own feet.
@@ -341,33 +351,44 @@ export function createWorks({ who, did, before, night, leading }) {
         found.push(w.id);
         keep();
         queue.push(w.id);
+        quiet = 0;
         if (target === w.id || !chosen) aim(null);
       }
-      if (here && !chosen && !giving && !queue.length) {
-        // Something that is for now or not at all — the eagle come down
-        // beside him, the seed in his hand — goes before the rest.
-        const chance = WORKS.find(w => !has(w.id) && leading.lead(w.id).now);
-        if (chance) {
-          if (target !== chance.id) aim(chance.id);
-          resting = Math.min(resting, now + REST_SOON);
-        } else if (!target && now >= resting) aim(next());
+      // Unasked, only a moment that will not wait, come of what he did
+      // himself — the eagle down beside him, the seed in his hand — and the
+      // light goes when it does.
+      if (!chosen && !giving && !queue.length) {
+        const chance = here ? WORKS.find(w => !has(w.id) && leading.lead(w.id).now) : null;
+        const id = chance ? chance.id : null;
+        if (target !== id) aim(id);
       }
     }
+    // While a thing asked for waits for him, his hands are kept for it.
+    leading.want(chosen ? target : null);
 
     if (giving) {
       if (now >= until) { if (flying) givenUp(now); else flyOff(now); }
     } else if (queue.length && settled) give(queue.shift(), now);
 
     if (!here) closePage();
-    // The leaf comes with the first thing found, when its picture flies there.
+    // The leaf comes with the first thing found, when its picture flies
+    // there; or of itself, after a while of walking about with nothing found.
+    // And once in a long while with nothing new, it beckons again.
     const inLeaf = found.length - queue.length - (giving && !flying ? 1 : 0);
-    leaf.hidden = !here || inLeaf < 1;
+    if (here && free && !open && !giving && !queue.length && !chosen) quiet += dt;
+    if (!found.length && !offered && quiet > OFFER_AFTER) { offered = true; beckon(now); }
+    else if ((inLeaf > 0 || offered) && quiet > OFFER_AGAIN) beckon(now);
+    leaf.hidden = !here || (inLeaf < 1 && !offered);
+    if (glowUntil && now > glowUntil) { glowUntil = 0; leaf.classList.remove('works-leaf--new'); }
+    if (sayUntil && now > sayUntil) { sayUntil = 0; leaf.classList.remove('works-leaf--say'); }
 
-    if (!here || !free || open || giving || queue.length || now < resting) { hideLight(); return; }
+    if (!here || !free || open || giving || queue.length) { hideLight(); return; }
     placeLight(dt, now);
-    if (!target) return;
-    if (chosen && has(target)) { if (seenFor > ALREADY_FOR) aim(null); }
-    else if (!chosen && seenFor > PASSED_OVER && !leading.busy && found.length) { passed = target; aim(null); }
+    // A thing asked for is let go in the end, without a word: one never done,
+    // after a long while; one done before (which cannot be seen done again),
+    // a little while after he has come to it.
+    if (chosen && target && !leading.busy
+      && (seenFor > ASKED_FOR || (has(target) && nearFor > ALREADY_FOR))) aim(null);
   }
 
   return {
@@ -379,10 +400,14 @@ export function createWorks({ who, did, before, night, leading }) {
       open = false;
       giving = null;
     },
+    // For the tests: as though he had walked about a long while with nothing
+    // new found, so that the leaf beckons on the next frame.
+    wander() { quiet = Math.max(quiet, (found.length || offered ? OFFER_AGAIN : OFFER_AFTER) + 1); },
     // Words elsewhere on the screen wait while these are up.
     get busy() { return open || !!giving; },
     state: () => ({
       found: [...found], all: WORKS.map(w => w.id), open, leaf: !leaf.hidden,
+      glow: leaf.classList.contains('works-leaf--new'), words: leaf.classList.contains('works-leaf--say'),
       giving, target, chosen, light: !light.hidden, say: light.hidden ? null : lightSay.textContent,
     }),
   };

@@ -440,8 +440,9 @@ export async function createGarden(scene, rng) {
   // speed, free (v44): how fast he goes, m/s, and whether he stands on his
   // feet as himself (not lying back, nor on the ladder) — what the Tree of
   // Life asks before the garden's praise goes out from it.
-  // handsWanted (v50): whether he is on his way to something the visitor
-  // asked for — he takes up no lamb until he has come to it.
+  // handsWanted (v50): whether his hands are kept for something the visitor
+  // asked for (on his way to it, or while it waits for him) — he takes up no
+  // lamb meanwhile.
   function update(dt, playerPos, lure = null, facing = 0, gaze = null, arms = null, dancing = false,
     speed = 0, free = true, handsWanted = false) {
     sky.setGaze(gaze ? gaze.k : 0);

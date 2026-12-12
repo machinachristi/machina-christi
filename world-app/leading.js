@@ -21,6 +21,7 @@ const NARROW = 0.3;           // rad: this near the forbidden tree's bearing, a 
 const SHUN = 60;              // m: …and is counted so much farther off
 const CALL_FOR = 40;          // s: how long he goes on calling the eagle, if there is no open ground
 const FOLLOW_FOR = 30;        // s: how long he goes on after a beast that wanders
+const NEAR = 5;               // m: he has come to a thing
 
 const apart = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
@@ -66,7 +67,8 @@ export function createLeading({ garden, character, camera, wings, stations, wayf
   let followLeft = 0;
   let calling = 0;           // s left of his calling the eagle down
   let callWait = 0;
-  let handsWanted = false;   // on his way to something, or the eagle come for him
+  let wanted = null;         // what the visitor has asked for and not yet had (works.js)
+  let handsWanted = false;   // his hands kept for it, or for the eagle come for him
 
   function go(places, { after = null, following = null } = {}) {
     act.ready();
@@ -84,10 +86,21 @@ export function createLeading({ garden, character, camera, wings, stations, wayf
     follow = null;
     calling = 0;
   }
+  // Asked for something on the page (works.js): whatever he was sent to
+  // before is let go, and he leaves off what he was at.
+  function ready() {
+    if (sent) wayfinding.cancel();
+    letGo();
+    act.ready();
+  }
 
   function update(dt) {
     const { mode } = wings.state();
-    handsWanted = sent || calling > 0 || (mode !== 'soar' && mode !== 'leaving');
+    // A lamb at his feet would go up in his arms, and what was asked be lost:
+    // so not on his way to anything, nor while she is down for him, nor while
+    // anything asked for waits for him — unless the lamb is what was asked.
+    handsWanted = sent || calling > 0 || (mode !== 'soar' && mode !== 'leaving')
+      || (!!wanted && wanted !== 'lamb');
     if (sent) {
       const { target, how } = wayfinding.state();
       if (target) {
@@ -273,7 +286,12 @@ export function createLeading({ garden, character, camera, wings, stations, wayf
   }
 
   return {
-    update, letGo, look,
+    update, letGo, ready, look,
+    // What the visitor has asked for and not yet had, or null (works.js, each
+    // frame): his hands are kept for it.
+    want(id) { wanted = id; },
+    // Everything let go, for good (main.js, if the light ever fails).
+    putOut() { letGo(); wanted = null; handsWanted = false; },
     ids: Object.keys(LEADS),
     // What leads him to a thing now: the light's place and its tap, or (as
     // `not`) why there is none.
@@ -286,10 +304,11 @@ export function createLeading({ garden, character, camera, wings, stations, wayf
       }
     },
     far: l => (l.far !== undefined ? l.far : apart(l.at, me)),
+    near: l => !!l.sky || apart(l.at, me) < NEAR,
     get sent() { return sent; },
     get busy() { return sent || calling > 0; },
-    // Whether he is to keep his hands free for what he was sent to do (a lamb
-    // at his feet as he set out would go up in his arms, and that be lost).
+    // Whether he is to keep his hands free for what he was asked to do (a
+    // lamb at his feet would go up in his arms, and that be lost).
     get handsWanted() { return handsWanted; },
   };
 }

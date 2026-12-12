@@ -266,6 +266,26 @@
     .works-leaf svg { width: 25px; height: 25px; stroke-width: 1.6; fill: rgba(242, 215, 119, 0.3); }
     .works-leaf:hover, .works-leaf:focus-visible { border-color: #f0cf6a; background: rgba(11, 10, 8, 0.65); outline: none; }
     .works-leaf--new { border-color: #f0cf6a; animation: worksGlow 2.2s ease-in-out infinite; }
+    /* …and while it beckons, until the page has been opened once, what it is
+       (a part of the button, so a tap on the words opens the page too). */
+    .works-leaf__say {
+      position: absolute;
+      left: calc(100% + 9px);
+      top: 50%;
+      transform: translateY(-50%);
+      padding: 5px 13px 6px;
+      border-radius: 999px;
+      background: rgba(17, 13, 7, 0.74);
+      color: #fff3cf;
+      font-size: 17px;
+      line-height: 1.2;
+      white-space: nowrap;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.8s ease, visibility 0s linear 0.8s;
+    }
+    .works-leaf--say .works-leaf__say { opacity: 1; visibility: visible; transition: opacity 0.8s ease; }
     @keyframes worksGlow {
       0%, 100% { box-shadow: 0 0 0 3px rgba(255, 215, 100, 0.12), 0 0 14px rgba(255, 214, 110, 0.4); }
       50% { box-shadow: 0 0 0 6px rgba(255, 215, 100, 0.22), 0 0 26px rgba(255, 214, 110, 0.85); }

@@ -231,12 +231,13 @@ function updateNamingCaption() {
   naming.classList.toggle('naming--shown', !!given);
 }
 
-// What Adam can do (AB#187): the gold light that leads a visitor to one thing
-// after another, and the page of pictures behind the leaf in the corner — see
-// works.js. It only listens: each line below asks the garden's own tallies
-// whether a thing on the list (works-list.js) has been done. Wrapped one by
-// one, so that a tally a later version renames can never stop the garden;
-// that thing is only never found.
+// What Adam can do (AB#187): the verse given the first time he does a thing,
+// the page of pictures behind the leaf in the corner, and the gold light that
+// "Show me" puts over a thing — see works.js. The garden is the visitor's to
+// wander in first; nothing of this pushes him on. It only listens: each line
+// below asks the garden's own tallies whether a thing on the list
+// (works-list.js) has been done. Wrapped one by one, so that a tally a later
+// version renames can never stop the garden; that thing is only never found.
 const DID = {
   dance: () => dance.state().times > 0,
   fruit: () => garden.gather().eaten > 0,
@@ -631,8 +632,9 @@ function eagleFree() {
     && !garden.plantingBusy;
 }
 
-// AB#187: whether the gold light may show now: not over the opening shot, nor
-// while he is taken up with something.
+// AB#187: whether the gold light may show now (and the time count, after
+// which the leaf beckons): not over the opening shot, nor while he is taken
+// up with something.
 function lightFree() {
   return !rig.intro && !dance.dancing && !consider.lying && character.lie === 0 && !wings.riding
     && !garden.gathering && !garden.plantingBusy && garden.between < 0.2;
@@ -641,15 +643,19 @@ function lightFree() {
 // …and the light itself, once a frame. A fault in it puts it out, and the
 // garden goes on without.
 let guideOut = false;
+let howTo = null;            // letting go of the words on how to go about (showHowTo)
 function guide(dt, inEden) {
   if (guideOut) return;
   try {
     const settled = realm.idle && stations.idle;
     if (inEden) leading.update(dt);
     works.update(dt, inEden && settled, settled, lightFree());
+    // The words on how to go about stand where a verse comes up: they give
+    // way to it, and to the page.
+    if (howTo && works.busy) { howTo(); howTo = null; }
   } catch (err) {
     guideOut = true;
-    leading.letGo();
+    leading.putOut();
     works.putOut();
     console.error('the gold light is out:', err);
   }
@@ -859,9 +865,19 @@ function frame() {
     document.body.dataset.worldReady = '1';
     performance.mark('eden:ready');
     post({ type: 'world:ready', timing: marks() });
+    showHowTo();
   }
 }
 renderer.setAnimationLoop(frame);
+
+// AB#164 (new scheme): a few words on how to go about, shown as the garden
+// opens and let go a little after. They take no touch. (AB#187: the garden
+// is the visitor's to wander in before anything else, and these are all it
+// says at first.)
+function showHowTo() {
+  if (SCHEME !== 'new') return;
+  howTo = showNote('Tap a place to walk there. Slide your thumb low on the screen to steer, or higher up to look around.', 18000);
+}
 
 // A few quiet words near the top of the screen, let go after `hold` ms (or
 // sooner, by calling what this gives back). They take no touch.
@@ -887,12 +903,14 @@ function showNote(text, hold) {
 // be tapped — once each time the garden is opened, and no more once he has been shown the city on
 // this device (remembered as camino_beheld; if storage is blocked, the words
 // are simply given each visit). They go as soon as the view is carried up.
+// (AB#187: a verse given for climbing up is let go first; the two would
+// stand in the same place.)
 let beheldBefore = false;
 try { beheldBefore = localStorage.getItem('camino_beheld') === '1'; } catch (_) { /* each visit, then */ }
 let heavenNoted = false;
 let heavenNote = null;
 function heavenHowTo(inHeaven) {
-  if (inHeaven && realm.idle && !heavenNoted && !beheldBefore && !behold.on) {
+  if (inHeaven && realm.idle && !heavenNoted && !beheldBefore && !behold.on && !works.busy) {
     heavenNoted = true;
     heavenNote = showNote('Tap the sky to be shown the whole city.', 16000);
   }
@@ -1471,7 +1489,8 @@ window.__world = {
       // device, and `all` there is; `target` the thing the gold light is for
       // (`chosen` if it was asked for on the page), `light` whether it shows
       // just now and `say` its words; `giving` the one whose verse is up;
-      // `open` whether the page is, `leaf` whether its button is there.
+      // `open` whether the page is, `leaf` whether its button is there,
+      // `glow` whether it glows and `words` whether it says "Adam can…".
       works: works.state(),
       // v31: the flock that knows him (John 10:4; Psalm 23:2) — `following`
       // how many walk behind him, `lying` how many lie down (round him, or
@@ -1608,6 +1627,14 @@ window.__world = {
     else if (cmd === 'ride') wings.ride();
     else if (cmd === 'home') wings.hurry();
     return wings.state();
+  },
+  // AB#187: what he can do. 'wander': as though he had walked about a long
+  // while with nothing new found, so that the leaf beckons on the next
+  // frame (a minute of garden time is several under a software renderer).
+  // Gives back what works.js knows, as getState's `works`.
+  works(cmd) {
+    if (cmd === 'wander') works.wander();
+    return works.state();
   },
   whereIsHe() {
     const p = character.group.position;
