@@ -106,6 +106,11 @@ The guide has a few manners that took some care:
   and the light watches for the count to go up.
 - If you never go to the thing you asked for, the light lets go quietly after
   a few minutes.
+- Things Adam can do again, he can do again at once. The Tree of Life used to
+  light only once until he had walked well away from it, an old rule nobody
+  could see. With "Show me" it looked broken: the light said "stand still"
+  and nothing came. Now one step and standing again is enough, and if he is
+  standing there when you ask, the light walks him a step out and back.
 
 ## The still pool (the owner's idea)
 

@@ -2220,6 +2220,43 @@ test.describe('what Adam can do: the verse, the leaf, the pictures and the light
     expect(errors).toEqual([]);
   });
 
+  test('the tree lights as often as he likes (v50): standing on, it does not go out again; one step and stand, and it does; and "Show me" while he stands there takes him a step out and back', async ({ page }) => {
+    test.setTimeout(300000);
+    const errors = watchPageErrors(page);
+    await remember(page, ['dance', 'praise']);
+    await gotoWorldReady(page);
+    const frame = appFrame(page);
+    const praise = async () => (await getState(page)).praise;
+    const settled = () => expect.poll(async () => (await praise()).stage, { timeout: 120000, intervals: [500] }).toBe('idle');
+
+    // Stood under the Tree of Life: it lights.
+    await frame.evaluate(() => window.__world.teleport(-3.2, -4.0, 0));
+    await expect.poll(async () => (await praise()).times, { timeout: 60000 }).toBe(1);
+    await settled();
+    // Standing on, it does not go out again.
+    await gardenTime(page, 3);
+    expect((await praise())).toMatchObject({ times: 1, armed: false });
+
+    // One step, still under its boughs, and stood: it lights again.
+    await frame.evaluate(() => window.__world.walkTo(-1.8, -3.6));
+    await expect.poll(async () => (await praise()).times, { timeout: 60000 }).toBe(2);
+    await settled();
+    await gardenTime(page, 2);
+    expect((await praise()).armed).toBe(false);
+
+    // "Show me" for it while he stands there: no "stand still" where nothing
+    // would come of it; a tap on the light, and he steps out and back, and
+    // it lights again.
+    await frame.locator('.works-leaf').click();
+    await tile(frame, 'praise').click();
+    await frame.locator('.works__show').click();
+    await expect(frame.locator('.works-light')).toBeVisible({ timeout: 20000 });
+    expect((await works(page)).say).not.toBe('Stand still');
+    await frame.locator('.works-light').dispatchEvent('click');
+    await expect.poll(async () => (await praise()).times, { timeout: 90000 }).toBe(3);
+    expect(errors).toEqual([]);
+  });
+
   test('what he was asked to do is not lost on the way: asked for the eagle among the flock, no lamb goes up in his arms as he stands, nor while she comes down', async ({ page }) => {
     test.setTimeout(240000);
     await remember(page, ['dance', 'praise']);

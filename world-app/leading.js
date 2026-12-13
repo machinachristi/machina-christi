@@ -191,10 +191,14 @@ export function createLeading({ garden, character, camera, wings, stations, wayf
       const t = TREE_OF_LIFE_POS;
       const hid = behindForbidden(t);
       const p = hid ? { x: t.x - 1, z: t.z - 3 } : beside(t, 3.2);
+      // Lit just now and he has not stirred since: it answers only once he
+      // comes to stand again (praise.js), so the way there is a step out
+      // and back, never "stand still" where nothing would come of it.
+      const armed = garden.praise().armed;
       return {
-        at: over(t, 4.6), still: apart(t, me) < 4.4,
+        at: over(t, 4.6), still: armed && apart(t, me) < 4.4,
         far: apart(t, me) + (hid ? SHUN : 0),
-        act: () => go([p]),
+        act: () => go(armed ? [p] : [beside(t, 6), p]),
       };
     },
     lamb: () => {

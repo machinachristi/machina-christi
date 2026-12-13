@@ -16,8 +16,10 @@
 // out (Psalm 134:2). Its word is given: Kol hanneshamah, every thing that
 // hath breath.
 //
-// Once for each time he comes under the tree: he must walk out from under
-// it again before it will answer him again.
+// Once for each time he comes to stand under the tree: when the wave has
+// gone out and settled, a single step and he may stand again, and it
+// answers again (v50; until then he had to walk right out from under it,
+// which "Show me" could not know to tell him).
 //
 // One draw while the wave is out, none the rest of the time: the motes are
 // one Points mesh worked out on the graphics chip from the ring's radius
@@ -32,7 +34,8 @@ import { heightAt, GARDEN_RADIUS } from './terrain.js';
 import { TREE_OF_LIFE_POS } from './vegetation.js';
 import { clamp, mulberry32, smoothstep } from '../util.js';
 
-const KINDLE_R = 4.6;       // m from the trunk: under its boughs (a tap on the tree sets him 3.5 m off)
+const KINDLE_R = 5.2;       // m from the trunk: under its boughs (a tap on the tree sets him 3.5 m off,
+                            // and a walk there may end a step short — v50, from 4.6)
 const REARM_R = 7.5;        // m: walked out from under it again
 const STILL_FOR = 0.8;      // s stood still under it before it answers
 const STILL_SPEED = 0.25;   // m/s: still enough
@@ -257,6 +260,9 @@ export function createPraise(scene, groundMaterial, treeSpots = []) {
     // Out from under its boughs — even while the ring is still going out —
     // and it will answer him again the next time he stands there.
     if (d > REARM_R) armed = true;
+    // …or, the wave over, any step at all (v50): it answers each time he
+    // comes to stand, not over and over while he only stands there.
+    if (stage === 'idle' && speed >= STILL_SPEED) armed = true;
     if (stage === 'idle') {
       stillFor = d < KINDLE_R && speed < STILL_SPEED && free ? stillFor + dt : 0;
       if (armed && stillFor >= STILL_FOR) begin();
