@@ -21,7 +21,6 @@ const NARROW = 0.3;           // rad: this near the forbidden tree's bearing, a 
 const SHUN = 60;              // m: …and is counted so much farther off
 const CALL_FOR = 40;          // s: how long he goes on calling the eagle, if there is no open ground
 const FOLLOW_FOR = 30;        // s: how long he goes on after a beast that wanders
-const NEAR = 5;               // m: he has come to a thing
 
 const apart = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
@@ -162,9 +161,8 @@ export function createLeading({ garden, character, camera, wings, stations, wayf
   // ── Where the light stands ──
   // Each gives { at, act } — and perhaps `say`, words for the light in place
   // of the thing's name; `still`, that he has only to stand still now; `now`,
-  // that this is the moment for it; `once`, that the tap is the whole of it;
-  // `far`, how far off to count it. Or, if it cannot be done just now, a few
-  // words saying why.
+  // that this is the moment for it; `far`, how far off to count it. Or, if it
+  // cannot be done just now, a few words saying why.
   const HANDS = 'Empty hands first';
   const LATER = 'Another time';
   const handsFull = () => garden.carrying || garden.cradling;
@@ -180,7 +178,7 @@ export function createLeading({ garden, character, camera, wings, stations, wayf
   }
 
   const LEADS = {
-    dance: () => (may.dance() ? { at: over(me, 2.75), once: true, act: act.dance } : handsFull() ? HANDS : LATER),
+    dance: () => (may.dance() ? { at: over(me, 2.75), act: act.dance } : handsFull() ? HANDS : LATER),
     fruit: toFruit,
     praise: () => {
       const t = TREE_OF_LIFE_POS;
@@ -228,7 +226,7 @@ export function createLeading({ garden, character, camera, wings, stations, wayf
       return { at: over(all[i], 1.9), act: () => go([beside(all[i], 1.4)], { following: () => beside(beasts()[i], 1.4) }) };
     },
     heavens: () => ({
-      sky: true, far: 12, once: true,
+      sky: true, far: 12,
       // (Too near the water to lie down? Up the bank a little first.)
       act: () => { act.ready(); if (!act.lie()) go([bank(4)], { after: act.lie }); },
     }),
@@ -304,7 +302,6 @@ export function createLeading({ garden, character, camera, wings, stations, wayf
       }
     },
     far: l => (l.far !== undefined ? l.far : apart(l.at, me)),
-    near: l => !!l.sky || apart(l.at, me) < NEAR,
     get sent() { return sent; },
     get busy() { return sent || calling > 0; },
     // Whether he is to keep his hands free for what he was asked to do (a

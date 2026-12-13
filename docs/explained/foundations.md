@@ -1453,6 +1453,20 @@ always being marched somewhere. Now the light comes only when a visitor taps
 "Show me", and the garden pushes only a moment that will pass, like the eagle
 landing beside him.
 
+**A yes-or-no flag, or a count (why something missed the second time).** A
+program can remember that something happened in two ways. A *flag* is a
+yes-or-no: "has this ever happened?" A *count* is a number: "how many times?"
+A flag can only change once, so it says nothing about the second time; a count
+goes up every time. It is the difference between a "visited" stamp in a
+passport, which can't tell you that you went back, and a tally of your trips.
+*Here:* in Eden (AB#187), "Show me" puts a gold light over a thing to do, and
+the light was meant to go out when Adam did it. But it asked "has he ever
+watered the ground?", and for a visitor who had, the answer was already yes
+before they began. Pouring the water again changed nothing, so the light
+stayed up and went back to its first step, the water. It now asks "how many
+times?", notes the number when "Show me" is tapped, and goes out the moment
+the number goes up.
+
 **Prototype (the cardboard model).** A rough version built quickly, to find
 out whether an idea is any good before spending real care on it, the way a
 kitchen is laid out in masking tape on the floor before any cupboard is

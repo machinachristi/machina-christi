@@ -80,9 +80,9 @@ Lessons worth keeping:
 Picture a big house with fifteen rooms, and something happening in each.
 
 **The doorman** looks in on every room a few times a second and writes down
-what he sees: the lamb was lifted, the eagle was ridden. The rooms never know
-he is there, so none of them had to be rebuilt. Programmers call this an
-**observer**. (`works.js`)
+what he sees: the lamb was lifted, the eagle was ridden, and how many times.
+The rooms never know he is there, so none of them had to be rebuilt.
+Programmers call this an **observer**. (`works.js`)
 
 **The guide** knows the way to every room, and how to get there. For the
 river, walk to the bank and sit. For the eagle, step out into the open and
@@ -99,6 +99,11 @@ The guide has a few manners that took some care:
 - While something you asked for is waiting, Adam's hands are kept free for it.
   Otherwise a lamb at his feet would jump into his arms, and with his hands
   full he could not ride the eagle you asked for.
+- The light goes out the moment Adam does the thing, even one already gold.
+  At first the doorman only noted *whether* each thing had ever been done, so
+  a visitor who had watered the ground before could pour water again and
+  watch the light stay up and go back to the river for more. Now he counts,
+  and the light watches for the count to go up.
 - If you never go to the thing you asked for, the light lets go quietly after
   a few minutes.
 

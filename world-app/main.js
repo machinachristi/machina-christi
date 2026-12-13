@@ -235,26 +235,41 @@ function updateNamingCaption() {
 // the page of pictures behind the leaf in the corner, and the gold light that
 // "Show me" puts over a thing — see works.js. The garden is the visitor's to
 // wander in first; nothing of this pushes him on. It only listens: each line
-// below asks the garden's own tallies whether a thing on the list
-// (works-list.js) has been done. Wrapped one by one, so that a tally a later
-// version renames can never stop the garden; that thing is only never found.
+// below reads the garden's own tallies for how many times this visit a thing
+// on the list (works-list.js) has been done — so that a thing done before,
+// asked for again, is seen done again, and its light goes out then. Wrapped
+// one by one, so that a tally a later version renames can never stop the
+// garden; that thing is only never found.
 const DID = {
-  dance: () => dance.state().times > 0,
-  fruit: () => garden.gather().eaten > 0,
-  praise: () => garden.praise().times > 0,
-  lamb: () => garden.flock().carry.lifts > 0,
-  eagle: () => wings.state().rides > 0,
-  parting: () => garden.parting().crossings > 0,
-  naming: metABeast,
-  heavens: () => consider.state().times > 0,
-  river: () => seated,
-  ladder: () => realm.now === 'heaven',
-  dove: () => garden.cleft().calls > 0,
-  ground: () => garden.watering().watered > 0,
-  planting: () => garden.planting().planted > 0,
-  living: () => garden.livingSong().notes > 0,
-  road: () => stations.state().visits > 0,
+  dance: () => dance.state().times,
+  fruit: () => garden.gather().eaten,
+  praise: () => garden.praise().times,
+  lamb: () => garden.flock().carry.lifts,
+  eagle: () => wings.state().rides,
+  parting: () => garden.parting().crossings,
+  naming: comings(metABeast),
+  heavens: () => consider.state().times,
+  river: comings(() => seated),
+  ladder: comings(() => realm.now === 'heaven'),
+  dove: () => garden.cleft().calls,
+  ground: () => garden.watering().watered,
+  planting: () => garden.planting().planted,
+  living: () => garden.livingSong().notes,
+  road: () => stations.state().visits,
 };
+
+// A thing that is a while going on — sitting by the water, being in heaven,
+// standing by a beast while it is named — counted each time it begins. (Read
+// a few times a second: more often than any of these begins and ends.)
+function comings(going) {
+  let was = false, times = 0;
+  return () => {
+    const is = !!going();
+    if (is && !was) times++;
+    was = is;
+    return times;
+  };
+}
 
 // Whether he has walked up to an animal and stopped by it, and been given
 // its name: one that only passes him as he stands is not his doing. (The
@@ -325,7 +340,7 @@ const leading = createLeading({
 });
 const works = createWorks({
   who: eve ? 'Eve' : 'Adam', leading,
-  did: id => { try { return !!DID[id] && !!DID[id](); } catch (_) { return false; } },
+  did: id => { try { return (DID[id] && Number(DID[id]())) || 0; } catch (_) { return 0; } },
   before: () => { try { return doneBefore(); } catch (_) { return []; } },
   night: () => garden.hour.night > 0.5,
 });

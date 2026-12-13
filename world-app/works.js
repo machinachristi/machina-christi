@@ -21,13 +21,16 @@
 //     will not wait, come of what he did himself: the eagle down beside him,
 //     a seed in his hand, water in his hands.
 //
-// Nothing is counted, and nothing here can be lost or failed.
+// Nothing is scored, and nothing here can be lost or failed.
 //
 // This module changes nothing in the garden. A few times a second it asks
-// `did(id)` of each thing not yet done (main.js answers from the tallies the
-// garden's own modules already keep), and it keeps what it learns on this
-// device alone (localStorage `camino_works`). Where the light stands, and
-// what a tap on it does, is leading.js's to know.
+// `did(id)` how many times this visit each thing has been done (main.js
+// answers from the tallies the garden's own modules already keep), and it
+// keeps what it learns on this device alone (localStorage `camino_works`).
+// The thing the light is over it asks every frame: the moment that tally
+// goes up, he has done it — the first time or the fifth — and the light goes
+// out then, before it can show the first step of it again. Where the light
+// stands, and what a tap on it does, is leading.js's to know.
 
 import { WORKS, REST } from './works-list.js';
 
@@ -41,8 +44,7 @@ const SAY_FOR = 6000;         // …and says what it is
 const STILL_AFTER = 1500;     // beside a thing that wants only his standing still, before it says so
 // By the garden's own time (which stands still while the page is hidden), in ms:
 const HINDERED = 20000;       // a thing asked for that cannot be done just now: waited for
-const ASKED_FOR = 180000;     // the light stays over a thing asked for, if he never does it…
-const ALREADY_FOR = 25000;    // …and over one done before, once he has come to it
+const ASKED_FOR = 180000;     // the light stays over a thing asked for, if he never does it
 // …and in s, walked about in the garden with nothing new found:
 const OFFER_AFTER = 60;       // nothing found at all: the leaf comes of itself
 const OFFER_AGAIN = 240;      // nothing new: it glows again
@@ -71,7 +73,7 @@ function remembered() {
   }
 }
 
-// who: 'Adam' or 'Eve'. did(id): whether it has been done this visit.
+// who: 'Adam' or 'Eve'. did(id): how many times it has been done this visit.
 // before(): what was done on earlier visits, as far as the garden's own
 // memory goes. night(): whether it is. leading: leading.js.
 export function createWorks({ who, did, before, night, leading }) {
@@ -141,8 +143,8 @@ export function createWorks({ who, did, before, night, leading }) {
   let until = 0;             // when that is over
   let target = null;         // the one the light is for
   let chosen = false;        // …because it was asked for on the page
+  let base = 0;              // …and how many times it had been done when the light went up
   let seenFor = 0;           // how long the light has been up for it
-  let nearFor = 0;           // …and he beside it
   let hindered = 0;          // how long something has stood in the way of it
   let stillSince = 0;
   let at = null;             // where the light is on the screen
@@ -232,7 +234,8 @@ export function createWorks({ who, did, before, night, leading }) {
   function aim(id, asked = false) {
     target = id;
     chosen = asked;
-    seenFor = nearFor = 0;
+    base = id ? did(id) : 0;
+    seenFor = 0;
     hindered = 0;
     stillSince = 0;
   }
@@ -249,7 +252,6 @@ export function createWorks({ who, did, before, night, leading }) {
     const l = target && leading.lead(target);
     if (!l || l.not) return;
     l.act();
-    if (l.once && has(target)) aim(null);   // a tap was the whole of it, and it was done before
   });
 
   function hideLight() {
@@ -273,7 +275,6 @@ export function createWorks({ who, did, before, night, leading }) {
       at = null;
     }
     seenFor += dt * 1000;
-    if (l.once || leading.near(l)) nearFor += dt * 1000;
     if (!l.still) stillSince = 0;
     else if (!stillSince) stillSince = now;
     const say = stillSince && now - stillSince > STILL_AFTER ? 'Stand still' : l.say || w.name;
@@ -344,10 +345,19 @@ export function createWorks({ who, did, before, night, leading }) {
     const now = performance.now();
     here = inGarden;
 
+    // The thing the light is over, done — the first time, or again: the
+    // light goes out at once. (Asked every frame, so that it never stays a
+    // moment after, nor goes back to the first step of a thing of two steps,
+    // as the water's "Pour it here" would to the brink once it is poured.)
+    if (target && did(target) > base) aim(null);
+
     if ((askIn -= dt) <= 0) {
       askIn = ASK_EVERY;
       for (const w of WORKS) {
-        if (has(w.id) || !did(w.id)) continue;
+        // (Every one asked, found or not, so that a thing counted by its
+        // beginnings — sitting down, say — is never missed.)
+        const n = did(w.id);
+        if (has(w.id) || !n) continue;
         found.push(w.id);
         keep();
         queue.push(w.id);
@@ -384,11 +394,9 @@ export function createWorks({ who, did, before, night, leading }) {
 
     if (!here || !free || open || giving || queue.length) { hideLight(); return; }
     placeLight(dt, now);
-    // A thing asked for is let go in the end, without a word: one never done,
-    // after a long while; one done before (which cannot be seen done again),
-    // a little while after he has come to it.
-    if (chosen && target && !leading.busy
-      && (seenFor > ASKED_FOR || (has(target) && nearFor > ALREADY_FOR))) aim(null);
+    // A thing asked for that he never does is let go in the end, without a
+    // word, after a long while.
+    if (chosen && target && !leading.busy && seenFor > ASKED_FOR) aim(null);
   }
 
   return {

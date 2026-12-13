@@ -2116,6 +2116,50 @@ test.describe('what Adam can do: the verse, the leaf, the pictures and the light
     expect(errors).toEqual([]);
   });
 
+  test('a thing done before, asked for again: the light goes out the moment he does it again, and does not come back for its first step', async ({ page }) => {
+    test.setTimeout(240000);
+    const errors = watchPageErrors(page);
+    await remember(page, ['dance', 'ground']);
+    await gotoWorldReady(page);
+    const frame = appFrame(page);
+    const showMe = async (id) => {
+      await frame.locator('.works-leaf').click();
+      await tile(frame, id).click();
+      await frame.locator('.works__show').click();
+    };
+    const out = () => expect.poll(async () => { const w = await works(page); return [w.target, w.light]; },
+      { timeout: 20000 }).toEqual([null, false]);
+
+    // A dance (a tap is the whole of it): out as he begins, and not back
+    // when he has done.
+    await frame.evaluate(() => window.__world.teleport(-20, -25, 0));
+    await showMe('dance');
+    await expect.poll(async () => (await works(page)).say, { timeout: 20000 }).toBe('Dance');
+    await frame.locator('.works-light').dispatchEvent('click');
+    await expect.poll(async () => (await getState(page)).dance.dancing, { timeout: 20000 }).toBe(true);
+    await out();
+    await frame.evaluate(() => window.__world.dance(false));
+    await frame.evaluate(() => window.__world.teleport(-24, -25, 0));
+    expect(await gardenTime(page, 3), 'the dance\'s light does not come back').toBe(null);
+
+    // Watering (two steps: water from the river, then a dry patch): poured
+    // out, the light goes, and does not go back to the river for more.
+    await showMe('ground');
+    await expect.poll(async () => (await works(page)).say, { timeout: 20000 }).toBe('Water the ground');
+    await frame.evaluate(() => window.__world.teleport(-10, 14 + Math.sin(-0.55) * 9, 0));   // in the river (terrain.js riverZ)
+    await expect.poll(async () => (await getState(page)).watering.carrying, { timeout: 60000 }).toBe(true);
+    await expect.poll(async () => (await works(page)).say, { timeout: 20000 }).toBe('Pour it here');
+    const s = await getState(page);
+    const dry = s.watering.patches.filter(p => p.wet < 0.5)
+      .sort((a, b) => dist2d(a, s.pos) - dist2d(b, s.pos))[0];
+    await frame.evaluate(p => window.__world.teleport(p.x, p.z), dry);
+    await expect.poll(async () => (await getState(page)).watering.watered, { timeout: 60000 }).toBe(1);
+    await out();
+    expect(await gardenTime(page, 3), 'no light back at the river').toBe(null);
+    expect(await works(page)).toMatchObject({ target: null, chosen: false, giving: null });
+    expect(errors).toEqual([]);
+  });
+
   test('what he was asked to do is not lost on the way: asked for the eagle among the flock, no lamb goes up in his arms as he stands, nor while she comes down', async ({ page }) => {
     test.setTimeout(240000);
     await remember(page, ['dance', 'praise']);
