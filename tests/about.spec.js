@@ -19,6 +19,8 @@ test.describe('about hub', () => {
     await expect(page.locator('a[href="about-ordo.html"]')).toBeVisible();
     await expect(page.locator('a[href="about-pray.html"]')).toBeVisible();
     await expect(page.locator('a[href="about-workshop.html"]')).toBeVisible();
+    await expect(page.locator('a[href="about-logos.html"]')).toBeVisible();
+    await expect(page.locator('a[href="choir/about.html"]')).toBeVisible();
     expect(errors).toEqual([]);
   });
 
@@ -33,7 +35,7 @@ test.describe('about hub', () => {
     expect(groups).toEqual([
       ['Pray', ['about-ordo.html', 'about-pray.html']],
       ['Wander', ['about-eden.html']],
-      ['Build', ['about-workshop.html', 'about-camino.html', 'about-logos.html']],
+      ['Build', ['about-workshop.html', 'about-camino.html', 'about-logos.html', 'choir/about.html']],
     ]);
   });
 
