@@ -44,7 +44,7 @@
 // shadows they stand on are each one instanced mesh, written once a frame.
 
 import * as THREE from 'three';
-import { heightAt, riverEdgeDist, GARDEN_RADIUS } from './terrain.js';
+import { heightAt, riverEdgeDist, GARDEN_RADIUS, poolEdgeDist } from './terrain.js';
 import { crossing } from './parting.js';
 import { TREE_OF_LIFE_POS, TREE_OF_KNOWLEDGE_POS } from './vegetation.js';
 import { LIFE_TREE } from './lifetree.js';
@@ -159,6 +159,7 @@ function loadHome() {
     if (!h || !Number.isFinite(h.x) || !Number.isFinite(h.z)) return null;
     if (Math.hypot(h.x, h.z) > PASTURE_LIM + 0.5) return null;
     if (riverEdgeDist(h.x, h.z) < 2.5) return null;
+    if (poolEdgeDist(h.x, h.z) < 2.5) return null;   // (v50: the pool now lies there)
     return { x: h.x, z: h.z };
   } catch (e) {
     return null;
@@ -363,6 +364,7 @@ export function createFlock(scene, solids = [], trees = []) {
         const a = (k / n) * Math.PI * 2;
         const hx = x + Math.cos(a) * ring, hz = z + Math.sin(a) * ring;
         if (Math.hypot(hx, hz) > PASTURE_LIM || riverEdgeDist(hx, hz) < 2.5) continue;
+        if (poolEdgeDist(hx, hz) < 2.5) continue;   // nor in the still pool (v50)
         if (!dryWay(x, z, hx, hz)) continue;
         home.x = hx;
         home.z = hz;

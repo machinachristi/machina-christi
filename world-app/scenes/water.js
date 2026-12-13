@@ -3,10 +3,11 @@
 // parted into four heads east of it (Genesis 2:10). The surface is four
 // narrow strips that tile the wide course edge-to-edge upstream and fan
 // apart past the parting, and its vertices ripple downstream every frame,
-// so the water visibly flows toward the heads.
+// so the water visibly flows toward the heads. The still pool behind where
+// he starts (v50) is in the same mesh, and keeps still.
 
 import * as THREE from 'three';
-import { riverCourse } from './terrain.js';
+import { riverCourse, POOL, POOL_Y, POOL_MOST } from './terrain.js';
 import { way, WAY_GLSL } from './parting.js';
 
 const SURFACE_Y = -0.5;   // between the bed (-1.3) and the banks — wadable
@@ -50,6 +51,28 @@ export function createWater(scene) {
     }
   }
 
+  // v50: the still pool (terrain.js), in the same mesh and so no more to
+  // draw: a disc of facets laid at its level, wide enough that its rim lies
+  // buried under the bank all the way round, the land itself drawing its
+  // shore. Each ring is turned a little from the one inside it, so the
+  // facets do not line up.
+  const poolFrom = verts.length;
+  {
+    const SEG = 18;
+    const RINGS = [0, 0.35, 0.7, 1].map(f => f * (POOL_MOST + 0.4));
+    const at = (k, ring) => {
+      const a = (k % SEG) / SEG * Math.PI * 2 + ring * 0.17;
+      return [POOL.x + Math.cos(a) * RINGS[ring], POOL_Y, POOL.z + Math.sin(a) * RINGS[ring]];
+    };
+    for (let ring = 0; ring < RINGS.length - 1; ring++) {
+      for (let k = 0; k < SEG; k++) {
+        if (ring === 0) { verts.push(...at(0, 0), ...at(k + 1, 1), ...at(k, 1)); continue; }
+        verts.push(...at(k, ring), ...at(k + 1, ring), ...at(k + 1, ring + 1));
+        verts.push(...at(k, ring), ...at(k + 1, ring + 1), ...at(k, ring + 1));
+      }
+    }
+  }
+
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(verts), 3));
   geo.computeVertexNormals();
@@ -82,8 +105,12 @@ export function createWater(scene) {
     t += dt;
     mesh.material.color.lerpColors(DAY_TONE, NIGHT_TONE, night);
     const arr = geo.attributes.position.array;
-    for (let i = 0; i < arr.length; i += 3) {
+    for (let i = 0; i < poolFrom; i += 3) {
       arr[i + 1] = surfaceY(arr[i], arr[i + 2], t);
+    }
+    // The pool is still water: only the faintest breath moves over it.
+    for (let i = poolFrom; i < arr.length; i += 3) {
+      arr[i + 1] = POOL_Y + 0.012 * Math.sin(arr[i] * 0.9 + t * 0.6) + 0.008 * Math.sin(arr[i + 2] * 1.3 - t * 0.45);
     }
     geo.attributes.position.needsUpdate = true;
     geo.computeVertexNormals();

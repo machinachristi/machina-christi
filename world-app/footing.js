@@ -21,13 +21,23 @@
 //   itself is taken as a tap at its foot.
 //
 // No trees or creatures are solid: only rock, which nothing in the garden
-// ever moves.
+// ever moves — and (v50) the still pool, whose water he stands at the edge
+// of rather than walking into it. Its shore is no circle, so a solid may
+// carry its own `reach(a)`, how far out its edge lies in each direction
+// round its middle (a = Math.atan2(dz, dx)), and its `r` is then only the
+// farthest of that: a step is kept out to the true edge, and a way is only
+// steered round it when it truly runs into it.
 
 const MARGIN = 0.35;   // how near his middle may come to the rock's edge
 const PASS = 0.9;      // how wide of the rock a planned way goes round it
 
 export function createFooting(solids, radius) {
-  const list = solids.filter(Boolean).map(s => ({ x: s.x, z: s.z, r: s.r + MARGIN }));
+  const list = solids.filter(Boolean).map(s => ({
+    x: s.x, z: s.z, r: s.r + MARGIN,
+    reach: s.reach ? (a => s.reach(a) + MARGIN) : null,
+  }));
+  // How far out from a solid's middle its edge lies, toward (dx, dz).
+  const edgeOf = (s, dx, dz) => (s.reach ? s.reach(Math.atan2(dz, dx)) : s.r);
 
   // Set a position (anything with x and z) back out of any rock it is in.
   // Twice through, so two rocks shouldered together can't hand it back and
@@ -38,9 +48,11 @@ export function createFooting(solids, radius) {
         const dx = p.x - s.x, dz = p.z - s.z;
         const d = Math.hypot(dx, dz);
         if (d >= s.r) continue;
-        if (d < 1e-4) { p.x = s.x + s.r; continue; }
-        p.x = s.x + (dx / d) * s.r;
-        p.z = s.z + (dz / d) * s.r;
+        const r = edgeOf(s, dx, dz);
+        if (d >= r) continue;
+        if (d < 1e-4) { p.x = s.x + edgeOf(s, 1, 0); continue; }
+        p.x = s.x + (dx / d) * r;
+        p.z = s.z + (dz / d) * r;
       }
       // The crag stands out over the rim: never set him back out past it.
       const r = Math.hypot(p.x, p.z);
@@ -83,6 +95,7 @@ export function createFooting(solids, radius) {
       const along = Math.min(Math.max(cx * dx + cz * dz, 0), dist);
       const gap = Math.hypot(cx - dx * along, cz - dz * along);
       if (gap >= s.r - 0.05) continue;
+      if (s.reach && !runsInto(s, pos, dx, dz, dist)) continue;
       if (along < blockAlong) { block = i; blockAlong = along; }
     }
     if (block === null) return { x: dx, z: dz, round: false };
@@ -107,6 +120,22 @@ export function createFooting(solids, radius) {
     if (cd > ring) heading = toC - side * Math.asin(ring / cd);
     else heading = toC - side * (Math.PI / 2 + 0.15);
     return { x: Math.sin(heading), z: Math.cos(heading), round: true, block };
+  }
+
+  // Whether the straight way from `pos` (unit direction dx, dz, `dist` long)
+  // runs into a solid of uneven edge: walked along in short steps, wherever
+  // it passes within the circle of its farthest reach.
+  function runsInto(s, pos, dx, dz, dist) {
+    const cx = s.x - pos.x, cz = s.z - pos.z;
+    const mid = cx * dx + cz * dz;
+    const off = Math.hypot(cx - dx * mid, cz - dz * mid);
+    const half = Math.sqrt(Math.max(0, s.r * s.r - off * off));
+    const to = Math.min(dist, mid + half);
+    for (let u = Math.max(0, mid - half); u <= to; u += 0.2) {
+      const x = pos.x + dx * u - s.x, z = pos.z + dz * u - s.z;
+      if (Math.hypot(x, z) < edgeOf(s, x, z) - 0.05) return true;
+    }
+    return false;
   }
 
   // The walk going round rock `block` has come to a stand against the rim

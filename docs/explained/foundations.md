@@ -1467,6 +1467,32 @@ stayed up and went back to its first step, the water. It now asks "how many
 times?", notes the number when "Show me" is tapped, and goes out the moment
 the number goes up.
 
+**Modes (the Caps Lock trap).** A *mode* is a setting that changes what
+everything else does, the way Caps Lock changes every key on the keyboard.
+Modes are handy when you choose them. When you slip into one without noticing,
+everything you try seems broken: you type your password and it is "wrong",
+because Caps Lock is on. Good software makes a mode hard to enter by accident
+and easy to leave, and it leaves the mode by itself when you clearly want
+something else.
+*Here:* in Eden, water in Adam's hands was a mode. Wading the river filled
+them, and with full hands he could not dance, lie back, or ride the eagle, so
+a visitor who had just crossed the river found half the garden "not working".
+Since v50 he takes up water only at the still pool behind where he begins,
+standing at its edge on purpose. If he is asked for anything else, he lets the
+water fall first.
+
+**Collision shape (the outline things bump into).** A game cannot check every
+leaf and pebble when it asks "is the way blocked?", so each solid thing gets a
+simple outline to bump into, usually a circle. It is like the chalk line round
+a goal: nobody measures the net, only the line. When the real thing is no
+circle, the outline has to follow its real shape, or the game blocks too much
+or too little.
+*Here:* Eden's rocks are circles (`footing.js`). The still pool (v50) is
+round-ish but wobbly, so it brings its own outline: a short table of how far
+its water reaches in each direction, worked out once when the garden loads.
+Adam, Eve, the flock and the wild animals all use the same outline, so all of
+them walk round its edge and none of them walks into the water.
+
 **Prototype (the cardboard model).** A rough version built quickly, to find
 out whether an idea is any good before spending real care on it, the way a
 kitchen is laid out in masking tape on the floor before any cupboard is

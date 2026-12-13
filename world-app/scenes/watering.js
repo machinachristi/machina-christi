@@ -4,14 +4,23 @@
 // took the man, and put him into the garden of Eden to dress it and to keep
 // it" (Genesis 2:15).
 //
-// The first of Adam's own work in the garden. Here and there on the meadow,
-// a short walk up from the river, lies a patch of bare, dry ground. Go down
-// to the river — wade in, or stand a moment at the water's edge — and he
-// takes up water in his cupped hands (Mayim, water) and carries it. Walk to
-// a dry patch and stand still on it, and he lets it go: a mist goes up off
-// the ground, the patch darkens and greens, and a few flowers come up out of
-// it (Adamah, the ground). One gesture each — walking up and standing still
-// — with no score, no timer, no way to fail: the work is joy.
+// The first of Adam's own work in the garden. Round the still pool behind
+// where he starts (v50, terrain.js; "I will make the wilderness a pool of
+// water, and the dry land springs of water", Isaiah 41:18), a few steps up
+// from its water, lie patches of bare, dry ground. Stand a moment at the
+// pool's edge and he takes up water in his cupped hands (Mayim, water) and
+// carries it. Walk to a dry patch and stand still on it, and he lets it go:
+// a mist goes up off the ground, the patch darkens and greens, and a few
+// flowers come up out of it (Adamah, the ground). One gesture each —
+// standing still, and standing still again — with no score, no timer, no
+// way to fail: the work is joy.
+//
+// Until v50 the water was the river's, and he took it up whenever he waded
+// in — so that every time a visitor crossed the river his hands were full,
+// and could take up nothing else until it was poured out somewhere. Now the
+// river is his to cross, and water is only ever taken up at the pool, and
+// only by standing at its edge. And it never stands in the way: whatever
+// else he is asked to do, he first lets it fall (`spill`, main.js).
 //
 // The garden remembers him. A watered patch stays green for a day, then
 // slowly goes back to dry ground over the next, and that is kept in the
@@ -25,21 +34,23 @@
 // rises. The water in his hands belongs to the figure (character.js).
 
 import * as THREE from 'three';
-import { heightAt, riverEdgeDist } from './terrain.js';
+import { heightAt, POOL, poolEdgeDist } from './terrain.js';
 import { mergeColored, mulberry32, damp, smoothstep } from '../util.js';
 
-const PATCHES = 6;
+const PATCHES = 4;
 const PATCH_R = 1.5;            // a patch's own radius
-const FROM_RIVER = [5, 14];     // a short walk up from the water
-const FROM_HEART = [9, 38];     // out of the sacred clearing, short of the rim
-const APART = 9;                // patches at least this far from one another
+const FROM_POOL = [6, 12];      // from the pool's middle…
+const FROM_WATER = [2.6, 6.5];  // …a few steps up from its water
+const FROM_HEART = 9;           // out of the sacred clearing
+const START = { x: 0, z: -9.5 }; // where he starts (main.js), kept clear
+const APART = 6;                // patches at least this far from one another
 const CLEAR_TREE = 3.4;         // …and from any planted tree
 const CLEAR_SPOT = 2.6;         // …and from anything else that has a name
 const LIFT = 0.06;              // over the ground, with a polygon offset for the rest
 
 const STILL_SPEED = 0.25;       // m/s; slower than this he is standing
-const DIP_AFTER = 0.5;          // seconds standing at the brink to take up water
-const BRINK = 0.9;              // this near the water's edge is the brink
+const DIP_AFTER = 0.5;          // seconds standing at the pool's brink to take up water
+const BRINK = 0.9;              // this near its water is the brink
 const POUR_AFTER = 0.6;         // seconds standing on a dry patch to water it
 const CAPTION_FOR = 3.5;        // seconds a caption is shown
 
@@ -90,12 +101,13 @@ export function createWatering(scene, treeSpots, avoid) {
   const rng = mulberry32(20260847);
 
   const patches = [];
-  for (let tries = 0; patches.length < PATCHES && tries < 600; tries++) {
+  for (let tries = 0; patches.length < PATCHES && tries < 900; tries++) {
     const a = rng() * Math.PI * 2;
-    const r = FROM_HEART[0] + rng() * (FROM_HEART[1] - FROM_HEART[0]);
-    const x = Math.cos(a) * r, z = Math.sin(a) * r;
-    const d = riverEdgeDist(x, z);
-    if (d < FROM_RIVER[0] || d > FROM_RIVER[1]) continue;
+    const r = FROM_POOL[0] + rng() * (FROM_POOL[1] - FROM_POOL[0]);
+    const x = POOL.x + Math.cos(a) * r, z = POOL.z + Math.sin(a) * r;
+    const d = poolEdgeDist(x, z);
+    if (d < FROM_WATER[0] || d > FROM_WATER[1]) continue;
+    if (Math.hypot(x, z) < FROM_HEART || Math.hypot(x - START.x, z - START.z) < 4) continue;
     if (patches.some(p => Math.hypot(p.x - x, p.z - z) < APART)) continue;
     if (treeSpots.some(t => Math.hypot(t.x - x, t.z - z) < CLEAR_TREE)) continue;
     if (avoid.some(s => {
@@ -237,6 +249,8 @@ export function createWatering(scene, treeSpots, avoid) {
   let last = null;
   let dips = 0;
   let watered = 0;
+  let spilled = 0;
+  let fromPool = Infinity;   // how far he stands from the pool's water
   let caption = null;
   let captionLeft = 0;
   let clock = 0;
@@ -269,7 +283,17 @@ export function createWatering(scene, treeSpots, avoid) {
     return true;
   }
 
-  // busy: his hands are already full (a lamb in his arms, v36).
+  // v50: asked to do something else, he lets the water in his hands fall,
+  // so it never stands in the way. Returns whether there was any.
+  function spill() {
+    if (!carrying) return false;
+    carrying = false;
+    spilled++;
+    return true;
+  }
+
+  // busy: his hands are already full (a lamb in his arms, v36), or kept
+  // for something else he was asked to do (v50).
   // wanted (v47): a tree he planted would take water, so it is worth
   // carrying even when every patch is green.
   function update(dt, walker, busy = false, wanted = false) {
@@ -280,9 +304,9 @@ export function createWatering(scene, treeSpots, avoid) {
       last.copy(walker);
       still = speed < STILL_SPEED ? still + dt : 0;
 
-      const edge = riverEdgeDist(walker.x, walker.z);
-      const wading = heightAt(walker.x, walker.z) < -0.6 && edge < 0.01;
-      if (wading || (edge < BRINK && still >= DIP_AFTER)) {
+      // Only at the pool, and only standing still at its brink (v50).
+      fromPool = poolEdgeDist(walker.x, walker.z);
+      if (fromPool < BRINK && still >= DIP_AFTER) {
         // Only while some ground is still dry: with every patch green there
         // is nothing to carry water to, and his hands stay free.
         if (!carrying && !busy && (wanted || patches.some(P => P.want < 0.5))) { carrying = true; dips++; say(WATER); }
@@ -336,12 +360,14 @@ export function createWatering(scene, treeSpots, avoid) {
   return {
     update,
     pourAt,
+    spill,
     // v47: where the dry patches lie, so nothing is planted on them.
     spots: patches.map(P => ({ x: P.x, z: P.z })),
     get carrying() { return carrying; },
     caption: () => caption,
     state: () => ({
-      carrying, dips, watered,
+      carrying, dips, watered, spilled,
+      pool: { x: POOL.x, z: POOL.z, from: +fromPool.toFixed(2) },
       tended: patches.filter(P => P.wet > 0.5).length,
       misting: !!mistAt,
       patches: patches.map(P => ({ x: P.x, z: P.z, wet: P.wet })),

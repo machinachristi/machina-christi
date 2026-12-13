@@ -37,7 +37,7 @@ walk about in, and that matters more than any list.
 Only three things ever show a light unasked, because they are moments that
 pass and they come from something the visitor did: the eagle landing beside
 Adam after he stood still, a seed in his hand after eating fruit, and water in
-his hands from the river.
+his hands from the pool.
 
 There is no score and no "4 of 15". When every picture is gold there is no
 prize either. The page says to put the phone down and be with someone you
@@ -106,6 +106,49 @@ The guide has a few manners that took some care:
   and the light watches for the count to go up.
 - If you never go to the thing you asked for, the light lets go quietly after
   a few minutes.
+
+## The still pool (the owner's idea)
+
+Trying the third version, the owner found a trap. Every time Adam waded
+across the river, his hands filled with water. A man carrying water cannot
+dance, lie back in the grass, or climb onto an eagle, and the river runs
+right across the garden, so almost every visitor got caught. The garden
+seemed to stop working, and nothing said why. That is a **mode** slipped into
+by accident, like typing with Caps Lock on.
+
+We weighed three ways out: river water only when Adam stands still at the
+edge, water only when the visitor taps it, or the owner's own idea, a pool of
+its own for watering. The pool won, with one rule added.
+
+What it is like now:
+
+1. A still pool lies in the hollow just behind where Adam begins, with rushes
+   round its far side. Stand at its edge and he dips his hands.
+2. The four dry patches lie a few steps from it, so watering is a short walk:
+   to the pool, then to a patch.
+3. The river is for crossing. Wading it leaves his hands empty.
+4. Water is never in the way. Tap him to dance, ask for anything else, tap
+   the eagle, or tap the sky to lie back, and he lets the water fall first.
+
+How it was built, as a story:
+
+- **The ground was dug.** The land is made by a height recipe, a sum that
+  says how high the ground is at any point. The pool is a hollow taken out
+  of that sum, so everything that stands on the ground (Adam, the animals,
+  the camera) finds the new low place by itself.
+- **The water was added to the river's own sheet.** The garden is drawn many
+  times a second, and each separate thing costs a little every time. The
+  pool's surface is part of the river's surface, so it costs nothing extra.
+  The rushes joined the reeds the same way.
+- **Everyone walks round it.** It has its own **collision shape**, the outline
+  things bump into, and Adam, Eve, the flock and the wild animals all use it.
+  A lamb sent straight across walks round the edge instead.
+- **Nothing else moved.** The garden's flowers and stones are scattered by
+  **seeded random**, the same for every visitor. A check over the whole garden
+  found a few things now standing in the new water: one flower, one seed head,
+  and fallen leaves and petals. Rather than change the scatter, which would
+  have moved everything after them, the flower and the seed head are simply
+  not drawn, and leaves and petals that fall on the pool now float.
 
 ## Keeping it true
 

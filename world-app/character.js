@@ -153,7 +153,7 @@ export function createCharacter({ eve = false } = {}) {
   let whirlFrom = 0;        // …and where it stood as this dance began
 
   // Water held in his cupped hands (v27, Genesis 2:6) — shown only while he
-  // carries it from the river to the ground he is going to water.
+  // carries it from the still pool (v50) to the ground he is going to water.
   const held = new THREE.Mesh(
     new THREE.SphereGeometry(0.075, 8, 6),
     new THREE.MeshLambertMaterial({ color: 0x8FC3E4, emissive: 0x2A5470, transparent: true, opacity: 0.88 }),

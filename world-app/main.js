@@ -20,7 +20,7 @@ import { createBehold } from './behold.js';
 import { createWings } from './wings.js';
 import { createWorks } from './works.js';
 import { createLeading } from './leading.js';
-import { riverEdgeDist } from './scenes/terrain.js';
+import { riverEdgeDist, poolBrink } from './scenes/terrain.js';
 import { TREE_OF_LIFE_POS, TREE_OF_KNOWLEDGE_POS } from './scenes/vegetation.js';
 import { LADDER_FOOT } from './scenes/ladder.js';
 import { mulberry32, breathe, shortestAngle } from './util.js';
@@ -322,7 +322,7 @@ const wings = createWings({
 // sets him doing (AB#187) — see leading.js.
 const leading = createLeading({
   garden, character, camera, wings, stations, wayfinding,
-  may: { dance: mayDance, fly: eagleFree },
+  may: { dance: () => mayDance(true), fly: eagleFree },
   act: {
     ready() {
       rig.skipIntro();
@@ -333,6 +333,7 @@ const leading = createLeading({
     },
     dance() {
       rig.skipIntro();
+      garden.spill();   // (v50: water in his hands is never in the way)
       return beginDance();
     },
     lie: liePutDown,
@@ -551,13 +552,16 @@ function readIntent(dt, kit) {
     leading.letGo();
     if (behold.on) behold.end();
     else if (consider.lying) consider.rise();
-    else if (realm.idle && dance.onHim(tap.x, tap.y) && (dance.dancing || mayDance())) {
-      if (!dance.dancing) beginDance();
+    else if (realm.idle && dance.onHim(tap.x, tap.y) && (dance.dancing || mayDance(true))) {
+      // v50: water in his hands is let fall first: it is never in the way.
+      if (!dance.dancing) { garden.spill(); beginDance(); }
     } else {
       dance.stop();
       // v46: a tap on the great eagle waiting on the grass walks him to her,
-      // and once beside her he climbs up.
+      // and once beside her he climbs up (v50: any water in his hands let
+      // fall for her).
       const toEagle = eagleTap(tap.x, tap.y);
+      if (toEagle) garden.spill();
       const near = toEagle || snapTap(tap.x, tap.y);
       wings.ask(!!toEagle);   // (a tap anywhere else: he has thought better of it)
       if (near) kit.wayfinding.walkTo(near.x, near.z, kit.namedThing());
@@ -677,11 +681,12 @@ function guide(dt, inEden) {
 }
 
 // Down onto the grass where he stands: any walk he was on is let go, and
-// he does not sit by the water as well.
+// he does not sit by the water as well — nor (v50) keep water in his hands.
 function liePutDown() {
   if (!consider.lieDown()) return false;
   realm.kit().wayfinding.cancel();
   forceSit = false;
+  garden.spill();
   return true;
 }
 
@@ -696,10 +701,11 @@ function beginBeholding() {
 
 // Whether he may dance just now (v38): on dry ground in the garden, not
 // lying back, and with his hands free — no water, fruit or lamb in them, nor
-// a fruit on its way down into them. Whether he stands in the water is
+// a fruit on its way down into them. `water` (v50): water in his hands is
+// no bar, for he would let it fall. Whether he stands in the water is
 // asked of the ground itself (as character.js does each frame), so a jump
 // into the river a moment ago already counts.
-function mayDance() {
+function mayDance(water = false) {
   // v45: in heaven, on the sea of glass, while he is not being shown the
   // city from on high, and no leaf of the tree is in his hand or on its way
   // down into it.
@@ -710,7 +716,7 @@ function mayDance() {
   const p = character.group.position;
   const inWater = garden.heightAt(p.x, p.z) < -0.6 && riverEdgeDist(p.x, p.z) < 0.01;
   return realm.idle && realm.now === 'eden' && !consider.lying && character.lie === 0
-    && !inWater && !garden.carrying && !garden.gathering && !garden.cradling && !garden.plantingBusy;
+    && !inWater && (water || !garden.carrying) && !garden.gathering && !garden.cradling && !garden.plantingBusy;
 }
 
 // He dances where he stands: any walk he was on is let go, and if he was
@@ -1029,7 +1035,7 @@ function plantingSounds() {
 // that has planted nothing before. If other words are up just then (the verse
 // he is given for it, AB#187), these wait for them to go. (What to do with
 // the seed itself, the gold light shows.)
-const PLANT_WORDS = { water: 'Bring it water from the river, and it will grow.' };
+const PLANT_WORDS = { water: 'Bring it water from the pool where you began, and it will grow.' };
 let plantWordsWaiting = null;
 let plantWordsCheck = 0;
 function plantingHint(dt) {
@@ -1054,7 +1060,8 @@ function edenFrame(dt) {
   // lying back, nor on the ladder.
   const free = realm.idle && !realm.drive() && !consider.lying && character.lie === 0 && !wings.riding;
   const hour = garden.update(dt, character.group.position, lure, character.group.rotation.y, consider.gaze,
-    realm.drive() ? null : character.cradleAt(cradleSpot), dance.dancing, character.speed, free, leading.handsWanted);
+    realm.drive() ? null : character.cradleAt(cradleSpot), dance.dancing, character.speed, free, leading.handsWanted,
+    leading.dryHands);
   // "Lift up your hands in the sanctuary, and bless the LORD" (v44, Psalm
   // 134:2): he lifts his hands while the garden's praise goes out from the
   // tree he stands under — if they are empty.
@@ -1451,8 +1458,9 @@ window.__world = {
       acacia: garden.acacia(),
       tender: garden.tender(),
       // v27: the first of Adam's own work (Genesis 2:5-6, 2:15) — `carrying`
-      // whether water from the river is in his hands, `dips` and `watered`
-      // how many times this visit he has taken it up and let it go, and each
+      // whether water from the still pool (v50) is in his hands, `dips` and
+      // `watered` how many times this visit he has taken it up and poured
+      // it out, `spilled` how often he let it fall for something else, and each
       // dry patch's `wet` 0 (dry ground) to 1 (green, in flower), kept
       // across visits. The flags in the shallows (Job 8:11 — `bloom` 0 to 1
       // in their spring season), and the fry swarming there (Genesis 1:20 —
@@ -1672,9 +1680,12 @@ window.__world = {
   screenOf(x, z, lift = 0) { return screenOf(x, z, lift); },
   // v47: the nearest good ground for a tree he plants, searched outward
   // from (x, z): { tree: {x, z}, stand: {x, z, facing}, water: {x, z} } —
-  // where it would stand, where to stand to plant it there, and the brink
-  // of the river nearest it, to take up water for it — or null.
+  // where it would stand, where to stand to plant it there, and where to
+  // take up water for it (v50: at the still pool's edge) — or null.
   plantingSpot(x, z) { return garden.plantingSpot(x, z); },
+  // v50: the still pool's edge on the side of (x, z), where he stands to
+  // take up water.
+  poolBrink(x, z) { return poolBrink(x, z, 0.5); },
   snapFor(x, y) { return snapTap(x, y); },
   // Drop the character anywhere, for tests and debugging — lets the smoke
   // suite probe far terrain (the river's four heads, the rim) without

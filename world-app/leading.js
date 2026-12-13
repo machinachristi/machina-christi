@@ -7,7 +7,7 @@
 // walk ye in it." (Isaiah 30:21)
 
 import { Vector3 } from 'three';
-import { riverZ, riverEdgeDist } from './scenes/terrain.js';
+import { riverZ, riverEdgeDist, poolBrink, poolEdgeDist } from './scenes/terrain.js';
 import { TREE_OF_LIFE_POS, TREE_OF_KNOWLEDGE_POS } from './scenes/vegetation.js';
 import { LADDER_FOOT } from './scenes/ladder.js';
 import { clamp, shortestAngle } from './util.js';
@@ -45,6 +45,11 @@ export function createLeading({ garden, character, camera, wings, stations, wayf
     const z = riverZ(x);
     return { x, z: z + (me.z < z ? -1 : 1) * (HALF_RIVER + off) };
   };
+  // v50: the still pool's shore on his side of it, `off` out from its water
+  // (terrain.js) — at 0.5, where he stands to take water up.
+  const poolSide = (off) => poolBrink(me.x, me.z, off);
+  // …and dry ground `off` up from whichever water is nearer him.
+  const upFromWater = (off) => (poolEdgeDist(me.x, me.z) < riverEdgeDist(me.x, me.z) ? poolSide(off) : bank(off));
   // The forbidden tree is never to seem the one the light is over (Genesis
   // 2:17): whether a thing at `p` stands behind it as the visitor sees it,
   // or (byForbidden) anywhere near it.
@@ -165,7 +170,9 @@ export function createLeading({ garden, character, camera, wings, stations, wayf
   // cannot be done just now, a few words saying why.
   const HANDS = 'Empty hands first';
   const LATER = 'Another time';
-  const handsFull = () => garden.carrying || garden.cradling;
+  // (Water is never in the way of a thing asked for, v50: he lets it fall —
+  // `dryHands`, below. Only a lamb in his arms is.)
+  const handsFull = () => garden.cradling;
 
   function toFruit() {
     if (handsFull()) return HANDS;
@@ -191,7 +198,6 @@ export function createLeading({ garden, character, camera, wings, stations, wayf
       };
     },
     lamb: () => {
-      if (garden.carrying) return HANDS;
       const lamb = () => { const { sheep } = garden.flock(); return sheep.find(s => s.lamb) || nearest(sheep); };
       const l = lamb();
       return {
@@ -227,8 +233,8 @@ export function createLeading({ garden, character, camera, wings, stations, wayf
     },
     heavens: () => ({
       sky: true, far: 12,
-      // (Too near the water to lie down? Up the bank a little first.)
-      act: () => { act.ready(); if (!act.lie()) go([bank(4)], { after: act.lie }); },
+      // (Too near the water to lie down? Up from it a little first.)
+      act: () => { act.ready(); if (!act.lie()) go([upFromWater(4)], { after: act.lie }); },
     }),
     river: () => {
       const b = bank(2), d = riverEdgeDist(me.x, me.z);
@@ -244,8 +250,9 @@ export function createLeading({ garden, character, camera, wings, stations, wayf
         return { at: over(p, 1.2), say: 'Pour it here', now: true, act: () => go([p]) };
       }
       if (garden.cradling) return HANDS;
-      const b = bank(0.3);
-      return { at: over(b, 1.2), act: () => go([b]) };
+      // v50: water is taken up at the still pool, standing at its edge.
+      const b = poolSide(0.5);
+      return { at: over(b, 1.2), still: poolEdgeDist(me.x, me.z) < 0.9, act: () => go([b]) };
     },
     planting: () => {
       if (!garden.seedHeld) {
@@ -307,5 +314,9 @@ export function createLeading({ garden, character, camera, wings, stations, wayf
     // Whether he is to keep his hands free for what he was asked to do (a
     // lamb at his feet would go up in his arms, and that be lost).
     get handsWanted() { return handsWanted; },
+    // v50: whether something other than water was asked for: any water in
+    // his hands is let fall, and none taken up, so it never stands in the
+    // way (garden.js).
+    get dryHands() { return !!wanted && wanted !== 'ground'; },
   };
 }

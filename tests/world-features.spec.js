@@ -1501,7 +1501,7 @@ test.describe('the garden\'s features', () => {
     expect(errors).toEqual([]);
   });
 
-  test('the trees he plants: the seed of a fruit he eats is left in his hand; stood still by the river, he plants it and a shoot springs up; water brought from the river makes it grow; and the garden remembers it on his next visit (v47, Genesis 1:29; Ecclesiastes 3:2; Psalm 92:12; 1 Corinthians 3:6)', async ({ page }) => {
+  test('the trees he plants: the seed of a fruit he eats is left in his hand; stood still by the river, he plants it and a shoot springs up; water brought from the still pool makes it grow (v50); and the garden remembers it on his next visit (v47, Genesis 1:29; Ecclesiastes 3:2; Psalm 92:12; 1 Corinthians 3:6)', async ({ page }) => {
     test.setTimeout(300000);
     const errors = watchPageErrors(page);
     await gotoWorldReady(page);
@@ -1535,8 +1535,8 @@ test.describe('the garden\'s features', () => {
     await expect.poll(async () => (await planting()).trees[0].shown, { timeout: 60000 }).toBeCloseTo(0.26, 2);
     expect((await planting()).drawn).toMatchObject({ trunks: 1, crowns: 1 });
 
-    // Water taken up at the river's brink and brought to it: poured out at
-    // its root, and it grows.
+    // Water taken up at the still pool's edge (v50; until then, the
+    // river's brink) and brought to it: poured out at its root, and it grows.
     await frame.evaluate(w => window.__world.teleport(w.x, w.z), spot.water);
     await expect.poll(async () => (await getState(page)).watering.carrying, { timeout: 60000 }).toBe(true);
     await frame.evaluate(s => window.__world.teleport(s.stand.x, s.stand.z, s.stand.facing), spot);
@@ -2142,11 +2142,11 @@ test.describe('what Adam can do: the verse, the leaf, the pictures and the light
     await frame.evaluate(() => window.__world.teleport(-24, -25, 0));
     expect(await gardenTime(page, 3), 'the dance\'s light does not come back').toBe(null);
 
-    // Watering (two steps: water from the river, then a dry patch): poured
-    // out, the light goes, and does not go back to the river for more.
+    // Watering (two steps: water from the still pool, then a dry patch):
+    // poured out, the light goes, and does not go back to the pool for more.
     await showMe('ground');
     await expect.poll(async () => (await works(page)).say, { timeout: 20000 }).toBe('Water the ground');
-    await frame.evaluate(() => window.__world.teleport(-10, 14 + Math.sin(-0.55) * 9, 0));   // in the river (terrain.js riverZ)
+    await frame.evaluate(() => { const b = window.__world.poolBrink(-24, -25); window.__world.teleport(b.x, b.z); });
     await expect.poll(async () => (await getState(page)).watering.carrying, { timeout: 60000 }).toBe(true);
     await expect.poll(async () => (await works(page)).say, { timeout: 20000 }).toBe('Pour it here');
     const s = await getState(page);
@@ -2155,8 +2155,68 @@ test.describe('what Adam can do: the verse, the leaf, the pictures and the light
     await frame.evaluate(p => window.__world.teleport(p.x, p.z), dry);
     await expect.poll(async () => (await getState(page)).watering.watered, { timeout: 60000 }).toBe(1);
     await out();
-    expect(await gardenTime(page, 3), 'no light back at the river').toBe(null);
+    expect(await gardenTime(page, 3), 'no light back at the pool').toBe(null);
     expect(await works(page)).toMatchObject({ target: null, chosen: false, giving: null });
+    expect(errors).toEqual([]);
+  });
+
+  test('the still pool (v50, Psalm 107:35): through the river his hands stay empty; a tap on the pool takes him to its edge and there he takes up water; a tap on him, or anything else asked of him, and he lets it fall first', async ({ page }) => {
+    test.setTimeout(240000);
+    const errors = watchPageErrors(page);
+    await remember(page, ['dance', 'ground']);
+    await gotoWorldReady(page);
+    const frame = appFrame(page);
+    const box = await page.locator('iframe').boundingBox();
+    const water = async () => (await getState(page)).watering;
+    const vp = page.viewportSize();
+    await page.mouse.click(12, vp.height - 12);   // (the first touch only skips the opening shot)
+
+    // Stood in the river, as long as it takes to take up water at the
+    // pool: his hands stay as they were. (Until v50, they filled.)
+    await frame.evaluate(() => window.__world.teleport(-10, 14 + Math.sin(-0.55) * 9, 0));   // in the river (terrain.js riverZ)
+    await gardenTime(page, 3);
+    expect((await water()).carrying).toBe(false);
+
+    // A tap on the pool's water, from where he starts: he goes to its edge
+    // and no further, and stood there takes up water.
+    await frame.evaluate(() => window.__world.teleport(0, -9.5, Math.PI));
+    const pool = (await water()).pool;
+    await frame.evaluate(p => window.__world.walkTo(p.x, p.z), pool);
+    await expect.poll(async () => (await water()).carrying, { timeout: 60000 }).toBe(true);
+    let w = await water();
+    expect(w.pool.from).toBeLessThan(0.9);
+    expect(w.pool.from).toBeGreaterThan(0.2);
+    expect(w.spilled).toBe(0);
+
+    // With water in his hands, a tap on him: he lets it fall and dances.
+    await expect.poll(async () => (await getState(page)).camDist, { timeout: 45000 }).toBeLessThan(11.5);
+    await page.waitForTimeout(500);
+    const tapHim = async () => {
+      const at = await frame.evaluate(() => window.__world.whereIsHe());
+      await page.mouse.click(box.x + at.x, box.y + at.y);
+    };
+    await tapHim();
+    await page.waitForTimeout(800);
+    if (!(await getState(page)).dance.dancing) await tapHim();
+    await expect.poll(async () => (await getState(page)).dance.dancing, { timeout: 10000 }).toBe(true);
+    w = await water();
+    expect(w).toMatchObject({ carrying: false, spilled: 1 });
+    await frame.evaluate(() => window.__world.dance(false));
+
+    // Still at the edge, he takes it up again; then "Show me" something
+    // else, and it falls at once — nor does he take it up again while that
+    // is what he is asked for, though he stands at the very brink.
+    await expect.poll(async () => (await water()).carrying, { timeout: 60000 }).toBe(true);
+    await frame.locator('.works-leaf').click();
+    await tile(frame, 'dove').click();
+    await frame.locator('.works__show').click();
+    await expect.poll(async () => (await water()).carrying, { timeout: 20000 }).toBe(false);
+    expect((await water()).spilled).toBe(2);
+    await gardenTime(page, 3);
+    w = await water();
+    expect(w.carrying).toBe(false);
+    expect(w.pool.from).toBeLessThan(0.9);
+    expect(await works(page)).toMatchObject({ target: 'dove', chosen: true });
     expect(errors).toEqual([]);
   });
 
