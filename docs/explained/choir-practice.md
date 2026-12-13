@@ -24,7 +24,8 @@ nobody's ticks or notes were lost.
 It has an **About Cantate** page (`/choir/about.html`), like Camino's and
 Logos's: where the name comes from, why singing is prayer ("He who sings
 prays twice", from the Catechism of the Catholic Church, 1156), and how the
-page is made.
+page is made. The site's own About page lists it too, under Build, after
+Logos (AB#188).
 
 ## Where it lives
 

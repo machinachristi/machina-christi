@@ -75,6 +75,16 @@ test.describe('back leads to the page you came from, by name', () => {
     await goBack(page, '**/logos.html');
   });
 
+  // Cantate's story lives in its own folder, but reached from About, its way
+  // back still names About (AB#188).
+  test('About → About Cantate → back is About', async ({ page }) => {
+    await page.goto('/about.html');
+    await page.locator('.card[href="choir/about.html"]').click();
+    await page.waitForURL('**/choir/about.html');
+    await expect(back(page)).toHaveText('‹ about');
+    await goBack(page, /\/\/[^/]+\/about\.html$/);       // the site's About, not Cantate's
+  });
+
   test('a search unwinds: Pray → search → a prayer → back, back', async ({ page }) => {
     await page.goto('/pray.html');
     await page.locator('.find').click();
