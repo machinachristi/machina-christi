@@ -6,7 +6,7 @@
 // seeded stream, so the blossom drifts the same for every visitor.
 
 import * as THREE from 'three';
-import { heightAt } from './terrain.js';
+import { heightAt, restAt } from './terrain.js';
 import { mulberry32, smoothstep } from '../util.js';
 
 const COUNT = 36;
@@ -83,7 +83,7 @@ export function createPetals(scene, treeSpots) {
       }
       pt.y -= pt.vy * dt;
       pt.x += pt.drift * dt;
-      const ground = heightAt(pt.x, pt.z) + 0.03;
+      const ground = restAt(pt.x, pt.z) + 0.03;   // (v50: on the pool, afloat)
       if (pt.y <= ground) {
         // At the golden hours nearly every landing petal is answered by
         // another let go; otherwise the tree keeps its blossom a while.

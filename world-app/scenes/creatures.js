@@ -11,7 +11,7 @@
 // was the name thereof."
 
 import * as THREE from 'three';
-import { heightAt, riverZ, riverEdgeDist } from './terrain.js';
+import { heightAt, riverZ, riverEdgeDist, POOL, POOL_MOST, poolReach } from './terrain.js';
 import { besideWay } from './parting.js';
 import { TREE_OF_LIFE_POS, TREE_OF_KNOWLEDGE_POS } from './vegetation.js';
 import { LIFE_PERCHES } from './lifetree.js';
@@ -190,12 +190,29 @@ function makeCow(tone) {
   });
 }
 
+// v50: the still pool behind where he starts (terrain.js) lies on the
+// meadow the lambs, the cattle and the wild ass wander. A place to make for
+// that falls in its water, or at its very edge, is moved out onto its
+// shore — after the draw, so that no stream shifts and nothing grazes
+// anywhere but where it did. (And a beast whose way runs into the pool is
+// turned along its edge: `keepOutOfPool`, below.)
+const SHORE_OFF = 1.2;
+function ashore(p) {
+  const dx = p.x - POOL.x, dz = p.z - POOL.z;
+  const d = Math.hypot(dx, dz);
+  if (d > POOL_MOST + SHORE_OFF) return p;
+  const r = poolReach(Math.atan2(dz, dx)) + SHORE_OFF;
+  if (d >= r) return p;
+  if (d < 1e-4) return { x: POOL.x + r, z: POOL.z };
+  return { x: POOL.x + (dx / d) * r, z: POOL.z + (dz / d) * r };
+}
+
 // A lamb wander target on open meadow south of the river.
 function lambSpot(rng) {
   for (let i = 0; i < 40; i++) {
     const x = (rng() * 2 - 1) * 24;
     const z = -2 - rng() * 20;
-    if (riverEdgeDist(x, z) > 3.9 && Math.hypot(x, z) > 7) return { x, z };
+    if (riverEdgeDist(x, z) > 3.9 && Math.hypot(x, z) > 7) return ashore({ x, z });
   }
   return { x: -10, z: -14 };
 }
@@ -205,7 +222,7 @@ function cowSpot(rng) {
   for (let i = 0; i < 40; i++) {
     const x = -8 - rng() * 22;
     const z = (rng() * 2 - 1) * 15;
-    if (riverEdgeDist(x, z) > 4.2 && Math.hypot(x, z) > 9) return { x, z };
+    if (riverEdgeDist(x, z) > 4.2 && Math.hypot(x, z) > 9) return ashore({ x, z });
   }
   return { x: -18, z: -8 };
 }
@@ -258,7 +275,7 @@ function wildAssSpot(rng) {
     const a = rng() * Math.PI * 2;
     const r = 18 + rng() * 32;
     const x = Math.cos(a) * r, z = Math.sin(a) * r;
-    if (riverEdgeDist(x, z) > 3) return { x, z };
+    if (riverEdgeDist(x, z) > 3) return ashore({ x, z });
   }
   return { x: 42, z: -28 };
 }
@@ -1886,12 +1903,38 @@ export function createCreatures(scene, rng, staticNamables = []) {
       }
     }
 
+    // v50: none walks into the still pool, whatever it was about above.
+    for (const G of grazers) keepOutOfPool(G, dt);
+
     // Every branch above writes leg angles onto stand-in objects; this is
     // where they reach the instanced meshes. One pass after the loop, so no
     // early `continue` can skip it — and the same for the one shadow mesh
     // the whole herd lies on, which reads wherever each animal has got to.
     for (const G of grazers) G.syncLegs();
     syncShadows();
+  }
+
+  // v50: a beast that has come into the still pool's water is set back out
+  // to its edge, and a little on round it toward wherever it is making for
+  // (or, making for nowhere, the way it faces), turned to walk along the
+  // shore — so a way aimed straight across the water goes round it instead
+  // of pressing at the edge.
+  function keepOutOfPool(G, dt) {
+    const p = G.group.position;
+    const dx = p.x - POOL.x, dz = p.z - POOL.z;
+    const d = Math.hypot(dx, dz);
+    if (d > POOL_MOST + 0.6) return;
+    const r = poolReach(Math.atan2(dz, dx)) + 0.5;
+    if (d >= r) return;
+    const ux = d > 1e-4 ? dx / d : 1, uz = d > 1e-4 ? dz / d : 0;
+    const to = G.target || { x: p.x + Math.sin(G.group.rotation.y), z: p.z + Math.cos(G.group.rotation.y) };
+    const side = ux * (to.z - POOL.z) - uz * (to.x - POOL.x) >= 0 ? 1 : -1;
+    const tx = -uz * side, tz = ux * side;   // along the shore, toward it
+    const on = 0.6 * dt;
+    p.x = POOL.x + ux * r + tx * on;
+    p.z = POOL.z + uz * r + tz * on;
+    p.y = heightAt(p.x, p.z) + (G.hop || 0);
+    G.group.rotation.y = Math.atan2(tx, tz);
   }
 
   // A census for the debug state and the smoke suite. Grazers and fish

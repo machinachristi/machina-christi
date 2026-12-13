@@ -5,7 +5,7 @@
 // gust that bows the trees (scenes/wind.js) reaches each one in turn.
 
 import * as THREE from 'three';
-import { heightAt, riverEdgeDist } from './terrain.js';
+import { riverEdgeDist, restAt } from './terrain.js';
 import { mulberry32 } from '../util.js';
 import { gustAt } from './wind.js';
 
@@ -73,7 +73,7 @@ export function createLeaves(scene) {
         }
       }
       const flutter = gust > 0.02 ? Math.abs(Math.sin(t * 8 + L.wobble)) * 0.05 * gust : 0;
-      p.set(L.x, heightAt(L.x, L.z) + 0.025 + flutter, L.z);
+      p.set(L.x, restAt(L.x, L.z) + 0.025 + flutter, L.z);   // (v50: on the pool, afloat)
       e.set(Math.PI / 2 + gust * 0.5, L.spin, L.wobble);
       m.compose(p, q.setFromEuler(e), s);
       mesh.setMatrixAt(i, m);

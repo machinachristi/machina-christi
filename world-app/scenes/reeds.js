@@ -8,7 +8,7 @@
 // open water nor out on the dry meadow — always on the living edge.
 
 import * as THREE from 'three';
-import { riverCourse, riverEdgeDist, heightAt } from './terrain.js';
+import { riverCourse, riverEdgeDist, heightAt, POOL, poolReach } from './terrain.js';
 import { mulberry32 } from '../util.js';
 import { gustAt } from './wind.js';
 
@@ -50,6 +50,30 @@ export function createReeds(scene) {
         rate: 0.7 + rng() * 0.5,
         yaw: rng() * Math.PI * 2,
       });
+    }
+  }
+
+  // v50: rushes round the still pool (terrain.js), on a stream of their
+  // own, so the river's stay where they stood: a few clumps just up from its
+  // water on the far side and at the two ends, and the near side, toward
+  // where he starts, left open, so the water is seen.
+  {
+    const own = mulberry32(20261214);
+    const ARCS = [[-2.6, -1.2], [-0.9, 0.2], [2.2, 3.4]];   // radians round its middle
+    for (const [a0, a1] of ARCS) {
+      for (let c = 0; c < 2; c++) {
+        const a = a0 + own() * (a1 - a0);
+        const r = poolReach(a) + 0.15 + own() * 0.3;
+        const cx = POOL.x + Math.cos(a) * r, cz = POOL.z + Math.sin(a) * r;
+        for (let k = 0; k < 4; k++) {
+          const bx = cx + (own() - 0.5) * 0.7, bz = cz + (own() - 0.5) * 0.7;
+          blades.push({
+            x: bx, z: bz, y: heightAt(bx, bz),
+            h: 0.7 + own() * 0.8, lean: (own() - 0.5) * 0.14,
+            phase: own() * Math.PI * 2, rate: 0.7 + own() * 0.5, yaw: own() * Math.PI * 2,
+          });
+        }
+      }
     }
   }
 

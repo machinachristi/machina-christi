@@ -4,7 +4,7 @@
 
 import * as THREE from 'three';
 import { createSky, HORIZON } from './sky.js';
-import { createTerrain, heightAt, riverZ, riverEdgeDist, GARDEN_RADIUS, CROSSING } from './terrain.js';
+import { createTerrain, heightAt, riverZ, riverEdgeDist, GARDEN_RADIUS, CROSSING, POOL, POOL_MOST, poolReach } from './terrain.js';
 import { createWater } from './water.js';
 import { createParting, ROAD_X } from './parting.js';
 import { createMemorial } from './memorial.js';
@@ -268,8 +268,9 @@ export async function createGarden(scene, rng) {
   const troupe = gatherTroupes(scene, scene.children.slice(creaturesFrom));
   // v27: the fry swarming in the shallows of the slow reach (Genesis 1:20),
   // and the first of Adam's own work — the dry patches of ground he waters
-  // from the river (Genesis 2:5-6, 2:15), laid clear of every tree and every
-  // named thing. Each on its own seeded stream, after everything above.
+  // (Genesis 2:5-6, 2:15), since v50 round the still pool and with its
+  // water, laid clear of every tree and every named thing. Each on its own
+  // seeded stream, after everything above.
   const fry = createFry(scene);
   const watering = createWatering(scene, vegetation.treeSpots, namables);
   // Jacob's ladder on the far bank (Genesis 28:12, AB#106): the way up to
@@ -280,12 +281,14 @@ export async function createGarden(scene, rng) {
   // The garden's solid rock, as circles on the ground (v27, footing.js):
   // the eagle's crag with the hind's stair against it, the dove's stepped
   // rock, the conies' houses, and Jacob's stone. The walker goes round
-  // these, not through.
+  // these, not through. And (v50) the still pool's water, which is no
+  // circle: he walks round it, and up to its edge, but not into it.
   const solids = [
     { x: CRAG.x, z: CRAG.z, r: 4.6 },
     cleft.rock,
     ...rocks.state().houses.map(h => ({ x: h.x, z: h.z, r: 1.0 })),
     ladder.solid,
+    { x: POOL.x, z: POOL.z, r: POOL_MOST, reach: poolReach },
   ];
   // v28 (Isaiah 35:1-2): the ground blossoms wherever he walks, and sings
   // as it does. Nothing is placed at build time — it needs only the rock to
@@ -440,8 +443,13 @@ export async function createGarden(scene, rng) {
   // speed, free (v44): how fast he goes, m/s, and whether he stands on his
   // feet as himself (not lying back, nor on the ladder) — what the Tree of
   // Life asks before the garden's praise goes out from it.
+  // handsWanted (v50): whether his hands are kept for something the visitor
+  // asked for (on his way to it, or while it waits for him) — he takes up no
+  // lamb meanwhile.
+  // dryHands (v50): whether something other than water was asked for — he
+  // lets any water in his hands fall, and takes up none meanwhile.
   function update(dt, playerPos, lure = null, facing = 0, gaze = null, arms = null, dancing = false,
-    speed = 0, free = true) {
+    speed = 0, free = true, handsWanted = false, dryHands = false) {
     sky.setGaze(gaze ? gaze.k : 0);
     const hour = sky.update(dt, playerPos);   // the rain's drum rides with the walker
     // On the seventh day (v11, Genesis 2:2-3) the wind holds still and every
@@ -516,7 +524,9 @@ export async function createGarden(scene, rng) {
     // With a lamb in his arms (v36) his hands are full: no water is taken
     // up and no fruit given until it is down again — nor while he dances (v38).
     // v47: water is worth taking up while a tree he planted would drink it.
-    watering.update(dt, playerPos, flock.cradling || dancing, planting.thirsty);
+    // v50: asked for anything but water, he lets it fall, and takes up none.
+    if (dryHands) watering.spill();
+    watering.update(dt, playerPos, flock.cradling || dancing || dryHands, planting.thirsty);
     blossom.update(dt, playerPos, hour.night);
     murmuration.update(dt, hour.t, playerPos, facing, hour.sunAz, !!(gaze && gaze.lying));
     living.update(dt, playerPos, hour, hour.moonDir, praise.ring);
@@ -527,7 +537,7 @@ export async function createGarden(scene, rng) {
     // the ladder.
     planting.update(dt, playerPos, facing, flock.cradling || dancing || !!lure || !free, watering.carrying);
     flock.update(dt, playerPos, hour.t, hour.night, {
-      arms, facing, resting: !!lure, handsFull: watering.carrying || gather.busy || planting.busy || dancing, joy: dancing || parting.rejoicing,
+      arms, facing, resting: !!lure, handsFull: watering.carrying || gather.busy || planting.busy || dancing || handsWanted, joy: dancing || parting.rejoicing,
       praise: praise.ring,
     });
     host.update(dt, hour, gaze);
@@ -785,6 +795,9 @@ export async function createGarden(scene, rng) {
     },
     solids,
     get carrying() { return watering.carrying; },
+    // v50: the water in his hands let fall — asked to do something else, he
+    // never keeps it at the cost of that. Returns whether there was any.
+    spill: () => watering.spill(),
     // v38: whether a fruit is falling into his hands, held, or being eaten.
     get gathering() { return gather.busy; },
     // v36 (Isaiah 40:11): the lamb in his arms, and how far he is bent to it.

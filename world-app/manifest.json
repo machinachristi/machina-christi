@@ -1,5 +1,5 @@
 {
-  "version": 49,
+  "version": 50,
   "threeVersion": "0.185.1",
   "log": [
     {
@@ -651,6 +651,20 @@
         { "text": "Behemoth, who used to lie across the road at the water's edge, lies a little to one side of it now with his head toward it, and lifts his head when the waters part, by day or by night.", "source": "Job 40:23" },
         { "text": "Two willows and a chestnut that stood in the way are set a few strides along their own banks, and the ground of the road is drawn in finer triangles where the river's bed is walked on in plain sight.", "source": null },
         { "text": "Nothing of this is drawn while the river runs whole, but the twelve stones once they stand (one draw call): the garden's opening view is 137 draws of the 200 allowed, two fewer than before. While the waters stand parted they are six draw calls at most.", "source": null }
+      ]
+    },
+    {
+      "version": 50,
+      "date": "2026-12-12",
+      "realm": "eden",
+      "focus": "whatsoever thy hand findeth to do",
+      "changes": [
+        { "text": "The garden opens as it always has, with a few words on how to walk and look about, and it is yours to wander.", "source": "Genesis 2:16" },
+        { "text": "The first time Adam does one of the things he can do, its picture turns to gold, its verse is given, and the picture flies to a small leaf in the corner.", "source": "Psalm 119:18" },
+        { "text": "The leaf opens one page of pictures, all that Adam can do: an outline until he has done it, gold after. If you have found nothing yet after a minute or so, the leaf comes of itself.", "source": "Psalm 104:24" },
+        { "text": "Touch a picture and then 'Show me', and a gold light stands over the place: go there and do it, or tap the light and he goes. Nothing else lights up unasked, but for a moment that will not wait, such as the eagle come down beside you.", "source": "Isaiah 30:21" },
+        { "text": "When every picture is gold there is no prize. The page bids you rest, and be with someone you love.", "source": "Genesis 2:2" },
+        { "text": "A still pool lies just behind where Adam begins. Stand at its edge and he takes up water for the dry ground round about. Wading the river no longer fills his hands, and if you ask anything else of him, he lets the water fall.", "source": "Psalm 107:35" }
       ]
     }
   ],

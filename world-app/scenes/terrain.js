@@ -95,7 +95,9 @@ function crossingLift(x, z) {
   return h;
 }
 
-export function heightAt(x, z) {
+// The land as it lies apart from the still pool (v50, below): everything
+// the height function knows but the pool's own bowl.
+function landAt(x, z) {
   // Rolling meadow.
   let h = 1.5 * Math.sin(x * 0.085) * Math.cos(z * 0.07)
         + 0.8 * Math.sin(x * 0.16 + 1.7) * Math.sin(z * 0.13 + 0.6);
@@ -118,11 +120,97 @@ export function heightAt(x, z) {
   return h;
 }
 
+export function heightAt(x, z) {
+  let h = landAt(x, z);
+  // The still pool's bowl (v50, below; a cheap gate box first).
+  if (Math.abs(x - POOL.x) < 7 && Math.abs(z - POOL.z) < 7) {
+    h -= POOL_DEEP * (1 - smoothstep(POOL_IN, POOL_OUT, poolShape(x, z)));
+  }
+  return h;
+}
+
+// v50 (Psalm 107:35, "He turneth the wilderness into a standing water, and
+// dry ground into watersprings"): a still pool in the hollow just behind
+// where he starts. It is where he takes up water for the dry ground round
+// it (watering.js), so the river is his to cross and wade and sit by, and
+// his hands fill only when he stops at the pool's edge. Its bowl is carved
+// into the height function like the river's bed, so the walker, the camera
+// and every planted thing agree on it; its water is water.js's.
+export const POOL = { x: -3.98, z: -17.27 };
+const POOL_IN = 1.4;      // the bowl is deepest inside this…
+const POOL_OUT = 4.9;     // …and meets the meadow out here
+const POOL_DEEP = 0.95;
+// A measure of distance from its middle that the bowl is carved by: a
+// little longer one way than the other, with two soft lobes, so its shore
+// is not a circle.
+function poolShape(x, z) {
+  const dx = x - POOL.x, dz = z - POOL.z;
+  const a = Math.atan2(dz, dx);
+  const wob = 1 + 0.13 * Math.sin(2 * a + 0.7) + 0.07 * Math.sin(3 * a + 2.1);
+  return Math.hypot(dx * 0.92, dz * 1.08) / wob;
+}
+// Its water stands a little below the lowest of the land round the bowl's
+// rim, so it never seems to spill over it.
+export const POOL_Y = (() => {
+  let lo = Infinity;
+  for (let k = 0; k < 24; k++) {
+    const a = k / 24 * Math.PI * 2;
+    lo = Math.min(lo, landAt(POOL.x + Math.cos(a) * POOL_OUT, POOL.z + Math.sin(a) * POOL_OUT));
+  }
+  return lo - 0.32;
+})();
+// Where its water meets the land, all the way round: how far out from its
+// middle the shore lies, every five degrees.
+const SHORE_STEPS = 72;
+const SHORE = (() => {
+  const r = [];
+  for (let k = 0; k < SHORE_STEPS; k++) {
+    const a = k / SHORE_STEPS * Math.PI * 2;
+    const cx = Math.cos(a), cz = Math.sin(a);
+    let d = 0.5;
+    while (d < POOL_OUT + 3 && heightAt(POOL.x + cx * d, POOL.z + cz * d) < POOL_Y) d += 0.02;
+    r.push(d);
+  }
+  return r;
+})();
+// The farthest of its shore from its middle.
+export const POOL_MOST = Math.max(...SHORE);
+// How far out from its middle the shore lies in direction `a` (radians, as
+// Math.atan2(dz, dx) gives them).
+export function poolReach(a) {
+  let u = (a / (Math.PI * 2)) * SHORE_STEPS;
+  u = ((u % SHORE_STEPS) + SHORE_STEPS) % SHORE_STEPS;
+  const i = Math.floor(u), f = u - i;
+  return lerp(SHORE[i], SHORE[(i + 1) % SHORE_STEPS], f);
+}
+// How far (x, z) lies out from the pool's water — 0 anywhere on it. (Along
+// the line from its middle, which for a shore this round is near enough.)
+export function poolEdgeDist(x, z) {
+  const dx = x - POOL.x, dz = z - POOL.z;
+  return Math.max(0, Math.hypot(dx, dz) - poolReach(Math.atan2(dz, dx)));
+}
+// The shore `off` out from the pool's water on the side of (x, z) — along
+// the line from its middle toward it. At 0.5, where he stands to take up
+// water (watering.js), and so where the light and a tree's way lead him.
+export function poolBrink(x, z, off = 0.5) {
+  const a = Math.atan2(z - POOL.z, x - POOL.x);
+  const r = poolReach(a) + off;
+  return { x: POOL.x + Math.cos(a) * r, z: POOL.z + Math.sin(a) * r };
+}
+
+// Where a thing let fall at (x, z) comes to rest: on the ground — or, on
+// the pool, on its water, which a leaf or a petal floats on.
+export function restAt(x, z) {
+  const h = heightAt(x, z);
+  return poolEdgeDist(x, z) > 0 ? h : Math.max(h, POOL_Y);
+}
+
 // Meadow palette, chosen per-face for the classic faceted low-poly look.
 const SAND = new THREE.Color(0xD9C58C);
 const GRASS_LO = new THREE.Color(0x5E9B54);
 const GRASS_HI = new THREE.Color(0x8CC072);
 const GRASS_DRY = new THREE.Color(0x9FB56A);
+const POOL_BED = new THREE.Color(0x2F5F58);   // v50: the still pool's deep, cool bed
 
 // v49: the road through the river (parting.js). Where the waters part, the
 // bed is walked on in plain sight, and the land's own wide triangles (2.7 m
@@ -133,14 +221,18 @@ const GRASS_DRY = new THREE.Color(0x9FB56A);
 const CELL = SIZE / SEGMENTS;
 const FORD_CELLS = { x0: 31, x1: 33, z0: 35, z1: 40 };   // grid lines: x ±2.7, z 8.0 to 21.3
 const FORD_FINE = 4;
+// v50: and under the still pool, whose bowl the wide triangles would cut
+// across, and whose shore they would set as one straight edge or two.
+const POOL_CELLS = { x0: 28, x1: 33, z0: 23, z1: 28 };   // grid lines: x -10.6 to 2.7, z -23.9 to -10.6
 const gridAt = i => i * CELL - SIZE / 2;
-function inFord(x, z) {
-  return x > gridAt(FORD_CELLS.x0) && x < gridAt(FORD_CELLS.x1)
-    && z > gridAt(FORD_CELLS.z0) && z < gridAt(FORD_CELLS.z1);
-}
-function fordGround(add) {
-  const own = mulberry32(20260871);   // its own stream: no draw taken from the garden's
-  const { x0, x1, z0, z1 } = FORD_CELLS;
+const inCells = (C, x, z) => x > gridAt(C.x0) && x < gridAt(C.x1) && z > gridAt(C.z0) && z < gridAt(C.z1);
+const inFord = (x, z) => inCells(FORD_CELLS, x, z);
+const inPoolCells = (x, z) => inCells(POOL_CELLS, x, z);
+// Each patch of finer ground draws from a stream of its own: no draw taken
+// from the garden's.
+function fordGround(add, CELLS = FORD_CELLS, seed = 20260871) {
+  const own = mulberry32(seed);
+  const { x0, x1, z0, z1 } = CELLS;
   const nx = (x1 - x0) * FORD_FINE, nz = (z1 - z0) * FORD_FINE;
   const at = (i, j) => {
     const x = gridAt(x0 + i / FORD_FINE), z = gridAt(z0 + j / FORD_FINE);
@@ -182,6 +274,11 @@ export function createTerrain(scene, rng) {
     c.copy(GRASS_LO).lerp(GRASS_HI, smoothstep(-0.5, 1.6, cy) * 0.9 + rng() * 0.1);
     c.lerp(GRASS_DRY, high * 0.55);          // paler on the rim heights
     c.lerp(SAND, nearRiver);                 // sandy banks along the water
+    // v50: a sandy shore round the still pool, and its bed deep and cool
+    // under the water.
+    const shore = 1 - smoothstep(0, 0.9, poolEdgeDist(cx, cz));
+    c.lerp(SAND, shore * 0.8);
+    c.lerp(POOL_BED, shore * smoothstep(0.05, 0.55, POOL_Y - cy));
     c.offsetHSL(0, 0, (rng() - 0.5) * 0.045); // faceted shimmer
     return c;
   }
@@ -191,17 +288,19 @@ export function createTerrain(scene, rng) {
     const cy = (pos.getY(f) + pos.getY(f + 1) + pos.getY(f + 2)) / 3;
     const cz = (pos.getZ(f) + pos.getZ(f + 1) + pos.getZ(f + 2)) / 3;
     tone(cx, cy, cz, rng);   // (always, so the garden's own stream of draws is unchanged)
-    if (inFord(cx, cz)) continue;   // the road through the river has finer ground (below)
+    if (inFord(cx, cz) || inPoolCells(cx, cz)) continue;   // the road through the river, and the pool, have finer ground (below)
     for (let v = f; v < f + 3; v++) {
       verts.push(pos.getX(v), pos.getY(v), pos.getZ(v));
       colors.push(c.r, c.g, c.b);
     }
   }
-  fordGround((tri, cx, cy, cz, own) => {
+  const fine = (tri, cx, cy, cz, own) => {
     tone(cx, cy, cz, own);
     verts.push(...tri);
     for (let v = 0; v < 3; v++) colors.push(c.r, c.g, c.b);
-  });
+  };
+  fordGround(fine);
+  fordGround(fine, POOL_CELLS, 20261213);
   geo.dispose();
   geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));

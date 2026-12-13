@@ -878,8 +878,9 @@ test.describe('the garden\'s features', () => {
     let s = await getState(page);
     expect(s.behold).toMatchObject({ on: false, k: 0, times: 0 });
     expect(s.heaven.reed).toMatchObject({ measuring: false, gates: 0, of: 12, rounds: 0, shown: 0, air: 0 });
-    // A few words say the sky may be tapped.
-    await expect(frame.locator('.howto', { hasText: 'Tap the sky' })).toHaveCount(1);
+    // A few words say the sky may be tapped (once the verse for climbing up,
+    // which would stand in the same place, has been given: AB#187).
+    await expect(frame.locator('.howto', { hasText: 'Tap the sky' })).toHaveCount(1, { timeout: 20000 });
     const where = s.pos;
 
     // A tap on heaven's sky (the top of the screen). The very first touch
@@ -1426,11 +1427,12 @@ test.describe('the garden\'s features', () => {
     // the open south-western meadow (far from the flock), facing on across
     // it, away from the Tree of Life, and left to stand, he sees her come
     // down out of her wheel to the grass a few strides off; her name is
-    // given, and a word says what she is there for.
+    // given, and the gold light shows what she is there for.
     await page.mouse.click(12, vp.height - 12);
     await frame.evaluate(() => window.__world.teleport(-12, -18, -2.4));
     await expect.poll(async () => (await getState(page)).eagle.mode, { timeout: 150000, intervals: [500] }).toBe('waiting');
-    await expect(frame.locator('.howto', { hasText: 'great eagle' })).toHaveCount(1, { timeout: 5000 });
+    // …and the gold light over her, unasked (AB#187): a moment that will not wait.
+    await expect.poll(async () => (await getState(page)).works.target, { timeout: 15000 }).toBe('eagle');
     await expect.poll(async () => { const c = (await getState(page)).caption; return c && c.name; }, { timeout: 15000 })
       .toBe('Hanesher hagadol');
     const waiting = await getState(page);
@@ -1499,7 +1501,7 @@ test.describe('the garden\'s features', () => {
     expect(errors).toEqual([]);
   });
 
-  test('the trees he plants: the seed of a fruit he eats is left in his hand; stood still by the river, he plants it and a shoot springs up; water brought from the river makes it grow; and the garden remembers it on his next visit (v47, Genesis 1:29; Ecclesiastes 3:2; Psalm 92:12; 1 Corinthians 3:6)', async ({ page }) => {
+  test('the trees he plants: the seed of a fruit he eats is left in his hand; stood still by the river, he plants it and a shoot springs up; water brought from the still pool makes it grow (v50); and the garden remembers it on his next visit (v47, Genesis 1:29; Ecclesiastes 3:2; Psalm 92:12; 1 Corinthians 3:6)', async ({ page }) => {
     test.setTimeout(300000);
     const errors = watchPageErrors(page);
     await gotoWorldReady(page);
@@ -1533,8 +1535,8 @@ test.describe('the garden\'s features', () => {
     await expect.poll(async () => (await planting()).trees[0].shown, { timeout: 60000 }).toBeCloseTo(0.26, 2);
     expect((await planting()).drawn).toMatchObject({ trunks: 1, crowns: 1 });
 
-    // Water taken up at the river's brink and brought to it: poured out at
-    // its root, and it grows.
+    // Water taken up at the still pool's edge (v50; until then, the
+    // river's brink) and brought to it: poured out at its root, and it grows.
     await frame.evaluate(w => window.__world.teleport(w.x, w.z), spot.water);
     await expect.poll(async () => (await getState(page)).watering.carrying, { timeout: 60000 }).toBe(true);
     await frame.evaluate(s => window.__world.teleport(s.stand.x, s.stand.z, s.stand.facing), spot);
@@ -1881,6 +1883,8 @@ test.describe('stations: a game opened from the garden (AB#165)', () => {
     const end = await getState(page);
     expect(dist2d(end.pos, again.pos)).toBeLessThan(0.05);
     expect(end.stations.visits).toBe(2);
+    // …and the pilgrim road is one of the things he has done (AB#187).
+    await expect.poll(async () => (await getState(page)).works.found, { timeout: 20000 }).toContain('road');
     await expect(frame.locator('.station__frame')).toHaveCount(0);
     expect(errors).toEqual([]);
   });
@@ -1957,5 +1961,347 @@ test.describe('stations: a game opened from the garden (AB#165)', () => {
     await expect(frame.locator('.station__frame')).toHaveCount(0);
     expect(await homeLink(page)).toBe('visible');
     await expect.poll(async () => (await getState(page)).time.t, { timeout: 20000 }).not.toBe(s.time.t);
+  });
+});
+
+// AB#187: what Adam can do (world-app/works.js). The garden is the visitor's
+// to wander in first: a few words on how to walk, and nothing pushing him on.
+// The first time he does a thing its verse is given, and its picture flies to
+// the leaf in the corner; the leaf opens a page of pictures, and "Show me"
+// puts the gold light over one. These look at what is shown and kept; that
+// each deed is noticed rests on the tallies tested above. (The light is
+// tapped by `dispatchEvent`: it rides on things that move, and Playwright
+// will not click what does not hold still.)
+test.describe('what Adam can do: the verse, the leaf, the pictures and the light (AB#187)', () => {
+  // Every id on the list, read from the list itself, so it may grow freely.
+  const everything = [...require('fs').readFileSync(require('path').join(__dirname, '..', 'world-app', 'works-list.js'), 'utf8')
+    .matchAll(/^    id: '(\w+)'/gm)].map(m => m[1]);
+  const remember = (page, found) => page.addInitScript(
+    v => { if (!localStorage.getItem('camino_works')) localStorage.setItem('camino_works', v); }, JSON.stringify({ found }));
+  const works = async page => (await getState(page)).works;
+  const tile = (frame, id) => frame.locator(`.work[data-work="${id}"]`);
+  // Lets so many seconds of the garden's own time go by (one day is 420 s,
+  // world-app/scenes/sky.js) — polled, so a slow machine only takes longer —
+  // and gives back any gold light that showed meanwhile.
+  async function gardenTime(page, seconds) {
+    const t0 = (await getState(page)).time.t;
+    let lit = null;
+    await expect.poll(async () => {
+      const s = await getState(page);
+      if (s.works.light && !lit) lit = s.works;
+      return ((s.time.t - t0 + 1) % 1) * 420;
+    }, { timeout: 60000 + seconds * 5000, intervals: [250] }).toBeGreaterThan(seconds);
+    return lit;
+  }
+
+  test('a newcomer is left to wander: a few words on walking and no light; he dances, the verse is given, the leaf comes saying "Adam can…", and nothing follows', async ({ page }) => {
+    test.setTimeout(180000);
+    const errors = watchPageErrors(page);
+    await gotoWorldReady(page);
+    const frame = appFrame(page);
+
+    // Only the words on how to go about, as before there was a list.
+    await expect(frame.locator('.howto')).toHaveText(/^Tap a place to walk there/);
+    expect(await works(page)).toMatchObject({ found: [], leaf: false, target: null, light: false, giving: null });
+
+    // The first touch skips the opening shot. Out on the open meadow he
+    // dances (as a tap on him would set him doing), and the verse is given
+    // in the place of those words.
+    const vp = page.viewportSize();
+    await page.mouse.click(12, vp.height - 12);
+    await frame.evaluate(() => window.__world.teleport(-20, -25, 0));
+    await expect.poll(() => frame.evaluate(() => window.__world.dance(true)), { timeout: 20000 }).toBe(true);
+    await expect(frame.locator('.works-given__verse')).toHaveText('Praise him with the timbrel and dance.', { timeout: 20000 });
+    await expect(frame.locator('.works-given__source')).toHaveText('Psalm 150:4');
+    await expect(frame.locator('.howto')).toHaveCount(0);
+
+    // Its picture flies to the corner, and there is the leaf, glowing, and
+    // saying what it is; and the dance is kept on this device.
+    await expect(frame.locator('.works-leaf__say')).toBeVisible({ timeout: 20000 });
+    await expect(frame.locator('.works-leaf__say')).toHaveText('Adam can…');
+    expect(await works(page)).toMatchObject({ found: ['dance'], leaf: true, glow: true, words: true });
+    expect(JSON.parse(await frame.evaluate(() => localStorage.getItem('camino_works'))).found).toEqual(['dance']);
+
+    // And then nothing: no light comes to lead him on to another thing.
+    // (Set down a few strides off, so the eagle, who comes to one who has
+    // stood still nine seconds, does not.)
+    await frame.evaluate(() => { window.__world.dance(false); window.__world.teleport(-24, -25, 0); });
+    expect(await gardenTime(page, 6), 'no gold light comes of itself').toBe(null);
+    expect(await works(page)).toMatchObject({ target: null, light: false });
+    expect(errors).toEqual([]);
+  });
+
+  test('one who finds nothing for a while of walking about is offered the leaf, saying "Adam can…"; once opened, it only glows', async ({ page }) => {
+    const errors = watchPageErrors(page);
+    await gotoWorldReady(page);
+    const frame = appFrame(page);
+    const vp = page.viewportSize();
+    await page.mouse.click(12, vp.height - 12);
+    expect(await works(page)).toMatchObject({ found: [], leaf: false });
+
+    // (A minute of the garden's time, told to have gone by.)
+    await frame.evaluate(() => window.__world.works('wander'));
+    await expect(frame.locator('.works-leaf__say')).toBeVisible();
+    await expect(frame.locator('.works-leaf__say')).toHaveText('Adam can…');
+    expect(await works(page)).toMatchObject({ found: [], leaf: true, glow: true, words: true, light: false });
+
+    // A tap on its words opens the page as well as the leaf does.
+    await frame.locator('.works-leaf__say').click();
+    await expect(frame.locator('.works')).toBeVisible();
+    expect(await works(page)).toMatchObject({ open: true, glow: false, words: false });
+    await frame.locator('.works__close').click();
+
+    // After a long while more with nothing new, it beckons again; having
+    // been opened, it no longer says what it is.
+    await frame.evaluate(() => window.__world.works('wander'));
+    await expect.poll(async () => (await works(page)).glow).toBe(true);
+    expect(await works(page)).toMatchObject({ words: false, light: false });
+    expect(errors).toEqual([]);
+  });
+
+  test('the leaf opens a page of pictures; a picture says what it is, and "Show me" puts the light over it, for the visitor to go to', async ({ page }) => {
+    const errors = watchPageErrors(page);
+    await remember(page, ['dance', 'lamb']);
+    await gotoWorldReady(page);
+    const frame = appFrame(page);
+    // Found things before: the leaf is there from the first, and quiet.
+    expect(await works(page)).toMatchObject({ leaf: true, glow: false, words: false });
+    await frame.locator('.works-leaf').click();
+    const pane = frame.locator('.works');
+    await expect(pane).toBeVisible();
+
+    // Every thing is there, gold or not yet, with hardly a word and no count.
+    await expect(frame.locator('.work')).toHaveCount(everything.length);
+    await expect(frame.locator('.work--gold')).toHaveCount(2);
+    await expect(tile(frame, 'lamb')).toHaveClass(/work--gold/);
+    await expect(frame.locator('.works__title')).toHaveText('Adam can…');
+    await expect(frame.locator('.works__hint')).toHaveText('Tap a picture');
+    await expect(frame.locator('.works__show')).toBeHidden();
+    expect((await pane.innerText()).replace(/\W+/g, ' ').trim().split(' ').length).toBeLessThan(7);
+    // …and for one who cannot see it, each picture is named.
+    await expect(tile(frame, 'lamb')).toHaveAttribute('aria-label', 'Adam can carry a lamb (done)');
+
+    // What can only be done by night says so by day, and nothing jumps.
+    const tall = () => pane.evaluate(el => el.offsetHeight);
+    const h = await tall();
+    await frame.evaluate(() => window.__world.setTime(0.35));
+    await tile(frame, 'living').click();
+    await expect(frame.locator('.works__title')).toHaveText('Adam can light the river');
+    await expect(frame.locator('.works__hint')).toHaveText('Wait for night');
+    await expect(frame.locator('.works__show')).toBeHidden();
+    await tile(frame, 'dove').click();
+    await expect(frame.locator('.works__title')).toHaveText('Adam can find the dove');
+    await expect(frame.locator('.works__show')).toBeVisible();
+    expect(await tall()).toBe(h);
+
+    // Escape closes it, and so does "Show me": the light stands over the
+    // dove's rock (Song of Solomon 2:14), and he stays where he is, the
+    // going there being the visitor's.
+    await page.keyboard.press('Escape');
+    await expect(pane).toBeHidden();
+    await frame.locator('.works-leaf').click();
+    await tile(frame, 'dove').click();
+    await frame.locator('.works__show').click();
+    await expect(pane).toBeHidden();
+    await expect(frame.locator('.works-light')).toBeVisible({ timeout: 20000 });
+    expect(await works(page)).toMatchObject({ target: 'dove', chosen: true, light: true, say: 'Find the dove' });
+    const from = await getState(page);
+    expect(from.walk.target).toBe(null);
+
+    // A tap on the light, and he sets off for it himself.
+    await frame.locator('.works-light').dispatchEvent('click');
+    await expect.poll(async () => dist2d((await getState(page)).pos, from.cleft), { timeout: 60000 })
+      .toBeLessThan(dist2d(from.pos, from.cleft) - 2);
+    expect(await works(page)).toMatchObject({ target: 'dove', chosen: true });
+    expect(errors).toEqual([]);
+  });
+
+  test('a thing done before, asked for again: the light goes out the moment he does it again, and does not come back for its first step', async ({ page }) => {
+    test.setTimeout(240000);
+    const errors = watchPageErrors(page);
+    await remember(page, ['dance', 'ground']);
+    await gotoWorldReady(page);
+    const frame = appFrame(page);
+    const showMe = async (id) => {
+      await frame.locator('.works-leaf').click();
+      await tile(frame, id).click();
+      await frame.locator('.works__show').click();
+    };
+    const out = () => expect.poll(async () => { const w = await works(page); return [w.target, w.light]; },
+      { timeout: 20000 }).toEqual([null, false]);
+
+    // A dance (a tap is the whole of it): out as he begins, and not back
+    // when he has done.
+    await frame.evaluate(() => window.__world.teleport(-20, -25, 0));
+    await showMe('dance');
+    await expect.poll(async () => (await works(page)).say, { timeout: 20000 }).toBe('Dance');
+    await frame.locator('.works-light').dispatchEvent('click');
+    await expect.poll(async () => (await getState(page)).dance.dancing, { timeout: 20000 }).toBe(true);
+    await out();
+    await frame.evaluate(() => window.__world.dance(false));
+    await frame.evaluate(() => window.__world.teleport(-24, -25, 0));
+    expect(await gardenTime(page, 3), 'the dance\'s light does not come back').toBe(null);
+
+    // Watering (two steps: water from the still pool, then a dry patch):
+    // poured out, the light goes, and does not go back to the pool for more.
+    await showMe('ground');
+    await expect.poll(async () => (await works(page)).say, { timeout: 20000 }).toBe('Water the ground');
+    await frame.evaluate(() => { const b = window.__world.poolBrink(-24, -25); window.__world.teleport(b.x, b.z); });
+    await expect.poll(async () => (await getState(page)).watering.carrying, { timeout: 60000 }).toBe(true);
+    await expect.poll(async () => (await works(page)).say, { timeout: 20000 }).toBe('Pour it here');
+    const s = await getState(page);
+    const dry = s.watering.patches.filter(p => p.wet < 0.5)
+      .sort((a, b) => dist2d(a, s.pos) - dist2d(b, s.pos))[0];
+    await frame.evaluate(p => window.__world.teleport(p.x, p.z), dry);
+    await expect.poll(async () => (await getState(page)).watering.watered, { timeout: 60000 }).toBe(1);
+    await out();
+    expect(await gardenTime(page, 3), 'no light back at the pool').toBe(null);
+    expect(await works(page)).toMatchObject({ target: null, chosen: false, giving: null });
+    expect(errors).toEqual([]);
+  });
+
+  test('the still pool (v50, Psalm 107:35): through the river his hands stay empty; a tap on the pool takes him to its edge and there he takes up water; a tap on him, or anything else asked of him, and he lets it fall first', async ({ page }) => {
+    test.setTimeout(240000);
+    const errors = watchPageErrors(page);
+    await remember(page, ['dance', 'ground']);
+    await gotoWorldReady(page);
+    const frame = appFrame(page);
+    const box = await page.locator('iframe').boundingBox();
+    const water = async () => (await getState(page)).watering;
+    const vp = page.viewportSize();
+    await page.mouse.click(12, vp.height - 12);   // (the first touch only skips the opening shot)
+
+    // Stood in the river, as long as it takes to take up water at the
+    // pool: his hands stay as they were. (Until v50, they filled.)
+    await frame.evaluate(() => window.__world.teleport(-10, 14 + Math.sin(-0.55) * 9, 0));   // in the river (terrain.js riverZ)
+    await gardenTime(page, 3);
+    expect((await water()).carrying).toBe(false);
+
+    // A tap on the pool's water, from where he starts: he goes to its edge
+    // and no further, and stood there takes up water.
+    await frame.evaluate(() => window.__world.teleport(0, -9.5, Math.PI));
+    const pool = (await water()).pool;
+    await frame.evaluate(p => window.__world.walkTo(p.x, p.z), pool);
+    await expect.poll(async () => (await water()).carrying, { timeout: 60000 }).toBe(true);
+    let w = await water();
+    expect(w.pool.from).toBeLessThan(0.9);
+    expect(w.pool.from).toBeGreaterThan(0.2);
+    expect(w.spilled).toBe(0);
+
+    // With water in his hands, a tap on him: he lets it fall and dances.
+    await expect.poll(async () => (await getState(page)).camDist, { timeout: 45000 }).toBeLessThan(11.5);
+    await page.waitForTimeout(500);
+    const tapHim = async () => {
+      const at = await frame.evaluate(() => window.__world.whereIsHe());
+      await page.mouse.click(box.x + at.x, box.y + at.y);
+    };
+    await tapHim();
+    await page.waitForTimeout(800);
+    if (!(await getState(page)).dance.dancing) await tapHim();
+    await expect.poll(async () => (await getState(page)).dance.dancing, { timeout: 10000 }).toBe(true);
+    w = await water();
+    expect(w).toMatchObject({ carrying: false, spilled: 1 });
+    await frame.evaluate(() => window.__world.dance(false));
+
+    // Still at the edge, he takes it up again; then "Show me" something
+    // else, and it falls at once — nor does he take it up again while that
+    // is what he is asked for, though he stands at the very brink.
+    await expect.poll(async () => (await water()).carrying, { timeout: 60000 }).toBe(true);
+    await frame.locator('.works-leaf').click();
+    await tile(frame, 'dove').click();
+    await frame.locator('.works__show').click();
+    await expect.poll(async () => (await water()).carrying, { timeout: 20000 }).toBe(false);
+    expect((await water()).spilled).toBe(2);
+    await gardenTime(page, 3);
+    w = await water();
+    expect(w.carrying).toBe(false);
+    expect(w.pool.from).toBeLessThan(0.9);
+    expect(await works(page)).toMatchObject({ target: 'dove', chosen: true });
+    expect(errors).toEqual([]);
+  });
+
+  test('the tree lights as often as he likes (v50): standing on, it does not go out again; one step and stand, and it does; and "Show me" while he stands there takes him a step out and back', async ({ page }) => {
+    test.setTimeout(300000);
+    const errors = watchPageErrors(page);
+    await remember(page, ['dance', 'praise']);
+    await gotoWorldReady(page);
+    const frame = appFrame(page);
+    const praise = async () => (await getState(page)).praise;
+    const settled = () => expect.poll(async () => (await praise()).stage, { timeout: 120000, intervals: [500] }).toBe('idle');
+
+    // Stood under the Tree of Life: it lights.
+    await frame.evaluate(() => window.__world.teleport(-3.2, -4.0, 0));
+    await expect.poll(async () => (await praise()).times, { timeout: 60000 }).toBe(1);
+    await settled();
+    // Standing on, it does not go out again.
+    await gardenTime(page, 3);
+    expect((await praise())).toMatchObject({ times: 1, armed: false });
+
+    // One step, still under its boughs, and stood: it lights again.
+    await frame.evaluate(() => window.__world.walkTo(-1.8, -3.6));
+    await expect.poll(async () => (await praise()).times, { timeout: 60000 }).toBe(2);
+    await settled();
+    await gardenTime(page, 2);
+    expect((await praise()).armed).toBe(false);
+
+    // "Show me" for it while he stands there: no "stand still" where nothing
+    // would come of it; a tap on the light, and he steps out and back, and
+    // it lights again.
+    await frame.locator('.works-leaf').click();
+    await tile(frame, 'praise').click();
+    await frame.locator('.works__show').click();
+    await expect(frame.locator('.works-light')).toBeVisible({ timeout: 20000 });
+    expect((await works(page)).say).not.toBe('Stand still');
+    await frame.locator('.works-light').dispatchEvent('click');
+    await expect.poll(async () => (await praise()).times, { timeout: 90000 }).toBe(3);
+    expect(errors).toEqual([]);
+  });
+
+  test('what he was asked to do is not lost on the way: asked for the eagle among the flock, no lamb goes up in his arms as he stands, nor while she comes down', async ({ page }) => {
+    test.setTimeout(240000);
+    await remember(page, ['dance', 'praise']);
+    await gotoWorldReady(page);
+    const frame = appFrame(page);
+    const { home } = (await getState(page)).flock;
+    await frame.locator('.works-leaf').click();
+    await tile(frame, 'eagle').click();
+    await frame.evaluate(([x, z]) => {
+      window.__world.teleport(x, z, Math.PI / 2);
+      document.querySelector('.works__show').click();
+    }, [home.x, home.z]);
+    // He stands among them, gathered round him, longer than it takes him to
+    // stoop for the lamb (v36): his hands are kept for what was asked.
+    await expect.poll(async () => { const s = await getState(page); return s.flock.gathered || s.eagle.mode !== 'soar'; },
+      { timeout: 60000 }).toBe(true);
+    await gardenTime(page, 4);
+    expect((await getState(page)).flock.carry).toMatchObject({ stage: 'none', lifts: 0 });
+    // A tap on the light, and he calls her; she comes down, and still no lamb.
+    await frame.locator('.works-light').dispatchEvent('click');
+    await expect.poll(async () => (await getState(page)).eagle.mode, { timeout: 120000 }).toBe('waiting');
+    const s = await getState(page);
+    expect(s.flock.carry).toMatchObject({ stage: 'none', lifts: 0 });
+    expect(s.works).toMatchObject({ target: 'eagle', chosen: true });
+  });
+
+  test('when every picture is gold there is no light and no prize: it bids them rest (Genesis 2:2)', async ({ page }) => {
+    await remember(page, everything);
+    await gotoWorldReady(page, '?character=eve');
+    const frame = appFrame(page);
+    const s = await works(page);
+    expect([...s.found].sort()).toEqual([...s.all].sort());
+    await frame.locator('.works-leaf').click();
+    await expect(frame.locator('.works__title')).toHaveText('Eve can…');
+    await expect(frame.locator('.work--gold')).toHaveCount(everything.length);
+    await expect(frame.locator('.works__hint')).toHaveText('Rest now. Put the phone down, and be with someone you love.');
+    await frame.locator('.works__close').click();
+    expect(await works(page)).toMatchObject({ open: false, light: false, target: null });
+  });
+
+  test('a visitor from before there was a list keeps what this device remembers', async ({ page }) => {
+    await page.addInitScript(() => { localStorage.setItem('camino_eagle', 'rode'); localStorage.setItem('camino_stones', '1'); });
+    await gotoWorldReady(page);
+    const s = await works(page);
+    expect(s.found).toEqual(expect.arrayContaining(['eagle', 'parting']));
+    expect(s).toMatchObject({ leaf: true, giving: null });   // known already: no verse is given again
   });
 });

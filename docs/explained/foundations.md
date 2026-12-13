@@ -1023,6 +1023,15 @@ having everything that needs it read it from there, like one master clock.
 *Here:* `lifetree.js` says how tall the Tree of Life is and where its
 perches, nest and fruits are; the birds, the shadow and the flock read it.
 
+**Observer (watching without touching), and loose coupling.** One part of a
+program keeping an eye on others without those others knowing, like a doorman
+who writes down who comes in. Parts that can be changed or taken away without
+upsetting each other are *loosely coupled*; parts that break whenever a
+neighbour moves are *tightly coupled*, like books leaning on each other.
+*Here:* Eden's list of what Adam can do (AB#187) notices fifteen different
+things by looking at tallies the garden already kept. None of the fifteen had
+to change.
+
 **Built from parts (composition).** Making something bigger by naming the
 smaller things it is made of, instead of copying them in, like a playlist that
 lists songs rather than holding copies of them. Fix a song and every playlist
@@ -1421,6 +1430,77 @@ tools.
 four tabs; each song is one line until it's tapped; the Sunday's open
 questions wait behind one "2 to confirm" button (AB#186); and "My notes"
 opens only when tapped, or at once when a note is already there.
+
+**Showing instead of telling (learning by doing).** Teaching somebody a
+program by having them use it, one small step at a time, rather than by
+writing down how. A good door needs no sign: a flat plate says "push", a
+handle says "pull". When a screen needs a paragraph to explain it, the screen
+is usually what wants fixing.
+*Here:* Eden's page of what Adam can do (AB#187) is fifteen pictures and five
+words. Tap one, then "Show me", and a gold light stands over the place: the
+visitor learns where the dove lives by walking there, not by reading about it.
+
+**Push and pull (interrupting, or waiting to be asked).** Software can *push*
+something at you, like a pop-up, an alert or a notification, or wait for you
+to *pull* it, like a menu you open when you want it. A push gets attention,
+but every push interrupts whatever the person was doing, so well-made
+software pushes only what can't wait and lets the rest be pulled. A good
+museum works the same way: nobody wants a guide at their elbow pointing at
+every painting, but everybody is glad of the desk by the door.
+*Here:* the second try at Eden's list of what Adam can do (AB#187) put a gold
+light over the next thing to do the moment the last was done, so Adam was
+always being marched somewhere. Now the light comes only when a visitor taps
+"Show me", and the garden pushes only a moment that will pass, like the eagle
+landing beside him.
+
+**A yes-or-no flag, or a count (why something missed the second time).** A
+program can remember that something happened in two ways. A *flag* is a
+yes-or-no: "has this ever happened?" A *count* is a number: "how many times?"
+A flag can only change once, so it says nothing about the second time; a count
+goes up every time. It is the difference between a "visited" stamp in a
+passport, which can't tell you that you went back, and a tally of your trips.
+*Here:* in Eden (AB#187), "Show me" puts a gold light over a thing to do, and
+the light was meant to go out when Adam did it. But it asked "has he ever
+watered the ground?", and for a visitor who had, the answer was already yes
+before they began. Pouring the water again changed nothing, so the light
+stayed up and went back to its first step, the water. It now asks "how many
+times?", notes the number when "Show me" is tapped, and goes out the moment
+the number goes up.
+
+**Modes (the Caps Lock trap).** A *mode* is a setting that changes what
+everything else does, the way Caps Lock changes every key on the keyboard.
+Modes are handy when you choose them. When you slip into one without noticing,
+everything you try seems broken: you type your password and it is "wrong",
+because Caps Lock is on. Good software makes a mode hard to enter by accident
+and easy to leave, and it leaves the mode by itself when you clearly want
+something else.
+*Here:* in Eden, water in Adam's hands was a mode. Wading the river filled
+them, and with full hands he could not dance, lie back, or ride the eagle, so
+a visitor who had just crossed the river found half the garden "not working".
+Since v50 he takes up water only at the still pool behind where he begins,
+standing at its edge on purpose. If he is asked for anything else, he lets the
+water fall first.
+
+**Collision shape (the outline things bump into).** A game cannot check every
+leaf and pebble when it asks "is the way blocked?", so each solid thing gets a
+simple outline to bump into, usually a circle. It is like the chalk line round
+a goal: nobody measures the net, only the line. When the real thing is no
+circle, the outline has to follow its real shape, or the game blocks too much
+or too little.
+*Here:* Eden's rocks are circles (`footing.js`). The still pool (v50) is
+round-ish but wobbly, so it brings its own outline: a short table of how far
+its water reaches in each direction, worked out once when the garden loads.
+Adam, Eve, the flock and the wild animals all use the same outline, so all of
+them walk round its edge and none of them walks into the water.
+
+**Prototype (the cardboard model).** A rough version built quickly, to find
+out whether an idea is any good before spending real care on it, the way a
+kitchen is laid out in masking tape on the floor before any cupboard is
+bought. It is meant to be thrown away, and that is what makes it cheap to be
+wrong.
+*Here:* the first page of what Adam can do (AB#187) was built properly and
+turned out too crowded. Its replacement was tried as a prototype, filmed, and
+approved before a line of the real one was written.
 
 **Pinned controls (a bar that stays put).** A strip of buttons fixed to an
 edge of the screen, so the page scrolls underneath it and the buttons never

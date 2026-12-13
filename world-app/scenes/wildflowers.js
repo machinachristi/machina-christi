@@ -4,7 +4,7 @@
 // open meadow — one instanced mesh, no per-frame update needed at all.
 
 import * as THREE from 'three';
-import { heightAt, riverEdgeDist } from './terrain.js';
+import { heightAt, riverEdgeDist, poolEdgeDist } from './terrain.js';
 import { mulberry32 } from '../util.js';
 
 const COUNT = 240;
@@ -45,6 +45,13 @@ export function createWildflowers(scene) {
     placed++;
   }
   mesh.count = placed;
+  // v50: a flower the still pool now covers (terrain.js) is not drawn —
+  // put out after the scatter, so that no other flower moves.
+  for (let i = 0; i < placed; i++) {
+    mesh.getMatrixAt(i, m);
+    m.decompose(p, q, s);
+    if (poolEdgeDist(p.x, p.z) < 0.15) mesh.setMatrixAt(i, m.compose(p, q, s.setScalar(1e-4)));
+  }
   mesh.instanceMatrix.needsUpdate = true;
   mesh.instanceColor.needsUpdate = true;
 

@@ -15,7 +15,7 @@
 
 import * as THREE from 'three';
 import { clamp, shortestAngle, smoothstep } from './util.js';
-import { riverEdgeDist } from './scenes/terrain.js';
+import { riverEdgeDist, poolEdgeDist } from './scenes/terrain.js';
 
 const SKY_UP = 0.05;            // a tap's ray climbing at least this steeply is a tap on the sky
 const ELEV = 1.02;              // where his eyes rest (radians up from the horizon), past his feet
@@ -69,12 +69,14 @@ export function createConsider({ camera, canvas, character, rig, heightAt }) {
   }
 
   // Down onto the grass — not in the river, nor on the stones across it,
-  // nor with his head in the water behind him.
+  // nor with his head in the water behind him (the river's, or, v50, the
+  // still pool's).
   function lieDown() {
     const p = character.group.position;
     const f = character.group.rotation.y;
     if (character.wading || character.climbing || riverEdgeDist(p.x, p.z) < DRY) return false;
-    if (riverEdgeDist(p.x - Math.sin(f) * HEAD, p.z - Math.cos(f) * HEAD) < 0.05) return false;
+    const hx = p.x - Math.sin(f) * HEAD, hz = p.z - Math.cos(f) * HEAD;
+    if (riverEdgeDist(hx, hz) < 0.05 || poolEdgeDist(hx, hz) < 0.05) return false;
     if (!lying) {
       lying = true;
       baseYaw = f;

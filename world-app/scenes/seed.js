@@ -16,7 +16,7 @@
 // (scenes/wake.js).
 
 import * as THREE from 'three';
-import { heightAt, riverEdgeDist } from './terrain.js';
+import { heightAt, riverEdgeDist, poolEdgeDist } from './terrain.js';
 import { gustAt } from './wind.js';
 import { mulberry32, clamp, smoothstep } from '../util.js';
 
@@ -52,6 +52,9 @@ export function createSeed(scene) {
       ripe: 0,           // counts down after it is brushed
     });
   }
+  // v50: a head the still pool now covers (terrain.js) is not drawn, nor
+  // ever loosed — marked after the scatter, so that no other head moves.
+  for (const h of heads) h.drowned = poolEdgeDist(h.x, h.z) < 0.3;
 
   // ── The standing heads ────────────────────────────────────
   const stalks = new THREE.InstancedMesh(
@@ -71,7 +74,7 @@ export function createSeed(scene) {
       const h = heads[i];
       p.set(h.x, h.y, h.z);
       e.set(0, h.yaw, 0);
-      s.set(h.scale, h.scale, h.scale);
+      s.setScalar(h.drowned ? 1e-4 : h.scale);
       stalks.setMatrixAt(i, m.compose(p, q.setFromEuler(e), s));
     }
     stalks.instanceMatrix.needsUpdate = true;
@@ -121,6 +124,7 @@ export function createSeed(scene) {
 
     if (walker) {
       for (const h of heads) {
+        if (h.drowned) continue;
         if (h.ripe > 0) { h.ripe -= dt; continue; }
         if (Math.hypot(h.x - walker.x, h.z - walker.z) > BRUSH) continue;
         loose(h);

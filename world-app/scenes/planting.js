@@ -10,8 +10,8 @@
 // bends down and sets it in the ground before his feet, and at once a shoot
 // springs up out of it ("a time to plant", Ecclesiastes 3:2).
 //
-// Bring it water from the river (watering.js's own cupped hands), stand by
-// it, and he pours it out at its root: the tree springs up taller each time
+// Bring it water from the still pool (v50; watering.js's own cupped hands),
+// stand by it, and he pours it out at its root: the tree springs up taller each time
 // (Yisgeh, it shall grow — Psalm 92:12). The fourth time it is grown, and in
 // fruit after its kind (Genesis 1:11): figs on the fig, pomegranates on the
 // pomegranate. A grown tree gives him its fruit as the garden's own fruiting
@@ -36,7 +36,7 @@
 // the motes' offsets are drawn from a stream of their own.
 
 import * as THREE from 'three';
-import { heightAt, riverEdgeDist } from './terrain.js';
+import { heightAt, riverEdgeDist, poolBrink, poolEdgeDist } from './terrain.js';
 import { mergeColored, mergeGeos, mulberry32, clamp, damp, smoothstep } from '../util.js';
 
 const KEY = 'camino_planted';
@@ -63,7 +63,7 @@ const SET_AT = 0.7;             // …when it leaves his hand
 const RISE = 0.55;              // and up again
 const POUR_AFTER = 0.6;         // seconds standing by his tree with water
 const POUR_REACH = 2.0;         // this near its trunk is by it
-const POUR_AWAY = 1.0;          // …and this far from the water: past the brink where he dips (0.9)
+const POUR_AWAY = 1.0;          // …and this far from the pool: past the brink where he dips (0.9, v50)
 const SURGE = 2.6;              // seconds a step of growth takes to show
 const CAPTION_FOR = 3.5;
 
@@ -433,10 +433,10 @@ export function createPlanting(scene, { gather, watering, avoid, radius, onTree 
         }
       }
       // Water brought to a tree he planted is poured out at its root —
-      // brought, so never where he stands to take it up: at the brink (or
-      // in the river) the next dip would follow every pour, frame on frame.
+      // brought, so never where he stands to take it up: at the pool's
+      // brink (v50) the next dip would follow every pour, frame on frame.
       if (stage === 'idle' && carrying && !busy && still >= POUR_AFTER
-        && riverEdgeDist(walker.x, walker.z) >= POUR_AWAY) {
+        && poolEdgeDist(walker.x, walker.z) >= POUR_AWAY) {
         let best = null, bestD = POUR_REACH;
         for (const t of trees) {
           const d = Math.hypot(t.x - walker.x, t.z - walker.z);
@@ -585,19 +585,12 @@ export function createPlanting(scene, { gather, watering, avoid, radius, onTree 
           const gz = riverEdgeDist(tx, tz + 0.5) - riverEdgeDist(tx, tz - 0.5);
           const gl = Math.hypot(gx, gz) || 1;
           const sx = tx + (gx / gl) * AHEAD, sz = tz + (gz / gl) * AHEAD;
-          // …and the brink of the water nearest it, to take up water for it.
-          let wx = tx, wz = tz;
-          for (let i = 0; i < 100 && riverEdgeDist(wx, wz) > 0.55; i++) {
-            const hx = riverEdgeDist(wx + 0.25, wz) - riverEdgeDist(wx - 0.25, wz);
-            const hz = riverEdgeDist(wx, wz + 0.25) - riverEdgeDist(wx, wz - 0.25);
-            const hl = Math.hypot(hx, hz) || 1;
-            wx -= (hx / hl) * 0.2;
-            wz -= (hz / hl) * 0.2;
-          }
+          // …and where he takes up water for it: at the still pool's edge,
+          // on the side toward it (v50; until then, the river's brink).
           return {
             tree: { x: tx, z: tz },
             stand: { x: sx, z: sz, facing: Math.atan2(tx - sx, tz - sz) - REACH_TURNS[0] },
-            water: { x: wx, z: wz },
+            water: poolBrink(tx, tz, 0.5),
           };
         }
       }

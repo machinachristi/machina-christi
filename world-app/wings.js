@@ -311,8 +311,8 @@ const _v = new THREE.Vector3();
 
 // scene: the garden's; character: him; rig: the camera rig; garden: for the
 // ground; others(): where his companion and the beasts of the field stand
-// now; note(text): a few quiet words on the screen; eve: whether he is she.
-export function createWings({ scene, character, rig, garden, others, note, eve = false }) {
+// now; eve: whether he is she.
+export function createWings({ scene, character, rig, garden, others, eve = false }) {
   const { bird, wings } = buildEagle();
   scene.add(bird);
 
@@ -344,9 +344,7 @@ export function createWings({ scene, character, rig, garden, others, note, eve =
   let comes = 0, rides = 0, cries = 0, takeoffs = 0, landings = 0, hurried = 0;
   let caption = null;
   let captionLeft = 0;
-  let saidOnce = false;
   let saidHigh = false;   // the flight's second word given, once a flight
-  let noted = false;
   let speed = SOAR_SPEED;
   let flap = 0;           // 0 gliding → 1 beating hard
   let phase = 0;
@@ -358,8 +356,6 @@ export function createWings({ scene, character, rig, garden, others, note, eve =
   const look = new THREE.Vector3();
   const quat = new THREE.Quaternion();
   const pos = bird.position;
-
-  try { noted = localStorage.getItem('camino_eagle') === 'rode'; } catch (_) { noted = false; }
 
   function soarPoint(th, out) {
     return out.set(SOAR.x + Math.sin(th) * SOAR.r, SOAR.y + 2.2 * Math.sin(clock * 0.21), SOAR.z + Math.cos(th) * SOAR.r);
@@ -575,7 +571,6 @@ export function createWings({ scene, character, rig, garden, others, note, eve =
     saidHigh = false;
     rides++;
     try { localStorage.setItem('camino_eagle', 'rode'); } catch (_) { /* a private window: she comes all the same */ }
-    noted = true;
     try { if (navigator.vibrate) navigator.vibrate([12, 50, 12]); } catch (_) { /* not every phone */ }
   }
 
@@ -740,10 +735,6 @@ export function createWings({ scene, character, rig, garden, others, note, eve =
         yaw = _e.y;
         cries++;
         say('Hanesher hagadol', 'a great eagle', 7);
-        if (!noted && !saidOnce) {
-          saidOnce = true;
-          note('A great eagle has come down beside you. Go to her, or tap her, and she will carry you.');
-        }
       }
       return;
     }
@@ -885,7 +876,8 @@ export function createWings({ scene, character, rig, garden, others, note, eve =
     }
   }
 
-  // Test hooks: come now (if there is open ground in sight), go up now.
+  // Come now, if there is open ground in sight (asked for by the gold light,
+  // AB#187, and by tests); and, for tests, go up now.
   function come() {
     if (mode !== 'soar') return mode === 'coming' || mode === 'waiting';
     return beginComing();
