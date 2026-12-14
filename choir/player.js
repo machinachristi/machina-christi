@@ -1,4 +1,4 @@
-// Choir practice: the video player (choir/index.html).
+// Cantate: the video player (choir/index.html).
 //
 //   window.mcChoirPlayer.open(host, videoId, title) → put a player in `host`
 //   window.mcChoirPlayer.close()                     → take the player away
@@ -107,19 +107,24 @@
         <p class="pl-ab" aria-live="polite">Tap <b>Set A</b> where the hard phrase starts and <b>Set B</b> where it ends, then <b>Loop</b>.</p>
       </div>`;
 
+    // The video's frame and YouTube's player script load side by side, not
+    // one after the other: the frame (the heavy part) starts at the tap, and
+    // the script takes hold of it whenever it arrives. About 0.15–0.25 s
+    // sooner to YouTube's play button (measured on the live page, AB#190).
+    const frame = document.createElement('iframe');
+    const q = new URLSearchParams({ enablejsapi: '1', playsinline: '1', rel: '0', origin: location.origin });
+    frame.src = `${EMBED}${encodeURIComponent(id)}?${q}`;
+    frame.title = `Video: ${title}`;
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    frame.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+    frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    frame.allowFullscreen = true;
+    const box = host.querySelector('.pl-frame');
+    box.innerHTML = '';
+    box.appendChild(frame);
+
     loadApi().then(YT => {
       if (current !== c) return;
-      const frame = document.createElement('iframe');
-      const q = new URLSearchParams({ enablejsapi: '1', playsinline: '1', rel: '0', origin: location.origin });
-      frame.src = `${EMBED}${encodeURIComponent(id)}?${q}`;
-      frame.title = `Video: ${title}`;
-      frame.referrerPolicy = 'strict-origin-when-cross-origin';
-      frame.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
-      frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-      frame.allowFullscreen = true;
-      const box = host.querySelector('.pl-frame');
-      box.innerHTML = '';
-      box.appendChild(frame);
       c.player = new YT.Player(frame, {
         events: {
           onReady: () => {

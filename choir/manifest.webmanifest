@@ -1,7 +1,7 @@
 {
   "name": "Cantate",
   "short_name": "Cantate",
-  "description": "This Sunday's songs in the order they're sung, a video for each, a metronome and a warm-up for your voice.",
+  "description": "This Sunday's songs in the order they're sung, a video for each, and a metronome.",
   "start_url": "/choir/",
   "scope": "/choir",
   "display": "standalone",

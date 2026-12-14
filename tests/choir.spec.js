@@ -6,15 +6,11 @@
 //  - the data file is well formed, so a weekly update can't quietly break it;
 //  - the page opens on the coming Mass by the phone's own date (a Sunday, or
 //    a holy day in the week), and shows its songs and Mass parts as one board,
-//    in the order they're sung, each with its songbook number; new songs are
-//    marked; the Mass's open
-//    questions wait behind one "to confirm" button;
-//  - four tabs (Mass · Songs · Voice · Guide) keep it short; the address
-//    remembers the tab (old addresses still work), and a song opens in place;
-//  - keeping track (ticks and notes) is a switch: off for a newcomer, on for
-//    a phone that already keeps some; ticks and notes stay on the phone, the
-//    page still works if storage is refused, and one line counts what's done
-//    and names the next song;
+//    in the order they're sung, each with its songbook number, and nothing
+//    else: no "New" tags, no "to confirm" questions, nothing that names the
+//    choir (AB#190: it's a public page);
+//  - two tabs (Mass · Songs) keep it short; the address remembers the tab
+//    (old addresses still work), and a song opens in place;
 //  - nothing is asked of YouTube until a video is tapped; then the player
 //    gets speed, an A–B loop and restart, and gives way to "Open in YouTube"
 //    when a video can't play here; a video put away with its tab or its song
@@ -25,8 +21,6 @@
 //    the page wears the liturgical colour of the Sunday it shows;
 //  - the metronome sits in a bar at the foot of every tab, so it can keep
 //    time beside a playing video; its clicks are booked exactly on the beat;
-//  - the warm-up and the held note work before a part is chosen; a part
-//    moves them to its range, and is kept; they stop when you leave their tab;
 //  - it is on Build's Projects card, with a way back there, has an About
 //    page, and still asks search engines not to list it.
 //
@@ -89,10 +83,9 @@ async function openOn(page, when, { storage = null } = {}) {
 }
 
 const tab = (page, name) => page.getByRole('tab', { name, exact: true });
-const TRACKING = { 'choir.track': true };
 
 // A song on the Mass's board is one line: a tap opens it, in place, to its
-// video (and, when you keep track, your notes).
+// video.
 async function openSong(page, id) {
   const song = page.locator(`#song-${id}`);
   const line = song.locator('.line');
@@ -101,12 +94,11 @@ async function openSong(page, id) {
   return song;
 }
 
-// The board as it reads: number, title, the line under the title, and "New".
+// The board as it reads: number, title, and the line under the title.
 const boardRows = (page, sel = '#board') => page.locator(`${sel} > .item`).evaluateAll(items => items.map(li => ({
   id: li.dataset.song,
   no: li.querySelector('.num').firstChild.textContent.trim(),
   meta: li.querySelector('.meta').textContent.replace(/\s+/g, ' ').trim(),
-  isNew: li.querySelector('.num .tag.new') !== null,
 })));
 
 // The headers Azure sends for a path (the first matching route's on top of
@@ -261,7 +253,7 @@ test.describe('the song data', () => {
 
 // ── Which Sunday, and its board ────────────────────────────────────────────
 test.describe('the coming Mass', () => {
-  test('on a Tuesday, it opens on the coming Sunday; its questions wait behind one button', async ({ page }) => {
+  test('on a Tuesday, it opens on the coming Sunday', async ({ page }) => {
     await openOn(page, TUESDAY);
     await expect(page.locator('h1')).toHaveText('Cantate');
     await expect(page.locator('.subtitle')).toHaveText('Sing to the Lord');
@@ -270,27 +262,17 @@ test.describe('the coming Mass', () => {
     await expect(page.locator('#sunday-name')).toHaveText('3rd Sunday of Advent');
     await expect(page.locator('#sunday-date')).toHaveText('Sunday, December 13');
     await expect(page.locator('#heads-up')).toBeHidden();
-
-    const chip = page.locator('#confirm');
-    await expect(chip).toHaveText('1 to confirm');
-    await expect(chip).toHaveAttribute('aria-expanded', 'false');
-    await expect(page.locator('#flags')).toBeHidden();
-    // By the date, above the songs.
-    const [c, b] = await page.evaluate(() => ['confirm', 'board'].map(id => document.getElementById(id).getBoundingClientRect().top));
-    expect(c).toBeLessThan(b);
-    await chip.click();
-    await expect(chip).toHaveAttribute('aria-expanded', 'true');
-    await expect(page.locator('#flags')).toBeVisible();
-    await expect(page.locator('#flags b')).toHaveText('To confirm');
-    await expect(page.locator('#flags li')).toHaveCount(1);
-    await chip.click();
-    await expect(page.locator('#flags')).toBeHidden();
   });
 
-  test('a Sunday with nothing to confirm shows no button', async ({ page }) => {
-    await openOn(page, '2026-12-01T09:00:00');
-    await expect(page.locator('#sunday-name')).toHaveText('2nd Sunday of Advent');
-    await expect(page.locator('#confirm')).toBeHidden();
+  test('just the songs: no "New" tags, no "to confirm" questions, though the song list still keeps them (AB#190)', async ({ page }) => {
+    expect(DATA.masses.some(m => (m.flags || []).length)).toBe(true);
+    await openOn(page, TUESDAY);
+    await expect(page.locator('#confirm, #flags, .flags, .tag')).toHaveCount(0);
+    await page.locator('#others > details.sunday').first().locator('summary').click();
+    await expect(page.locator('#others [data-board] > .item').first()).toBeVisible();
+    await expect(page.locator('.flags, .tag')).toHaveCount(0);
+    const words = await page.evaluate(() => document.body.textContent);
+    expect(words).not.toMatch(/to confirm/i);
   });
 
   test('on the Sunday itself it stays on that Sunday; on Monday it moves to the next', async ({ page }) => {
@@ -388,15 +370,12 @@ test.describe('the coming Mass', () => {
       'ready-the-way',            // Final
     ]);
     expect(rows.map(r => r.no)).toEqual(['30', '461', '34', '463', '465', '464', '467', '468', '173', '328', '42']);
-    // "New": only the first Sunday a song is sung (Ready the Way was sung on Dec 6).
-    expect(rows.filter(r => r.isNew).map(r => r.id)).toEqual(['o-come-o-come-emmanuel', 'jesus-come-to-us', 'our-blessing-cup', 'o-word-of-god']);
     // Under each title: when it's sung and who wrote it (for a Mass part, its
-    // Mass; the moment only if the title doesn't already say it). A question
-    // about a moment marks its song "To confirm".
+    // Mass; the moment only if the title doesn't already say it).
     const meta = Object.fromEntries(rows.map(r => [r.id, r.meta]));
     expect(meta['o-come-o-come-emmanuel']).toBe('Entrance · Tune: Veni Emmanuel');
     expect(meta['heritage-kyrie']).toBe('Heritage Mass');
-    expect(meta['heritage-when-we-eat']).toBe('Memorial Acclamation · Heritage Mass To confirm');
+    expect(meta['heritage-when-we-eat']).toBe('Memorial Acclamation · Heritage Mass');
     expect(meta['heritage-we-proclaim']).toBe('or Memorial Acclamation · Heritage Mass');
     expect(meta['heritage-amen']).toBe('Heritage Mass');
     expect(meta['o-word-of-god']).toBe('and Communion · Ricky Manalo, CSP');
@@ -439,7 +418,6 @@ test.describe('the coming Mass', () => {
     await next.locator('summary').click();
     await expect(next.locator('[data-board] > .item').first()).toBeVisible();
     expect((await boardRows(page, '#others [data-board="2026-12-20"]')).map(r => r.id)[0]).toBe('come-thou-long-expected-jesus');
-    await expect(next.locator('.flags li')).toHaveCount(1);
 
     const past = page.locator('#others > details.past');
     await expect(past.locator(':scope > summary small')).toHaveText('2 Masses');
@@ -452,9 +430,9 @@ test.describe('the coming Mass', () => {
 
 // ── Tabs and folds ─────────────────────────────────────────────────────────
 test.describe('tabs and folds', () => {
-  test('four tabs; the address remembers the tab without crowding the Back button', async ({ page }) => {
+  test('two tabs; the address remembers the tab without crowding the Back button', async ({ page }) => {
     await openOn(page, TUESDAY);
-    await expect(page.getByRole('tab')).toHaveText(['Mass', 'Songs', 'Voice', 'Guide']);
+    await expect(page.getByRole('tab')).toHaveText(['Mass', 'Songs']);
     await expect(page.locator('#p-songs')).toBeHidden();
     const steps = await page.evaluate(() => history.length);
 
@@ -462,29 +440,29 @@ test.describe('tabs and folds', () => {
     await expect(page).toHaveURL(/\/choir\/#songs$/);
     await expect(page.locator('#p-songs')).toBeVisible();
     await expect(page.locator('#p-sunday')).toBeHidden();
-    // Arrow keys move along the tabs, as on Logos.
-    await tab(page, 'Songs').press('ArrowRight');
-    await expect(tab(page, 'Voice')).toBeFocused();
-    await expect(tab(page, 'Voice')).toHaveAttribute('aria-selected', 'true');
-    await expect(page).toHaveURL(/#voice$/);
     expect(await page.evaluate(() => history.length)).toBe(steps);
 
     await page.reload();
-    await expect(tab(page, 'Voice')).toHaveAttribute('aria-selected', 'true');
-    await expect(page.locator('#p-voice')).toBeVisible();
-    await tab(page, 'Mass').click();
+    await expect(tab(page, 'Songs')).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('#p-songs')).toBeVisible();
+    // Arrow keys move along the tabs, as on Logos, and wrap round.
+    await tab(page, 'Songs').press('ArrowRight');
+    await expect(tab(page, 'Mass')).toBeFocused();
+    await expect(tab(page, 'Mass')).toHaveAttribute('aria-selected', 'true');
     await expect(page).toHaveURL(/\/choir\/$/);
   });
 
-  test('the addresses from before the tabs were renamed still open them', async ({ page }) => {
+  test('the old address of Songs still opens it; the tabs taken away open the Mass', async ({ page }) => {
     await page.clock.setFixedTime(new Date(TUESDAY));
     await page.goto('/choir/#library');
     await expect(tab(page, 'Songs')).toHaveAttribute('aria-selected', 'true');
     await expect(page).toHaveURL(/#songs$/);
-    await page.goto('about:blank'); // (a fresh visit: only a new #… on the same page wouldn't reload it)
-    await page.goto('/choir/#warm-up');
-    await expect(tab(page, 'Voice')).toHaveAttribute('aria-selected', 'true');
-    await expect(page).toHaveURL(/#voice$/);
+    for (const gone of ['#warm-up', '#voice', '#guide']) {
+      await page.goto('about:blank'); // (a fresh visit: only a new #… on the same page wouldn't reload it)
+      await page.goto(`/choir/${gone}`);
+      await expect(tab(page, 'Mass')).toHaveAttribute('aria-selected', 'true');
+      await expect(page.locator('#p-sunday')).toBeVisible();
+    }
   });
 
   test('a song opens in place on a tap, and folds again', async ({ page }) => {
@@ -509,14 +487,6 @@ test.describe('tabs and folds', () => {
     await expect(page.locator('#song-ready-the-way [data-play]')).toBeVisible();
   });
 
-  test('"Finding your part" opens the Guide at that fold', async ({ page }) => {
-    await openOn(page, TUESDAY);
-    await tab(page, 'Voice').click();
-    await page.getByRole('link', { name: 'Finding your part' }).click();
-    await expect(tab(page, 'Guide')).toHaveAttribute('aria-selected', 'true');
-    await expect(page.locator('#find-part')).toHaveAttribute('open', '');
-  });
-
   test('Songs: every song, found by title, composer or number, with the Masses it is in', async ({ page }) => {
     await openOn(page, TUESDAY);
     await tab(page, 'Songs').click();
@@ -537,104 +507,21 @@ test.describe('tabs and folds', () => {
     await expect(page.locator('#library [data-song="heritage-kyrie"] .meta')).toHaveText('Owen Alstott (Heritage Mass) · Mass part in Advent, Christmas');
   });
 
-  test('gone: the weekly plan, the Today box, the questions for the director', async ({ page }) => {
+  test('gone: the weekly plan, the Voice and Guide tabs, ticks and notes, and any word of a choir (AB#190)', async ({ page }) => {
     await openOn(page, TUESDAY);
-    await expect(page.locator('#plan, #plan-section, #today, #h-ask')).toHaveCount(0);
-    const words = await page.evaluate(() => document.body.textContent);
-    expect(words).not.toMatch(/questions for the director|today’s new song|the week’s plan/i);
-    // Written for any choir: whoever leads it, not "the director".
-    expect(words).not.toMatch(/the director/i);
-    expect(words).toContain('ask whoever leads your choir');
-  });
-});
-
-// ── Keeping track: ticks and notes ─────────────────────────────────────────
-test.describe('keeping track of your practice', () => {
-  const sw = page => page.getByRole('switch', { name: /Keep track of my practice/ });
-
-  test("off for a newcomer: just the songs; one tap on the switch turns it on, and it's kept", async ({ page }) => {
-    await openOn(page, TUESDAY);
-    await expect(sw(page)).not.toBeChecked();
-    await expect(page.locator('#week')).toBeHidden();
-    await expect(page.locator('#board [data-practiced]').first()).toBeHidden();
-    const song = await openSong(page, 'ready-the-way');
-    await expect(song.locator('[data-notes-open]')).toBeHidden();
-
-    await page.getByText('Keep track of my practice').click(); // anywhere on its line
-    await expect(sw(page)).toBeChecked();
-    await expect(page.locator('#week')).toHaveText(/^Practiced\s*0 of 11 · next: O Come, O Come, Emmanuel$/);
-    await expect(page.locator('#board [data-practiced]').first()).toBeVisible();
-    await expect(song.locator('[data-notes-open]')).toBeVisible();
-    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('choir.track')))).toBe(true);
-    await page.reload();
-    await expect(sw(page)).toBeChecked();
+    await expect(page.locator('#plan, #plan-section, #today, #h-ask, #p-voice, #p-guide, #track, #week, [data-practiced], [data-notes], [data-part]')).toHaveCount(0);
+    await openSong(page, 'ready-the-way');
+    // Every word on the page, folded or not, but not the page's own code.
+    const words = await page.evaluate(() => { const b = document.body.cloneNode(true); b.querySelectorAll('script').forEach(x => x.remove()); return b.textContent; });
+    expect(words).not.toMatch(/choir|rehears|director|warm-up|soprano|practiced|my notes|questions for/i);
+    // The page's own description and the home-screen app's say nothing of one either.
+    const html = fs.readFileSync(path.join(ROOT, 'choir', 'index.html'), 'utf8');
+    expect(html.match(/<meta name="description" content="([^"]*)"/)[1]).not.toMatch(/choir|warm-up/i);
+    const app = JSON.parse(fs.readFileSync(path.join(ROOT, 'choir', 'manifest.webmanifest'), 'utf8'));
+    expect(`${app.name} ${app.short_name} ${app.description}`).not.toMatch(/choir|warm-up/i);
   });
 
-  test('a phone that already keeps ticks or notes starts with it on; switched off, they stay kept', async ({ page }) => {
-    const kept = { practiced: false, on: null, notes: 'the low note in line 2' };
-    await openOn(page, TUESDAY, { storage: { 'choir.song.ready-the-way': kept } });
-    await expect(sw(page)).toBeChecked();
-    await expect(page.locator('#week')).toBeVisible();
-    await page.getByText('Keep track of my practice').click();
-    await expect(sw(page)).not.toBeChecked();
-    await expect(page.locator('#week')).toBeHidden();
-    await page.reload();
-    await expect(sw(page)).not.toBeChecked();       // the choice made wins
-    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('choir.song.ready-the-way')))).toEqual(kept);
-  });
-
-  test('a tick and a note are kept, and every copy of the song agrees', async ({ page }) => {
-    await openOn(page, TUESDAY, { storage: TRACKING });
-    const song = await openSong(page, 'ready-the-way');
-    const notes = song.locator('[data-notes]');
-    await expect(notes).toBeHidden(); // "My notes" waits for a tap
-    const ring = song.locator('[data-practiced]');
-    await expect(ring).toHaveAccessibleName('Practiced: Ready the Way');
-    await ring.click();
-    await expect(ring).toHaveAttribute('aria-pressed', 'true');
-    await song.getByRole('button', { name: 'My notes' }).click();
-    await expect(notes).toBeFocused();
-    await notes.fill('breathe before the last line');
-    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('choir.song.ready-the-way')))).toEqual({
-      practiced: true, on: '2026-12-08', notes: 'breathe before the last line',
-    });
-    const inSongs = page.locator('#library [data-song="ready-the-way"]');
-    await expect(inSongs.locator('[data-practiced]')).toHaveAttribute('aria-pressed', 'true');
-    await expect(inSongs.locator('[data-notes]')).toHaveValue('breathe before the last line');
-    await page.reload();
-    const again = await openSong(page, 'ready-the-way');
-    await expect(again.locator('[data-practiced]')).toHaveAttribute('aria-pressed', 'true');
-    await expect(again.locator('[data-notes]')).toBeVisible(); // a note shows at once
-    await expect(again.locator('[data-notes]')).toHaveValue('breathe before the last line');
-  });
-
-  test('one line counts what is practiced and names the next: new songs first, then in the order sung', async ({ page }) => {
-    await openOn(page, TUESDAY, { storage: TRACKING });
-    const week = page.locator('#week');
-    const tick = id => page.locator(`#song-${id} [data-practiced]`).click();
-    await expect(week).toHaveText(/0 of 11 · next: O Come, O Come, Emmanuel$/);
-    await tick('o-come-o-come-emmanuel');
-    await expect(week).toHaveText(/1 of 11 · next: Jesus, Come to Us$/);
-    for (const id of ['jesus-come-to-us', 'our-blessing-cup', 'o-word-of-god']) await tick(id);
-    await expect(week).toHaveText(/4 of 11 · next: Lord, Have Mercy \(Kyrie\)$/);
-    await page.locator('#board [data-practiced][aria-pressed="false"]').evaluateAll(bs => bs.forEach(b => b.click()));
-    await expect(week).toHaveText(/all 11$/);
-    await expect(week.locator('a')).toHaveCount(0);
-  });
-
-  test("the next song's link opens it, just under the tabs", async ({ page }) => {
-    await openOn(page, TUESDAY, { storage: TRACKING });
-    await page.locator('#week a').click();
-    await expect(page.locator('#song-o-come-o-come-emmanuel .line')).toHaveAttribute('aria-expanded', 'true');
-    await expect.poll(() => page.evaluate(() => {
-      const top = document.getElementById('song-o-come-o-come-emmanuel').getBoundingClientRect().top;
-      const under = document.querySelector('.tabs-wrap').getBoundingClientRect().bottom;
-      return top >= under - 1 && top < under + 60;
-    })).toBe(true);
-    expect(page.url()).not.toContain('#song-');
-  });
-
-  test('if the phone refuses storage, the page still works, for the visit', async ({ page }) => {
+  test('if the phone refuses storage, the page still works', async ({ page }) => {
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
     await page.addInitScript(() => {
@@ -642,11 +529,11 @@ test.describe('keeping track of your practice', () => {
       Object.defineProperty(window, 'localStorage', { get: no });
     });
     await openOn(page, TUESDAY);
-    await expect(sw(page)).not.toBeChecked();
-    await page.getByText('Keep track of my practice').click();
     const song = await openSong(page, 'ready-the-way');
-    await song.locator('[data-practiced]').click();
-    await expect(page.locator('#week')).toHaveText(/1 of 11/);
+    await expect(song.locator('[data-play]')).toBeVisible();
+    await page.locator('.tempo').click();
+    await page.locator('[data-t="bpm-up"]').click();
+    await expect(page.locator('#bpm')).toHaveText('73');
     expect(errors).toEqual([]);
   });
 });
@@ -675,6 +562,29 @@ test.describe('videos', () => {
     await expect(frame).toHaveAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
     await expect(song.locator('.pl-controls')).toBeVisible();
     await expect(song.locator('a.yt')).toBeVisible(); // "Open in YouTube" stays
+  });
+
+  test('the video starts loading at the tap, without waiting for YouTube’s player script (AB#190)', async ({ page }) => {
+    const asked = await standInYouTube(page);
+    // Hold YouTube's player script back until the test lets it go.
+    let release;
+    const held = new Promise(r => { release = r; });
+    await page.route(/^https:\/\/www\.youtube\.com\/iframe_api/, async route => {
+      await held;
+      return route.fulfill({ status: 200, contentType: 'text/javascript', body: FAKE_YT });
+    });
+    await openOn(page, TUESDAY);
+    const song = await openSong(page, 'o-come-o-come-emmanuel');
+    await song.locator('[data-play]').click();
+    // The frame is already on its way while the script is still held back.
+    await expect(song.locator('iframe')).toHaveCount(1);
+    await expect.poll(() => asked.some(u => u.startsWith('https://www.youtube-nocookie.com/embed/7xtpJ4Q_Q-4'))).toBe(true);
+    await expect(song.locator('.pl-controls')).toBeHidden();
+    // Once the script arrives, it takes hold of that same frame.
+    release();
+    await expect(song.locator('.pl-controls')).toBeVisible();
+    await expect(song.locator('iframe')).toHaveCount(1);
+    expect(await page.evaluate(() => window.__yt.length === 1 && window.__yt[0].el.tagName)).toBe('IFRAME');
   });
 
   test('speed, the A–B loop and restart drive the player', async ({ page }) => {
@@ -899,7 +809,7 @@ test.describe("the Mass's colour", () => {
 });
 
 // ── Practice tools ─────────────────────────────────────────────────────────
-test.describe('practice tools', () => {
+test.describe('the metronome', () => {
   // A stand-in sound engine that notes every sound it is asked to make, and
   // when, on a clock that runs with the page.
   test.beforeEach(async ({ page }) => {
@@ -920,6 +830,11 @@ test.describe('practice tools', () => {
         resume() { return Promise.resolve(); }
       };
     });
+  });
+
+  test('only the metronome is left of the practice tools (AB#190)', async ({ page }) => {
+    await openOn(page, TUESDAY);
+    expect(await page.evaluate(() => Object.keys(window.mcChoirTools).sort())).toEqual(['metronome', 'stopAll', 'tapTempo']);
   });
 
   test('the metronome books its clicks exactly on the beat, beat 1 accented', async ({ page }) => {
@@ -947,7 +862,7 @@ test.describe('practice tools', () => {
     await expect(metro).toHaveText('Stop');
     await expect(page.locator('#metro')).toHaveClass(/running/);
     await expect(song.locator('iframe')).toHaveCount(1);   // the video plays on
-    for (const name of ['Songs', 'Voice', 'Guide', 'Mass']) {
+    for (const name of ['Songs', 'Mass']) {
       await tab(page, name).click();
       await expect(metro, name).toBeVisible();
       await expect(metro, name).toHaveText('Stop');
@@ -986,104 +901,13 @@ test.describe('practice tools', () => {
     await expect(page.locator('#bpm')).toContainText('100');
   });
 
-  test('before a part is chosen, the warm-up and the held note work, from C3', async ({ page }) => {
-    await openOn(page, TUESDAY);
-    await tab(page, 'Voice').click();
-    await expect(page.locator('[data-part][aria-pressed="true"]')).toHaveCount(0);
-    await expect(page.locator('#part-none')).toBeVisible();
-    await expect(page.locator('#warm-range')).toHaveText(', from C3 up to F3');
-    await expect(page.locator('#note')).toContainText('C3');
-    await page.locator('[data-t="warm"]').click();
-    await expect(page.locator('#warm-status')).toContainText('Round 1 of 11 · starts on C3');
-    await page.locator('[data-t="warm"]').click();
-    await page.locator('[data-t="drone"]').click();
-    await expect(page.locator('[data-t="drone"]')).toHaveText('Stop');
-    await page.locator('[data-t="drone"]').click();
-    // Choosing a part just moves them to its range.
-    await page.getByRole('button', { name: 'Soprano', exact: true }).click();
-    await expect(page.locator('#part-none')).toBeHidden();
-    await expect(page.locator('#warm-range')).toHaveText(', from C4 up to F4');
-    await expect(page.locator('#note')).toContainText('C4');
-  });
-
-  test('each part warms up in its own range, and the choice is kept', async ({ page }) => {
-    await openOn(page, TUESDAY);
-    await tab(page, 'Voice').click();
-    const rounds = () => page.evaluate(() => window.mcChoirTools.warmup.rounds.map(window.mcChoirTools.noteName));
-    const want = {
-      Soprano: ['C4', 'F4', 'C4'], Alto: ['G3', 'C4', 'G3'], Tenor: ['C3', 'F3', 'C3'], Bass: ['A2', 'D3', 'A2'],
-    };
-    for (const [name, [low, high]] of Object.entries(want)) {
-      await page.getByRole('button', { name, exact: true }).click();
-      await expect(page.getByRole('button', { name, exact: true })).toHaveAttribute('aria-pressed', 'true');
-      const r = await rounds();
-      expect([r[0], r[5], r[10]], name).toEqual([low, high, low]);
-      await expect(page.locator('#warm-range')).toHaveText(`, from ${low} up to ${high}`);
-      await expect(page.locator('#note')).toContainText(low);   // the held note starts on the part's first note
-    }
-    await page.getByRole('button', { name: 'Alto', exact: true }).click();
-    await page.reload(); // (the address keeps the Voice tab)
-    await expect(page.getByRole('button', { name: 'Alto', exact: true })).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('#warm-range')).toHaveText(', from G3 up to C4');
-    await expect(page.locator('#part-none')).toBeHidden();
-  });
-
-  test('the bass warm-up climbs a half step a round from A2 to D3 and comes back down', async ({ page }) => {
-    await openOn(page, TUESDAY, { storage: { 'choir.tools': { part: 'bass' } } });
-    await tab(page, 'Voice').click();
-    const plan = await page.evaluate(() => {
-      const w = window.mcChoirTools.warmup;
-      return { rounds: w.rounds.map(window.mcChoirTools.noteName), pattern: w.pattern };
-    });
-    expect(plan.rounds).toEqual(['A2', 'B♭2', 'B2', 'C3', 'C♯3', 'D3', 'C♯3', 'C3', 'B2', 'B♭2', 'A2']);
-    expect(plan.pattern).toEqual([0, 2, 4, 5, 7, 5, 4, 2, 0]); // 1-2-3-4-5-4-3-2-1
-    await page.locator('[data-t="warm"]').click();
-    await expect(page.locator('#warm-status')).toContainText('Round 1 of 11 · starts on A2');
-    await page.locator('[data-t="warm"]').click();
-    const notes = await page.evaluate(() => window.__sounds.filter(s => s.type === 'sawtooth'));
-    expect(notes[0].f).toBeCloseTo(110, 3); // A2
-  });
-
-  test('the held note plays the chosen note and moves by half steps', async ({ page }) => {
-    await openOn(page, TUESDAY);
-    await tab(page, 'Voice').click();
-    await page.getByRole('button', { name: 'Bass', exact: true }).click();
-    await expect(page.locator('#note')).toContainText('A2');
-    await page.locator('[data-t="note-up"]').click();
-    await page.locator('[data-t="note-up"]').click();
-    await expect(page.locator('#note')).toContainText('B2');
-    await page.locator('[data-t="drone"]').click();
-    await expect(page.locator('[data-t="drone"]')).toHaveText('Stop');
-    const f = await page.evaluate(() => window.__sounds.filter(s => s.type === 'sawtooth').pop().f);
-    expect(f).toBeCloseTo(123.47, 1); // B2
-    await page.locator('[data-t="drone"]').click();
-    await expect(page.locator('[data-t="drone"]')).toHaveText('Play');
-  });
-
-  test('leaving the Voice tab stops the warm-up and the held note', async ({ page }) => {
-    await openOn(page, TUESDAY, { storage: { 'choir.tools': { part: 'bass' } } });
-    const running = () => page.evaluate(() => [window.mcChoirTools.warmup.running, window.mcChoirTools.drone.running]);
-    await tab(page, 'Voice').click();
-    await page.locator('[data-t="warm"]').click();
-    await expect(page.locator('[data-t="warm"]')).toHaveText('Stop');
-    await tab(page, 'Guide').click();
-    expect(await running()).toEqual([false, false]);
-    await expect(page.locator('[data-t="warm"]')).toHaveText('Start');
-
-    await tab(page, 'Voice').click();
-    await page.locator('[data-t="drone"]').click();
-    await expect(page.locator('[data-t="drone"]')).toHaveText('Stop');
-    await tab(page, 'Mass').click();
-    expect(await running()).toEqual([false, false]);
-    await expect(page.locator('[data-t="drone"]')).toHaveText('Play');
-  });
 });
 
 // ── About Cantate ──────────────────────────────────────────────────────────
 test.describe('About Cantate', () => {
   test('reached from the foot of every tab; its way back leads to Cantate', async ({ page }) => {
     await openOn(page, TUESDAY);
-    for (const name of ['Mass', 'Songs', 'Voice', 'Guide']) {
+    for (const name of ['Mass', 'Songs']) {
       await tab(page, name).click();
       await expect(page.locator('.about-link'), name).toBeVisible();
     }
@@ -1110,9 +934,10 @@ test.describe('About Cantate', () => {
     const words = await page.locator('.wrap').textContent();
     expect(words).toContain('the psalm’s first word in Latin');
     expect(words).toContain('Claude, an AI');
-    expect(words).toContain('“Found by Claude, confirm at rehearsal”');
     expect(words).toContain('never the words of a song');
-    expect(words).toContain('nothing about them is sent anywhere');
+    // A public page: nothing of a choir, or of the tools taken away (AB#190).
+    const all = await page.evaluate(() => `${document.title} ${document.querySelector('meta[name="description"]').content} ${document.body.textContent}`);
+    expect(all).not.toMatch(/choir|rehears|warm-up|the guide|ticks|notes/i);
     await expect(page.locator('a.enter')).toHaveAttribute('href', '/choir/');
   });
 
@@ -1171,18 +996,16 @@ test.describe("on Build's Projects card, and ready for the home screen", () => {
     await expect(page.locator('meta[name="apple-mobile-web-app-title"]')).toHaveAttribute('content', 'Cantate');
   });
 
-  // Each tab with everything open (other Sundays, every song, notes, the
-  // questions to confirm), then the metronome's settings.
+  // Each tab with everything open (other Masses, every song), then the
+  // metronome's settings.
   async function everyView(page, look) {
     const found = [];
-    for (const name of ['Mass', 'Songs', 'Voice', 'Guide']) {
+    for (const name of ['Mass', 'Songs']) {
       await tab(page, name).click();
       const panel = page.locator('[role="tabpanel"]:not([hidden])');
       await panel.locator('details').evaluateAll(ds => ds.forEach(d => { d.open = true; }));
       await expect.poll(() => panel.locator('[data-board]:empty').count(), `${name}: other Masses drawn`).toBe(0);
-      await panel.locator('.confirm-chip[aria-expanded="false"]').evaluateAll(bs => bs.forEach(b => { if (!b.hidden) b.click(); }));
       await panel.locator('.line[aria-expanded="false"]').evaluateAll(bs => bs.forEach(b => b.click()));
-      await panel.locator('[data-notes-open][aria-expanded="false"]').evaluateAll(bs => bs.forEach(b => b.click()));
       await page.evaluate(() => document.activeElement && document.activeElement.blur()); // (typing hides the bar)
       found.push(...(await look()).map(f => `${name}: ${f}`));
     }
@@ -1191,24 +1014,23 @@ test.describe("on Build's Projects card, and ready for the home screen", () => {
     found.push(...(await look()).map(f => `metronome settings: ${f}`));
     return [...new Set(found)];
   }
-  const EVERYTHING = { 'choir.tools': { part: 'soprano' }, ...TRACKING };
 
   test('big thumbs: every button answers a tap anywhere in a 44px square, on every tab', async ({ page }) => {
-    await openOn(page, TUESDAY, { storage: EVERYTHING });
+    await openOn(page, TUESDAY);
     const small = await everyView(page, () => page.evaluate(SMALL,
-      'button, summary, a.yt, a.back, a.about-link, .week a, input[type="search"], label.track, [role="tab"]'));
+      'button, summary, a.yt, a.back, a.about-link, input[type="search"], [role="tab"]'));
     expect(small).toEqual([]);
   });
 
   test('readable on a phone: no words smaller than 14px, on every tab', async ({ page }) => {
-    await openOn(page, TUESDAY, { storage: EVERYTHING });
+    await openOn(page, TUESDAY);
     expect(await everyView(page, () => page.evaluate(TINY))).toEqual([]);
   });
 
   for (const scheme of ['dark', 'light']) {
     test(`weak eyes (${scheme}): every word stands out at least 4.5 to 1`, async ({ page }) => {
       await page.emulateMedia({ colorScheme: scheme });
-      await openOn(page, TUESDAY, { storage: EVERYTHING });
+      await openOn(page, TUESDAY);
       expect(await everyView(page, () => page.evaluate(FAINT))).toEqual([]);
     });
   }

@@ -1,7 +1,8 @@
-# Cantate — the songs of the coming Mass in the order they're sung, and tools for every voice
+# Cantate — the songs of the coming Mass, in the order they're sung
 
 *Built December 2026 (board item AB#184), and reshaped for every singer the
-same month (AB#186). Words in **bold** are explained in
+same month (AB#186); pared down to just the songs and a metronome
+(AB#190, see "Just the songs" below). Words in **bold** are explained in
 [foundations.md](foundations.md).*
 
 ## What it is, in one sentence
@@ -9,8 +10,7 @@ same month (AB#186). Words in **bold** are explained in
 A page at `/choir/` for learning the songs sung at Mass: it opens on the
 coming Sunday and shows its songs in the order they're sung, each with its
 songbook number, plays each song's video slower or round and round on one
-hard phrase, and has a metronome, and a warm-up and a held note for your
-voice.
+hard phrase, and has a metronome.
 
 ## Its name
 
@@ -72,13 +72,6 @@ is the Final); a moment it doesn't know keeps its place after the one written
 before it. Under the board, one line names the Mass setting the parts come
 from, with a link to all of it on YouTube.
 
-**What's new.** A song is "New" on the first Sunday it's sung. Sung again a
-week later, it's one you know.
-
-**To confirm.** When a Sunday has open questions (a number on the list that
-doesn't match the sheet), a small "2 to confirm ›" button sits by the date.
-A tap shows the questions; the songs they're about say "To confirm" too.
-
 **Other Sundays** fold away under the board: the next Sunday, then "Past
 Sundays". Their songs are drawn only when a fold is first opened, so a long
 season doesn't slow the page down.
@@ -91,17 +84,6 @@ take that colour, in a shade checked to be easy to read in light and dark
 mode. The season comes from the site's own API, which answers only the live
 site, so on a preview or a test copy the page stays gold.
 
-**Keeping track, if you want to** (**opt-in**). At the foot of the Sunday
-tab, one switch: "Keep track of my practice". Off, the page is just the
-songs. On, each song gets a circle to tick when practiced, and "My notes";
-and one line under the date counts them: "Practiced 4 of 11 · next: Jesus,
-Come to Us". The next song is the first one not yet ticked, the new songs
-first. A phone that already has ticks or notes starts with it on, so nothing
-anyone kept disappears; switching it off only hides them. The ticks and
-notes are kept in **browser storage** on that phone only. If the phone
-refuses storage, the page keeps them for that visit, and forgets them when
-it's closed.
-
 **Videos that load only when you tap.** Each video is a plain "Play the
 video" button until it's tapped (**load on tap**). Only then does the page
 fetch YouTube's player and show the video in a frame (**embedding**), from
@@ -109,33 +91,12 @@ YouTube's privacy-enhanced address. Under it: 0.5×, 0.75× and 1× speed;
 **Set A** and **Set B** around a hard phrase, and **Loop** to sing it again
 and again; and Restart. If a video's owner doesn't allow it to play on other
 sites, the player gives way to an "Open in YouTube" button, and that link is
-always there under every video too. Where a link was missing or wrong,
-Claude found one, and the song says "Found by Claude, confirm at rehearsal".
-
-**Your voice.** The Voice tab has a warm-up and a held note. They work at
-once, before you choose anything, starting on C3, in the middle: most men
-sing them as they sound, most women an octave higher. Choose soprano, alto,
-tenor or bass, and the phone remembers it and moves them to your range, the
-way a hymnbook might print one tune in four keys:
-
-| Part | Warm-up starts on | and climbs to |
-|---|---|---|
-| Soprano | C4 (middle C) | F4 |
-| Alto | G3 | C4 |
-| Tenor | C3 | F3 |
-| Bass | A2 | D3 |
-
-A short guide, "Finding your part", says which part usually sings what, and
-which notes on the page are yours.
+always there under every video too.
 
 **A metronome that keeps perfect time.** Clicks are booked a moment ahead on
 the sound engine's own clock (**booking ahead**), so they never wobble, with
 the first beat of each bar higher. Tap tempo sets the speed from your taps.
-The warm-up sings 1-2-3-4-5-4-3-2-1, a half step higher each round, then back
-down. The held note plays one note for as long as you like. Phone speakers
-are weak on low notes, so both use a buzzy tone whose higher overtones let
-your ear hear the low note anyway; headphones are better, above all for
-tenors and basses. The screen stays on while they play (**wake lock**).
+The screen stays on while it plays (**wake lock**).
 
 **On the home screen.** "Add to Home Screen" gives it a gold icon and opens it
 full-screen like an app (**home-screen app**), named Cantate. It follows the
@@ -199,6 +160,22 @@ The site's **content security policy** also had to change, for this page
 only: YouTube's player script and its frames are on Cantate's guest list and
 on no other page's (**rules for one path**).
 
+## A sooner play button (December 2026, AB#190)
+
+Tapping "Play the video" set off two downloads from YouTube: a small helper
+script (the IFrame API, which lets the page work the speed and loop buttons)
+and the video's frame (the heavy part: YouTube's own player, about 1 MB). The
+page waited for the first to arrive before starting the second, like waiting
+for the kettle to boil before getting the cups out. Now both start at the tap
+(**side by side**, or *in parallel*), and the script takes hold of the frame
+whenever it arrives. Measured on the live page: 1.5 → 1.35 s to the song on a
+computer, 2.8 → 2.55 s on a simulated phone.
+
+On an iPhone the song still waits for a tap on YouTube's red button. That's
+Apple's rule, not the page's: a video with sound may only start from a tap on
+the video itself (**autoplay policy**). Asking YouTube to start by itself was
+tried and refused. The red button now just appears sooner.
+
 ## How it's checked
 
 `tests/choir.spec.js` sets the phone's calendar by hand (**fake clock**) and
@@ -210,21 +187,17 @@ reaches either. It checks that:
   credits, numbers and IDs is kept;
 - the page opens on the right Sunday on a Tuesday, on the Sunday itself, the
   Monday after, and after the last Sunday in the list;
-- the board comes out in the order of the Mass, with the right numbers, "New"
-  tags, "and"/"or", and "To confirm" marks, even when a list calls the
-  moments by other names;
-- "2 to confirm" opens and closes the questions, and a Sunday without
-  questions has no button;
+- the board comes out in the order of the Mass, with the right numbers and
+  "and"/"or", even when a list calls the moments by other names;
+- no "New" tags and no "to confirm" questions show, though the song list
+  still keeps its questions;
 - the next and past Sundays fold away, and their songs are drawn when opened;
-- the four tabs show one at a time, the address remembers the tab without
+- the two tabs show one at a time, the address remembers the tab without
   adding Back steps, old addresses still work, and the arrow keys move
   between them;
 - a song opens in place and folds again; an address naming a song opens it;
 - the Songs tab's search finds a song by title, composer or number;
-- keeping track is off for a newcomer and on for a phone that already keeps
-  ticks; a choice made is remembered; ticks and notes are kept, every copy of
-  a song agrees, the "Practiced" line counts right and names the right next
-  song, and the page works when storage is refused;
+- the page works when the phone refuses storage;
 - nothing is asked of YouTube before a tap, and then speed, the loop, restart
   and "Open in YouTube" all work; a video stops when its tab or its song is
   put away;
@@ -236,9 +209,10 @@ reaches either. It checks that:
 - the metronome's clicks are exactly evenly spaced, with beat one accented;
   it keeps going beside a playing video and on every tab, and its settings
   open from the bar;
-- the warm-up works before a part is chosen; each part has its own range, the
-  choice is kept; leaving the Voice tab stops it;
-- the weekly plan, the Today box and "the director" are gone;
+- only the metronome is left of the practice tools;
+- the weekly plan, the Voice and Guide tabs, ticks and notes are gone, and no
+  word of a choir is left on the page, its About page or its home-screen
+  description;
 - About Cantate is reached from every tab, leads back, quotes its sources
   with links, and is easy to read;
 - Build is the one page that links to it, and its way back leads there;
@@ -282,6 +256,29 @@ A few smaller things came with it:
   every recording was looked up: the publisher's own (OCP) first, in the
   tune the songbook prints. The songbook's small print and OCP's video
   descriptions name the same composer, word for word.
+
+## Just the songs (December 2026, AB#190)
+
+Cantate is shared with one choir, but it lives on a public site. So the owner
+took off everything that spoke of a choir or worked like a rehearsal
+notebook, and kept what anyone learning the songs of Mass can use:
+
+- **Gone:** the Voice tab (pick your part, a warm-up, a held note) and the
+  Guide tab (how to practise, finding your part); the "New" tags; the
+  "to confirm" questions and marks; ticks and "My notes"; and every mention
+  of a choir or a rehearsal, on the page, its About page and its home-screen
+  description.
+- **Kept:** the Mass and Songs tabs, the videos with their speed and loop
+  buttons, and the metronome bar.
+- **Still in the song list, just not shown:** a Mass's open questions
+  (`flags`), so the weekly update can keep noting them for the owner.
+- **Still on phones that used them:** old ticks and notes stay in that
+  phone's storage, unread. Nothing was deleted from anyone's phone.
+
+The address is still `/choir/` for now, so links already shared keep
+working. Taking features away is a change like any other: the tests that
+checked the old tools were replaced by ones that check they're gone, and
+that no word of a choir creeps back (**regression test**).
 
 ## What it shows about software
 
