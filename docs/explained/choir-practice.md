@@ -199,6 +199,22 @@ The site's **content security policy** also had to change, for this page
 only: YouTube's player script and its frames are on Cantate's guest list and
 on no other page's (**rules for one path**).
 
+## A sooner play button (December 2026, AB#190)
+
+Tapping "Play the video" set off two downloads from YouTube: a small helper
+script (the IFrame API, which lets the page work the speed and loop buttons)
+and the video's frame (the heavy part: YouTube's own player, about 1 MB). The
+page waited for the first to arrive before starting the second, like waiting
+for the kettle to boil before getting the cups out. Now both start at the tap
+(**side by side**, or *in parallel*), and the script takes hold of the frame
+whenever it arrives. Measured on the live page: 1.5 → 1.35 s to the song on a
+computer, 2.8 → 2.55 s on a simulated phone.
+
+On an iPhone the song still waits for a tap on YouTube's red button. That's
+Apple's rule, not the page's: a video with sound may only start from a tap on
+the video itself (**autoplay policy**). Asking YouTube to start by itself was
+tried and refused. The red button now just appears sooner.
+
 ## How it's checked
 
 `tests/choir.spec.js` sets the phone's calendar by hand (**fake clock**) and

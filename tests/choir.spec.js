@@ -677,6 +677,29 @@ test.describe('videos', () => {
     await expect(song.locator('a.yt')).toBeVisible(); // "Open in YouTube" stays
   });
 
+  test('the video starts loading at the tap, without waiting for YouTube’s player script (AB#190)', async ({ page }) => {
+    const asked = await standInYouTube(page);
+    // Hold YouTube's player script back until the test lets it go.
+    let release;
+    const held = new Promise(r => { release = r; });
+    await page.route(/^https:\/\/www\.youtube\.com\/iframe_api/, async route => {
+      await held;
+      return route.fulfill({ status: 200, contentType: 'text/javascript', body: FAKE_YT });
+    });
+    await openOn(page, TUESDAY);
+    const song = await openSong(page, 'o-come-o-come-emmanuel');
+    await song.locator('[data-play]').click();
+    // The frame is already on its way while the script is still held back.
+    await expect(song.locator('iframe')).toHaveCount(1);
+    await expect.poll(() => asked.some(u => u.startsWith('https://www.youtube-nocookie.com/embed/7xtpJ4Q_Q-4'))).toBe(true);
+    await expect(song.locator('.pl-controls')).toBeHidden();
+    // Once the script arrives, it takes hold of that same frame.
+    release();
+    await expect(song.locator('.pl-controls')).toBeVisible();
+    await expect(song.locator('iframe')).toHaveCount(1);
+    expect(await page.evaluate(() => window.__yt.length === 1 && window.__yt[0].el.tagName)).toBe('IFRAME');
+  });
+
   test('speed, the A–B loop and restart drive the player', async ({ page }) => {
     await standInYouTube(page);
     await openOn(page, TUESDAY);
