@@ -1,6 +1,6 @@
-name: "Choir: add Sunday"
-description: The songs for one Sunday on choir practice (see choir/UPDATING.md).
-title: "Choir: add Sunday "
+name: "Choir: add a Mass"
+description: The songs for one Mass, a Sunday or a holy day, on Cantate (see choir/UPDATING.md).
+title: "Choir: add a Mass "
 labels: ["choir"]
 body:
   - type: markdown
@@ -14,14 +14,14 @@ body:
     id: date
     attributes:
       label: Date
-      description: The Sunday's date, as YYYY-MM-DD.
+      description: The Mass's date, as YYYY-MM-DD. A holy day in the week is a Mass of its own.
       placeholder: "2026-12-27"
     validations:
       required: true
   - type: input
     id: name
     attributes:
-      label: Sunday name
+      label: The Mass's name
       placeholder: "The Holy Family"
     validations:
       required: true
@@ -31,7 +31,8 @@ body:
       label: Song list
       description: |
         As the director sent it: each song's moment, title, number and link.
-        Whole links are fine; only the video's ID is kept. The Responsorial
+        Whole links are fine; only the video's ID is kept. No links? Leave them
+        out, and the right recordings are looked up from the songbook numbers. The Responsorial
         Psalm, the Gospel Alleluia, the Our Father and keyboard-book numbers are
         left out anyway.
       placeholder: |

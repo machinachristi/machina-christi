@@ -3,8 +3,9 @@
   "songbook": "English Missal Songbook 2021–2023",
   "songs": [
     { "id": "heritage-kyrie", "title": "Lord, Have Mercy (Kyrie)", "credit": "Owen Alstott (Heritage Mass)", "songbookNo": 461, "videoIds": ["YX6cZ8uEP6A"], "source": "director" },
-    { "id": "heritage-holy", "title": "Holy, Holy, Holy", "credit": "Owen Alstott (Heritage Mass)", "songbookNo": 463, "videoIds": ["bpOijjJz8fs"], "source": "found", "note": "The link on the Advent list plays the Gloria; this video is the Holy from the same Heritage Mass playlist." },
-    { "id": "heritage-we-proclaim", "title": "We Proclaim Your Death", "credit": "Owen Alstott (Heritage Mass)", "songbookNo": 464, "videoIds": ["_R7JFf9u2Cs"], "source": "found", "note": "No link on the list; this video is from the same Heritage Mass playlist." },
+    { "id": "heritage-gloria", "title": "Glory to God", "credit": "Owen Alstott (Heritage Mass)", "songbookNo": 462, "videoIds": ["lLnBHqogu-4"], "source": "found" },
+    { "id": "heritage-holy", "title": "Holy, Holy, Holy", "credit": "Owen Alstott (Heritage Mass)", "songbookNo": 463, "videoIds": ["bpOijjJz8fs"], "source": "found" },
+    { "id": "heritage-we-proclaim", "title": "We Proclaim Your Death", "credit": "Owen Alstott (Heritage Mass)", "songbookNo": 464, "videoIds": ["_R7JFf9u2Cs"], "source": "found" },
     { "id": "heritage-when-we-eat", "title": "When We Eat This Bread", "credit": "Owen Alstott (Heritage Mass)", "songbookNo": 465, "videoIds": ["TzfSJareO1c"], "source": "director" },
     { "id": "heritage-amen", "title": "Amen", "credit": "Owen Alstott (Heritage Mass)", "songbookNo": 467, "videoIds": ["WlTCn9ZKEzg"], "source": "director" },
     { "id": "heritage-lamb-of-god", "title": "Lamb of God", "credit": "Owen Alstott (Heritage Mass)", "songbookNo": 468, "videoIds": ["2yeZUK-PW2Q"], "source": "director" },
@@ -25,13 +26,40 @@
     { "id": "o-word-of-god", "title": "O Word of God", "credit": "Ricky Manalo, CSP", "songbookNo": 328, "videoIds": ["yo-FjqZo7hY"], "source": "director" },
     { "id": "come-thou-long-expected-jesus", "title": "Come, Thou Long-Expected Jesus", "credit": "Tune: Stuttgart", "songbookNo": 43, "videoIds": ["f8CI3uE1AOg"], "source": "director" },
     { "id": "the-angel-gabriel", "title": "The Angel Gabriel from Heaven Came", "credit": "Tune: Gabriel’s Message", "songbookNo": 32, "videoIds": ["CSiEeFhXsLQ"], "source": "director" },
-    { "id": "waiting-in-silence", "title": "Waiting in Silence", "credit": "Carey Landry", "songbookNo": 31, "videoIds": ["ajwzC0JbYnE"], "source": "director" }
+    { "id": "waiting-in-silence", "title": "Waiting in Silence", "credit": "Carey Landry", "songbookNo": 31, "videoIds": ["ajwzC0JbYnE"], "source": "director" },
+
+    { "id": "joyful-heart-kyrie", "title": "Lord, Have Mercy (Kyrie)", "credit": "Steve Angrisano & Tom Tomaszek (Mass of a Joyful Heart)", "songbookNo": 453, "videoIds": ["ck5W5aNKmxk"], "source": "found" },
+    { "id": "joyful-heart-gloria", "title": "Glory to God", "credit": "Steve Angrisano & Tom Tomaszek (Mass of a Joyful Heart)", "songbookNo": 454, "videoIds": ["o1todXmFEZo"], "source": "found" },
+    { "id": "joyful-heart-holy", "title": "Holy, Holy, Holy", "credit": "Steve Angrisano & Tom Tomaszek (Mass of a Joyful Heart)", "songbookNo": 456, "videoIds": ["B2w24fbCsaw"], "source": "found" },
+    { "id": "joyful-heart-we-proclaim", "title": "We Proclaim Your Death", "credit": "Steve Angrisano & Tom Tomaszek (Mass of a Joyful Heart)", "songbookNo": 457, "videoIds": ["TSi19CcK_vM"], "source": "found" },
+    { "id": "joyful-heart-amen", "title": "Amen", "credit": "Steve Angrisano & Tom Tomaszek (Mass of a Joyful Heart)", "songbookNo": 459, "videoIds": ["cg3Ou0eti4A"], "source": "found" },
+    { "id": "joyful-heart-lamb-of-god", "title": "Lamb of God", "credit": "Steve Angrisano & Tom Tomaszek (Mass of a Joyful Heart)", "songbookNo": 460, "videoIds": ["82DiDz7yeqU"], "source": "found" },
+
+    { "id": "wake-from-your-sleep", "title": "Wake from Your Sleep", "credit": "Dan Schutte", "songbookNo": 65, "videoIds": ["YrfbmBUTLX8"], "source": "found" },
+    { "id": "silent-night", "title": "Silent Night", "credit": "Tune: Stille Nacht", "songbookNo": 51, "videoIds": ["GHXDvtAt3q8"], "source": "found" },
+    { "id": "angels-we-have-heard-on-high", "title": "Angels We Have Heard on High", "credit": "Tune: Gloria", "songbookNo": 53, "videoIds": ["UDUj6EZDaB0"], "source": "found" },
+    { "id": "o-come-all-ye-faithful", "title": "O Come, All Ye Faithful", "credit": "Tune: Adeste Fideles", "songbookNo": 56, "videoIds": ["bgypeGHcnw8"], "source": "found" },
+    { "id": "it-came-upon-the-midnight-clear", "title": "It Came upon the Midnight Clear", "credit": "Tune: Carol", "songbookNo": 60, "videoIds": ["dEZCKsHgYYI"], "source": "found" },
+    { "id": "o-little-town-of-bethlehem", "title": "O Little Town of Bethlehem", "credit": "Tune: St. Louis", "songbookNo": 62, "videoIds": ["Eq1Sudm49sk"], "source": "found" },
+    { "id": "joy-to-the-world", "title": "Joy to the World", "credit": "Tune: Antioch", "songbookNo": 59, "videoIds": ["Yt1AAqLN4ZQ"], "source": "found" },
+    { "id": "hark-the-herald-angels-sing", "title": "Hark! the Herald Angels Sing", "credit": "Tune: Mendelssohn", "songbookNo": 55, "videoIds": ["JdOkdAT9UOo"], "source": "found" },
+    { "id": "what-child-is-this", "title": "What Child Is This", "credit": "Tune: Greensleeves", "songbookNo": 70, "videoIds": ["cr3W8I20JMY"], "source": "found" },
+    { "id": "god-rest-ye-merry-gentlemen", "title": "God Rest Ye Merry, Gentlemen", "credit": "Tune: God Rest You Merry", "songbookNo": 58, "videoIds": ["yh9d3g_bKzI"], "source": "found" },
+    { "id": "good-christian-friends-rejoice", "title": "Good Christian Friends, Rejoice", "credit": "Tune: In Dulci Jubilo", "songbookNo": 61, "videoIds": ["-bVYFvgcRv8"], "source": "found" },
+    { "id": "once-in-royal-davids-city", "title": "Once in Royal David’s City", "credit": "Tune: Irby", "songbookNo": 68, "videoIds": ["emHj4QtmWms"], "source": "found" },
+    { "id": "away-in-a-manger", "title": "Away in a Manger", "credit": "Tune: Mueller", "songbookNo": 64, "videoIds": ["1-p3k3Su0j0"], "source": "found" },
+    { "id": "taste-and-see", "title": "Taste and See", "credit": "Tom Kendzia", "songbookNo": 175, "videoIds": ["-gX1YwtD7Ws"], "source": "found" },
+    { "id": "go-tell-it-on-the-mountain", "title": "Go, Tell It on the Mountain", "credit": "Tune: Go Tell It (spiritual)", "songbookNo": 52, "videoIds": ["xWqH6ik9pok"], "source": "found" },
+    { "id": "on-this-day-o-beautiful-mother", "title": "On This Day, O Beautiful Mother", "credit": "Tune: Beautiful Mother", "songbookNo": 377, "videoIds": ["SkCFhJIaBmY"], "source": "found" },
+    { "id": "hail-mary-gentle-woman", "title": "Hail Mary: Gentle Woman", "credit": "Carey Landry", "songbookNo": 371, "videoIds": ["1JXBiadKKcw"], "source": "found" },
+    { "id": "one-love-released", "title": "One Love Released", "credit": "Bob Frenzel & Kevin Keil", "songbookNo": 184, "videoIds": ["iEUZZtxbtRQ"], "source": "found" },
+    { "id": "ave-maria-norbet", "title": "Ave Maria", "credit": "Gregory Norbet", "songbookNo": 380, "videoIds": ["sI670wUNcts"], "source": "found" }
   ],
   "massParts": [
     {
       "season": "Advent",
       "from": "2026-11-29",
-      "to": "2026-12-24",
+      "to": "2026-12-23",
       "setting": "Heritage Mass",
       "credit": "Owen Alstott",
       "note": "Advent: no Gloria.",
@@ -43,9 +71,25 @@
         { "moment": "Amen", "songIds": ["heritage-amen"] },
         { "moment": "Lamb of God", "songIds": ["heritage-lamb-of-god"] }
       ]
+    },
+    {
+      "season": "Christmas",
+      "from": "2026-12-24",
+      "to": "2027-01-01",
+      "setting": "Mass of a Joyful Heart",
+      "credit": "Steve Angrisano & Tom Tomaszek",
+      "note": "The Kyrie and the Gloria may be from this Mass or the Heritage Mass, so both are here.",
+      "parts": [
+        { "moment": "Kyrie", "songIds": ["joyful-heart-kyrie", "heritage-kyrie"], "join": "or" },
+        { "moment": "Gloria", "songIds": ["joyful-heart-gloria", "heritage-gloria"], "join": "or" },
+        { "moment": "Holy", "songIds": ["joyful-heart-holy"] },
+        { "moment": "Memorial Acclamation", "songIds": ["joyful-heart-we-proclaim"] },
+        { "moment": "Amen", "songIds": ["joyful-heart-amen"] },
+        { "moment": "Lamb of God", "songIds": ["joyful-heart-lamb-of-god"] }
+      ]
     }
   ],
-  "sundays": [
+  "masses": [
     {
       "date": "2026-11-29",
       "name": "1st Sunday of Advent",
@@ -76,8 +120,7 @@
         { "moment": "Final", "songIds": ["ready-the-way"] }
       ],
       "flags": [
-        "Memorial Acclamation: the Advent list says “When We Eat This Bread” (#465), but this week’s sheet says “We Proclaim Your Death” (#464). Which one?",
-        "Amen: the Advent list says #467, but this week’s sheet says #462 (in the book’s order #462 is probably the Gloria). Which number?"
+        "Memorial Acclamation: the Advent list says “When We Eat This Bread” (#465), but this week’s sheet says “We Proclaim Your Death” (#464). Which one?"
       ]
     },
     {
@@ -90,8 +133,57 @@
         { "moment": "Final", "songIds": ["waiting-in-silence"] }
       ],
       "flags": [
-        "Memorial Acclamation: the Advent list says “When We Eat This Bread” (#465), but this week’s sheet says “We Proclaim Your Death” (#464). Which one?",
-        "Amen: the Advent list says #467, but this week’s sheet says #462 (in the book’s order #462 is probably the Gloria). Which number?"
+        "Memorial Acclamation: the Advent list says “When We Eat This Bread” (#465), but this week’s sheet says “We Proclaim Your Death” (#464). Which one?"
+      ]
+    },
+    {
+      "date": "2026-12-24",
+      "name": "The Nativity of the Lord: Mass during the Night",
+      "colourOf": "2026-12-25",
+      "parts": [
+        { "moment": "Pre-Entrance", "songIds": ["wake-from-your-sleep"] },
+        { "moment": "Entrance", "songIds": ["silent-night"] },
+        { "moment": "Gloria", "songIds": ["angels-we-have-heard-on-high"], "join": "or" },
+        { "moment": "Offertory", "songIds": ["o-come-all-ye-faithful"] },
+        { "moment": "Communion", "songIds": ["it-came-upon-the-midnight-clear", "o-little-town-of-bethlehem"], "join": "and" },
+        { "moment": "Final", "songIds": ["joy-to-the-world"] }
+      ]
+    },
+    {
+      "date": "2026-12-25",
+      "name": "The Nativity of the Lord: Mass during the Day",
+      "parts": [
+        { "moment": "Entrance", "songIds": ["hark-the-herald-angels-sing"] },
+        { "moment": "Gloria", "songIds": ["angels-we-have-heard-on-high"], "join": "or" },
+        { "moment": "Offertory", "songIds": ["o-come-all-ye-faithful"] },
+        { "moment": "Communion", "songIds": ["o-little-town-of-bethlehem", "what-child-is-this"], "join": "and" },
+        { "moment": "Final", "songIds": ["joy-to-the-world", "god-rest-ye-merry-gentlemen"], "join": "or" }
+      ]
+    },
+    {
+      "date": "2026-12-27",
+      "name": "The Holy Family of Jesus, Mary and Joseph",
+      "parts": [
+        { "moment": "Entrance", "songIds": ["good-christian-friends-rejoice"] },
+        { "moment": "Offertory", "songIds": ["once-in-royal-davids-city"] },
+        { "moment": "Communion", "songIds": ["away-in-a-manger", "taste-and-see"], "join": "and" },
+        { "moment": "Final", "songIds": ["go-tell-it-on-the-mountain"] }
+      ],
+      "flags": [
+        "Memorial Acclamation: the sheet says “When We Eat This Bread”, but the songbook’s Mass of a Joyful Heart doesn’t have it; shown here is “We Proclaim Your Death” (#457), as at Christmas. Which one?"
+      ]
+    },
+    {
+      "date": "2027-01-01",
+      "name": "Mary, the Holy Mother of God",
+      "parts": [
+        { "moment": "Entrance", "songIds": ["on-this-day-o-beautiful-mother"] },
+        { "moment": "Offertory", "songIds": ["hail-mary-gentle-woman"] },
+        { "moment": "Communion", "songIds": ["one-love-released", "o-word-of-god"], "join": "or" },
+        { "moment": "Final", "songIds": ["ave-maria-norbet"] }
+      ],
+      "flags": [
+        "Memorial Acclamation: the sheet says “When We Eat This Bread”, but the songbook’s Mass of a Joyful Heart doesn’t have it; shown here is “We Proclaim Your Death” (#457), as at Christmas. Which one?"
       ]
     }
   ]
