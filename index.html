@@ -282,41 +282,37 @@
       text-wrap: balance;   /* two even lines, never one word left alone */
     }
 
-    /* "Pray today", beneath the gates: one prayer for the day of the week
-       (AB#143), standing where the "Tap a gate to enter" cue once stood. A
-       quiet framed line, not a banner; the weekday table is in the script. */
-    .today {
+    /* "Gospel", beneath the gates: the day's readings at USCCB in one tap
+       (AB#192), where "Pray today" stood before it. The same quiet framed
+       line, not a banner. USCCB's pages can't be shown inside this site
+       (they ask browsers not to be framed), so it opens them in a new tab. */
+    .gospel {
       text-align: center;
       padding: 0 20px;
       margin-top: 6px;
     }
-    .today a {
-      display: inline-block;
-      padding: 9px 18px;
+    .gospel a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45em;
+      min-height: 46px;
+      padding: 0 26px;
       border: 1px solid rgba(222, 190, 112, 0.38);
       border-radius: 14px;
       background: rgba(138, 170, 222, 0.07);
       color: rgba(232, 213, 163, 0.92);
       font-style: italic;
-      font-size: 15px;
-      letter-spacing: 0.03em;
+      font-size: 17px;
+      letter-spacing: 0.04em;
       text-decoration: none;
       transition: border-color 0.25s ease, background 0.25s ease;
     }
-    .today a:hover, .today a:focus-visible {
+    .gospel a:hover, .gospel a:focus-visible {
       border-color: rgba(222, 190, 112, 0.7);
       background: rgba(201, 162, 39, 0.1);
       outline: none;
     }
-    .today__label {
-      display: block;
-      margin-bottom: 3px;
-      font-style: normal;
-      font-size: 14px;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      color: rgba(232, 213, 163, 0.66);
-    }
+    .gospel__out { font-style: normal; font-size: 14px; color: rgba(232, 213, 163, 0.66); }
 
     /* With JS, gates away from the center rest dimmer and a step back;
        the centered one is awake. Without JS every gate stands fully lit. */
@@ -569,9 +565,10 @@
       </a>
     </div>
 
-    <!-- One prayer for the day of the week, chosen by the script below; without
-         the script it still opens the Our Father. -->
-    <p class="today"><a href="/pray/our-father.html" data-pray-today><span class="today__label">Pray today</span><span data-pray-today-name>The Our Father</span> &rsaquo;</a></p>
+    <!-- The day's readings at USCCB, one tap from the front door (AB#192).
+         The script below adds the visitor's own date; without it, USCCB's
+         own "today" page opens instead. -->
+    <p class="gospel"><a href="https://bible.usccb.org/daily-bible-reading" data-gospel target="_blank" rel="noopener" aria-label="Gospel: today's readings at USCCB, in a new tab">Gospel <span class="gospel__out" aria-hidden="true">&#8599;</span></a></p>
     <div class="waymarks"></div>
   </nav>
 
@@ -855,25 +852,25 @@
         setActive(nearest());
       });
 
-      /* ── Pray today ─────────────────────────────────────────
-         One prayer for each day of the week, after the old weekday
-         devotions (approved by the owner, AB#143). The visitor's own
-         calendar day; no server is asked. B2 may later follow the
-         Church's day instead. */
-      const PRAY_TODAY = [
-        ['mass', 'The Mass'],                          // Sunday, the Lord's day
-        ['glory-be', 'Glory Be'],                      // Monday, the Holy Trinity
-        ['angel-of-god', 'Angel of God'],              // Tuesday, the angels
-        ['our-father', 'The Our Father'],              // Wednesday
-        ['lord-i-am-not-worthy', 'Lord, I Am Not Worthy'], // Thursday, the Eucharist
-        ['o-blood-and-water', 'O Blood and Water'],    // Friday, the Passion
-        ['hail-mary', 'The Hail Mary'],                // Saturday, Our Lady
-      ];
-      const todayLink = document.querySelector('[data-pray-today]');
-      if (todayLink) {
-        const [id, name] = PRAY_TODAY[new Date().getDay()];
-        todayLink.href = '/pray/' + id + '.html';
-        todayLink.querySelector('[data-pray-today-name]').textContent = name;
+      /* ── Gospel ──────────────────────────────────────────────
+         Today's readings at USCCB (AB#192), by the visitor's own calendar
+         day, the same address Ordo builds; no server is asked. USCCB
+         posts its days ahead, so a morning in Thailand, still yesterday
+         in America, finds its own day. A page left open overnight and
+         come back to (pageshow, visibilitychange) or tapped picks up the
+         new day. */
+      const gospel = document.querySelector('[data-gospel]');
+      if (gospel) {
+        const two = n => String(n).padStart(2, '0');
+        const toToday = () => {
+          const d = new Date();
+          gospel.href = 'https://bible.usccb.org/bible/readings/' +
+            two(d.getMonth() + 1) + two(d.getDate()) + String(d.getFullYear()).slice(-2) + '.cfm';
+        };
+        toToday();
+        addEventListener('pageshow', toToday);
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) toToday(); });
+        gospel.addEventListener('click', toToday);
       }
 
       // Open on Wander, Eden's gate, the heart of the way, with Pray and Build

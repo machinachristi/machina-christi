@@ -78,30 +78,38 @@ test.describe('home page', () => {
     await expect(page.locator('.hero .tagline')).toHaveText('A little place to pray, to learn, and to wander');
   });
 
-  // Each weekday's "Pray today" opens a prayer that really exists, by its
-  // own name. 2026-11-15 was a Sunday; the clock is set to noon each day.
-  const WEEK = ['mass', 'glory-be', 'angel-of-god', 'our-father', 'lord-i-am-not-worthy', 'o-blood-and-water', 'hail-mary'];
-  for (const [day, id] of WEEK.entries()) {
-    test(`Pray today on weekday ${day} opens ${id}`, async ({ page, request }) => {
-      await page.clock.setFixedTime(new Date(2026, 10, 15 + day, 12));
-      await page.goto('/index.html');
-      const link = page.locator('[data-pray-today]');
-      await expect(link).toHaveAttribute('href', `/pray/${id}.html`);
-      const prayers = await (await request.get('/pray/prayers.json')).json();
-      const list = Array.isArray(prayers) ? prayers : prayers.prayers;
-      const prayer = list.find(p => p.id === id);
-      expect(prayer, `${id} is in pray/prayers.json`).toBeTruthy();
-      await expect(link).toContainText(prayer.title);
-      const box = await link.boundingBox();
-      expect(box.height).toBeGreaterThanOrEqual(44);
-    });
-  }
-
-  test('Pray today walks into the prayer', async ({ page }) => {
-    await page.clock.setFixedTime(new Date(2026, 10, 21, 12));   // a Saturday
+  // "Gospel" opens the day's readings at USCCB in one tap (AB#192), by the
+  // visitor's own day: a pretend date of 15 December 2026 at noon.
+  test('Gospel opens the day\'s readings at USCCB, in a new tab', async ({ page }) => {
+    await page.clock.setFixedTime(new Date(2026, 11, 15, 12));
     await page.goto('/index.html');
-    await page.locator('[data-pray-today]').click();
-    await page.waitForURL('**/pray/hail-mary.html');
+    const link = page.locator('[data-gospel]');
+    await expect(link).toHaveAttribute('href', 'https://bible.usccb.org/bible/readings/121526.cfm');
+    await expect(link).toHaveText(/^Gospel/);
+    await expect(link).toHaveAttribute('target', '_blank');
+    await expect(link).toHaveAttribute('rel', /noopener/);
+    const box = await link.boundingBox();
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    // "Pray today" has gone from the front door; the prayers are inside Pray.
+    await expect(page.locator('[data-pray-today]')).toHaveCount(0);
+  });
+
+  // A front door left open overnight: coming back to it the next morning
+  // points the button at the new day, not the day the page was opened.
+  test('Gospel follows the calendar when the page is come back to', async ({ page }) => {
+    await page.clock.setFixedTime(new Date(2026, 11, 31, 23, 50));
+    await page.goto('/index.html');
+    const link = page.locator('[data-gospel]');
+    await expect(link).toHaveAttribute('href', /123126\.cfm$/);
+    await page.clock.setFixedTime(new Date(2027, 0, 1, 6));
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await expect(link).toHaveAttribute('href', 'https://bible.usccb.org/bible/readings/010127.cfm');
+  });
+
+  // Without the page's script, USCCB's own "today" page still opens.
+  test('Gospel without the script still opens the readings', async ({ request }) => {
+    const html = await (await request.get('/index.html')).text();
+    expect(html).toMatch(/<a href="https:\/\/bible\.usccb\.org\/daily-bible-reading" data-gospel/);
   });
 
   test('a small phone (375×667) still sees the whole front door without scrolling', async ({ page }) => {
@@ -110,7 +118,7 @@ test.describe('home page', () => {
     await expect(page.locator('body')).toHaveClass(/lit/);
     const fit = await page.evaluate(() => ({
       scroll: document.documentElement.scrollHeight - innerHeight,
-      today: document.querySelector('.today a').getBoundingClientRect().bottom,
+      gospel: document.querySelector('[data-gospel]').getBoundingClientRect().bottom,
       dots: document.querySelector('.waymarks').getBoundingClientRect().bottom,
       card: document.querySelector('.portal.is-active').offsetWidth,   // its size, not mid-glow scale
     }));

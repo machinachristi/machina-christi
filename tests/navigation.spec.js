@@ -59,14 +59,6 @@ test.describe('back leads to the page you came from, by name', () => {
     await goBack(page, '**/ordo.html?date=2026-11-19');
   });
 
-  test('the front door\'s "Pray today" → back is the front door', async ({ page }) => {
-    await page.goto('/index.html');
-    await page.locator('[data-pray-today]').click();
-    await page.waitForURL('**/pray/**');
-    await expect(back(page)).toHaveText('‹ home');
-    await goBack(page, '**/index.html');
-  });
-
   test('Logos → About Logos → back is Logos', async ({ page }) => {
     await page.goto('/logos.html');
     await page.locator('a[href="about-logos.html"]').click();
