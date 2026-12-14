@@ -282,13 +282,14 @@ export async function createGarden(scene, rng) {
   // the eagle's crag with the hind's stair against it, the dove's stepped
   // rock, the conies' houses, and Jacob's stone. The walker goes round
   // these, not through. And (v50) the still pool's water, which is no
-  // circle: he walks round it, and up to its edge, but not into it.
+  // circle: flowers and the flock keep out of it, but he may wade in
+  // (it is marked `water`, and footing leaves it out).
   const solids = [
     { x: CRAG.x, z: CRAG.z, r: 4.6 },
     cleft.rock,
     ...rocks.state().houses.map(h => ({ x: h.x, z: h.z, r: 1.0 })),
     ladder.solid,
-    { x: POOL.x, z: POOL.z, r: POOL_MOST, reach: poolReach },
+    { x: POOL.x, z: POOL.z, r: POOL_MOST, reach: poolReach, water: true },
   ];
   // v28 (Isaiah 35:1-2): the ground blossoms wherever he walks, and sings
   // as it does. Nothing is placed at build time — it needs only the rock to

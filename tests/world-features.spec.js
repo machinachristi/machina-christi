@@ -2160,7 +2160,7 @@ test.describe('what Adam can do: the verse, the leaf, the pictures and the light
     expect(errors).toEqual([]);
   });
 
-  test('the still pool (v50, Psalm 107:35): through the river his hands stay empty; a tap on the pool takes him to its edge and there he takes up water; a tap on him, or anything else asked of him, and he lets it fall first', async ({ page }) => {
+  test('the still pool (v50, Psalm 107:35): through the river his hands stay empty; a tap on the pool takes him into its water and there he takes up water; a tap on him, or anything else asked of him, and he lets it fall first', async ({ page }) => {
     test.setTimeout(240000);
     const errors = watchPageErrors(page);
     await remember(page, ['dance', 'ground']);
@@ -2177,15 +2177,15 @@ test.describe('what Adam can do: the verse, the leaf, the pictures and the light
     await gardenTime(page, 3);
     expect((await water()).carrying).toBe(false);
 
-    // A tap on the pool's water, from where he starts: he goes to its edge
-    // and no further, and stood there takes up water.
+    // A tap on the pool's water, from where he starts: he wades right in
+    // (until the pool was opened to him, he stopped at its edge), and
+    // stood there in the water takes up water.
     await frame.evaluate(() => window.__world.teleport(0, -9.5, Math.PI));
     const pool = (await water()).pool;
     await frame.evaluate(p => window.__world.walkTo(p.x, p.z), pool);
     await expect.poll(async () => (await water()).carrying, { timeout: 60000 }).toBe(true);
     let w = await water();
-    expect(w.pool.from).toBeLessThan(0.9);
-    expect(w.pool.from).toBeGreaterThan(0.2);
+    expect(w.pool.from).toBe(0);
     expect(w.spilled).toBe(0);
 
     // With water in his hands, a tap on him: he lets it fall and dances.
