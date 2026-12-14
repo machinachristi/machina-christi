@@ -138,7 +138,9 @@ dialect of it.
 
 **Schema.** The layout of the cabinet: which drawers exist, what goes on each
 card, and how cards in different drawers point at each other (a feast day card
-points at the saint cards it celebrates).
+points at the saint cards it celebrates). A plain file has one too.
+*Here:* Cantate's `songs.json` said every Mass was on a Sunday, until Christmas
+brought holy days in the week and the schema had to change.
 
 **Migration.** A numbered, written-down change to the cabinet's layout or
 contents ("add a drawer for patron causes"). They're applied in order, each

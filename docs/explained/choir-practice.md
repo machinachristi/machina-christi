@@ -1,4 +1,4 @@
-# Cantate — the songs of Sunday Mass in the order they're sung, and tools for every voice
+# Cantate — the songs of the coming Mass in the order they're sung, and tools for every voice
 
 *Built December 2026 (board item AB#184), and reshaped for every singer the
 same month (AB#186). Words in **bold** are explained in
@@ -256,8 +256,39 @@ leave out names. A GitHub issue form, "Choir: add Sunday", collects the date,
 the Sunday's name and the song list in one place. Nothing about the weekly
 update changed in the redesign: the page reads the same file.
 
+## Every Mass, not only Sunday (Christmas 2026, AB#189)
+
+**In plain words:** Cantate used to think every Mass happens on a Sunday.
+Then Christmas came: Christmas night is a Thursday, Christmas Day a Friday,
+and Mary, Mother of God, on 1 January, another Friday. The song list is like
+a form the page fills in, and the form had a box that only took Sundays. So
+the form changed: each entry is now **a Mass**, on whatever day it falls, and
+the page opens on the first Mass from today on. The first tab now reads
+**Mass**.
+
+A few smaller things came with it:
+
+- **Christmas night wears Christmas white.** By the calendar, 24 December is
+  still Advent (violet), but the Mass during the Night belongs to Christmas.
+  An entry can say which day's colour it wears (`colourOf`).
+- **One moment, two Masses.** The Christmas sheet offers the Kyrie and the
+  Gloria from either Mass of a Joyful Heart or the Heritage Mass, and the
+  Gloria also from the carol "Angels We Have Heard on High". All three show,
+  joined by "or", and each says which Mass it is from.
+- **No more "Found by Claude" tag.** The song list is a working list: when a
+  link is wrong, it gets fixed. The data still records where each link came
+  from (`source`), for whoever updates it.
+- **The videos come from the publisher.** No links came with this list, so
+  every recording was looked up: the publisher's own (OCP) first, in the
+  tune the songbook prints. The songbook's small print and OCP's video
+  descriptions name the same composer, word for word.
+
 ## What it shows about software
 
+- **When the content changes shape, the page has to change too.** Most
+  weeks only the song list changes. Weekday holy days didn't fit the list's
+  rules (its **schema**), so the rules, the page and the tests changed
+  together, in one pull request.
 - **Separate the content from the page.** Every week only `songs.json`
   changes; the page that reads it doesn't. That's why a weekly update is
   small, safe and quick to check, and why the whole page could be redesigned

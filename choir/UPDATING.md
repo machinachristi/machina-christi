@@ -1,8 +1,12 @@
-# Choir practice: adding a week's songs
+# Cantate: adding a Mass's songs
 
-The page (`choir/index.html`) never changes week to week. A weekly update
-touches **one file**, `choir/songs.json`. The page reads it fresh on every
-visit, so a Sunday added in the morning shows that day.
+The page (`choir/index.html`) never changes week to week. An update touches
+**one file**, `choir/songs.json`. The page reads it fresh on every visit, so a
+Mass added in the morning shows that day.
+
+The page is built around **the Mass**: every Sunday, and every holy day that
+falls in the week (Christmas, Mary, Mother of God, and the like), is an entry
+of its own. The page opens on the first Mass from today on.
 
 Board: weekly updates belong to **AB#185** ("Choir: weekly songs"). Put
 `AB#185` in each update's PR description (not `Fixes`: the Issue stays open
@@ -10,8 +14,9 @@ all year).
 
 ## Where a week's list comes from
 
-The owner pastes the director's list, either in a chat or in a GitHub issue
-made with the **"Choir: add Sunday"** form (date, the Sunday's name, the list).
+The owner pastes the director's list, or a photo of it, either in a chat or in
+a GitHub issue made with the **"Choir: add a Mass"** form (date, the Mass's
+name, the list).
 
 **This repository is public: the code, the issues and the PRs.** So:
 
@@ -30,64 +35,113 @@ made with the **"Choir: add Sunday"** form (date, the Sunday's name, the list).
 Kept: titles, the composer or the tune's name, songbook numbers (the English
 Missal Songbook 2021–2023), and YouTube **video IDs**.
 
+Photos of songbook pages the owner sends are for finding the right recording
+only. They are never added to the repository or the site.
+
 Never kept:
 
 - words of songs (lyrics), or photos or scans of songbook pages;
 - names of people in the choir (the owner, the director, members), the parish,
   or the city: on the page, in the data, in commits, PRs or comments;
 - the Responsorial Psalm, the Gospel Alleluia (or Lenten acclamation), the
-  Our Father, or numbers from the keyboard book;
+  Our Father, or numbers from the keyboard book ("Keybrd Book" or "Acc #");
+- Mass times;
 - whole links: only the 11-character ID. Strip `&list=`, `&index=`, `?si=`
   and any stray spaces (`https://www.youtube.com/watch?v=7xtpJ4Q_Q-4&list=…`
   becomes `7xtpJ4Q_Q-4`).
 
 ## Step by step
 
-1. **Branch.** Per CLAUDE.md: a new branch (e.g. `choir/2026-12-27`), never `main`.
+1. **Branch.** Per CLAUDE.md: a new branch (e.g. `choir/2027-01-03`), never `main`.
 2. **Songs.** For each song on the list:
    - **Already in `songs`?** Match by songbook number and title, and reuse its
      `id`. Add the new video ID to its `videoIds` only if it's a different
      recording the director gave (it then shows as "version 2").
    - **New?** Add `{ "id", "title", "credit", "songbookNo", "videoIds", "source" }`.
+     Give the title as the songbook prints it.
      `id` is the title in lower case joined by dashes (`o-come-o-come-emmanuel`).
      `credit` is the composer (`"Bob Hurd"`) or, for a hymn, the tune
      (`"Tune: Winchester New"`).
-   - `source` is `"director"` when the video came with the list. If the link
-     was missing or turned out to be the wrong song and you found the right
-     one, use `"found"` and add a short `note` saying why. The page then tags
-     it "Found by Claude, confirm at rehearsal".
-3. **The Sunday.** Add to `sundays`, in date order:
+   - `source` is `"director"` when the video came with the list, `"found"`
+     when it was looked up. It's a record for us; the page doesn't show it.
+     The song list is a working list: when a link turns out wrong, fix it.
+3. **The Mass.** Add to `masses`, in date order:
    ```json
-   { "date": "2026-12-27", "name": "The Holy Family",
+   { "date": "2026-12-27", "name": "The Holy Family of Jesus, Mary and Joseph",
      "parts": [
        { "moment": "Entrance", "songIds": ["…"] },
        { "moment": "Communion", "songIds": ["…", "…"], "join": "and" }
      ] }
    ```
-   Moments in the order they're sung (Entrance, Offertory, Communion,
-   Final, or whatever the list names). Two songs for one moment need `"join"`:
-   `"and"` when both are sung, `"or"` when it's one or the other.
+   Moments in the order they're sung (Pre-Entrance, Entrance, Offertory,
+   Communion, Final, or whatever the list names). Two songs for one moment
+   need `"join"`: `"and"` when both are sung, `"or"` when it's one or the
+   other. A song a Mass offers instead of a season's Mass part ("or Angels We
+   Have Heard on High" for the Gloria) is a part with that moment and
+   `"join": "or"`; it shows after the season's.
+
+   A holy day in the week is a Mass like any other, on its own date. A Mass
+   said the evening before its day (Christmas, Mass during the Night, on the
+   24th) adds `"colourOf"`: the next day's date, so the page wears that day's
+   colour (white, not Advent violet).
 4. **Mass parts.** These are per season, in `massParts`, not per Sunday. When a
    new season's setting starts (Christmas, Ordinary Time, Lent, Easter), add a
    season with `from` and `to` dates that don't overlap the one before. The
-   Mass parts' songs live in `songs` like any other.
-5. **Anything unclear?** Add a short question to the Sunday's `flags` (it
+   Mass parts' songs live in `songs` like any other. When the list offers a
+   part from two Masses ("Kyrie" and a highlighted "Heritage" Kyrie), put both
+   in the season's part with `"join": "or"`; each line names its own Mass.
+
+   **Trust the numbers, then the setting.** Each setting has its own run of
+   numbers in the songbook's index (page 503):
+
+   | Setting | Composer | Numbers |
+   |---|---|---|
+   | Mass of Christ the Savior | Dan Schutte | 443–452 |
+   | Mass of a Joyful Heart | Steve Angrisano & Tom Tomaszek | 453–460 |
+   | Heritage Mass | Owen Alstott | 461–468 |
+   | Mass of Light from Light | Manoling Francisco | 469–479 |
+   | Belmont Mass | Christopher Walker | 480–488 |
+
+   If a list's numbers and its heading disagree, ask the owner which one is
+   right. At Christmas 2026 the heading was right.
+5. **Anything unclear?** Add a short question to the Mass's `flags` (it
    shows under "To confirm" on the page). Remove it once the owner answers.
-6. **Check every video.** Run:
+6. **Finding a video** (when the list has no link, or a wrong one):
+   - Look first in **Laudes' playlists for this songbook**: 58 YouTube
+     playlists arranged as the English Missal Songbook 2021–2023 presents its
+     songs, by season (Advent, Christmas, Holy Family, Lent, Easter…), by
+     theme, and by each Mass setting. They give no songbook numbers, so still
+     check the number and the tune. The list of all 58:
+     https://laudes.org/playlist-thanh-ca-tu-english-missal-songbook-tren-youtube/
+     A playlist's first 15 videos can be read without a browser:
+     `https://www.youtube.com/feeds/videos.xml?playlist_id=<id>`. At
+     Christmas 2026 their picks agreed with the songs and tunes chosen here.
+   - First choice: **the publisher's own recording.** For this songbook that
+     is mostly OCP. Look for the **OCP Worship Resources** channel (titles name
+     the tune: "Silent Night (STILLE NACHT)"), then OCP's studio uploads
+     ("Provided to YouTube by … ℗ OCP", on channels named after the composer
+     or "OCP Session Choir").
+   - It should be clear for one person to sing along with: no choir
+     arrangements, no single-part practice tracks.
+   - **Match the tune.** Some hymns have two tunes. The songbook prints the
+     tune's name at the top right ("ST. LOUIS", "CAROL") and the composer in
+     the small print; OCP's titles and descriptions name the same.
+
+7. **Check every video.** Run:
    ```
    node scripts/check-choir-videos.mjs
    ```
    Every line must say ✓. Then **read the titles**: a link can work and still
    be the wrong song. To check links before adding them, pass them:
    `node scripts/check-choir-videos.mjs "<link>" "<link>"`.
-7. **Test.**
+8. **Test.**
    ```
    npx playwright test -c tests/playwright.config.js tests/choir.spec.js
    ```
-   It fails on a date that isn't a Sunday, an unknown song id, a whole link
-   instead of an ID, a moment that should be left out, or a field that
-   isn't allowed.
-8. **PR.** Open it with an "In plain words" paragraph, the table from step 6,
+   It fails on a Mass named for a Sunday that isn't on one, an unknown song
+   id, a whole link instead of an ID, a moment that should be left out, or a
+   field that isn't allowed.
+9. **PR.** Open it with an "In plain words" paragraph, the table from step 6,
    anything flagged, and `AB#185`. Don't merge it yourself: the owner merges.
 
 ## The current open questions
@@ -97,7 +151,9 @@ Kept on the page as flags until the director confirms:
 - Memorial Acclamation for Advent: "When We Eat This Bread" (#465) on the
   Advent list, or "We Proclaim Your Death" (#464) on the 13 and 20 December
   sheets?
-- Amen: #467 on the Advent list, or #462 on the 13 and 20 December sheets
-  (#462 is probably the Gloria)?
-- Two videos were found rather than given: the Holy (#463, the list's link
-  plays the Gloria) and We Proclaim Your Death (#464, no link given).
+- Memorial Acclamation for 27 December and 1 January: the sheet says "When We
+  Eat This Bread", which Mass of a Joyful Heart has but the songbook doesn't
+  print; the page shows "We Proclaim Your Death" (#457).
+
+Answered: the Amen is #467. The songbook's index shows #462 is the Heritage
+Gloria, so "Amen #462" on the Advent sheets was a slip.

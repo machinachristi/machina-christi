@@ -8,7 +8,7 @@
   <meta name="color-scheme" content="dark light" />
   <meta name="theme-color" content="#0b0a08" media="(prefers-color-scheme: dark)" />
   <meta name="theme-color" content="#f6efdf" media="(prefers-color-scheme: light)" />
-  <meta name="description" content="Cantate: learn the songs of Sunday Mass, a few minutes at a time, in the order they’re sung, with a metronome and a warm-up for your voice." />
+  <meta name="description" content="Cantate: learn the songs of the coming Mass, a few minutes at a time, in the order they’re sung, with a metronome and a warm-up for your voice." />
   <!-- Opens like an app from the home screen. -->
   <link rel="manifest" href="/choir/manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="/choir/icon.svg" />
@@ -19,9 +19,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Cantate · Machina Christi</title>
   <script>
-    // The page wears the colour of the Sunday it prepares for, not today's:
+    // The page wears the colour of the Mass it prepares for, not today's:
     // season.js (below) follows <html data-season-date>. Until the songs are
-    // in, that's the coming Sunday (today, on a Sunday); then it's the Sunday
+    // in, that's the coming Sunday (today, on a Sunday); then it's the Mass
     // on show.
     (() => {
       const d = new Date();
@@ -48,7 +48,7 @@
       --press:     rgba(201, 162, 39, 0.2);
       --new:       #9fd08a;
       --found:     #f0b85a;
-      --glow:      rgba(201, 162, 39, 0.07);  /* the Sunday's colour replaces it, below */
+      --glow:      rgba(201, 162, 39, 0.07);  /* the Mass's colour replaces it, below */
       --season-ink: var(--gold);
       --shadow:    rgba(0, 0, 0, 0.45);
       --serif:     "Iowan Old Style", Palatino, "Palatino Linotype", "Book Antiqua", Georgia, serif;
@@ -141,7 +141,7 @@
     .subtitle { font-size: clamp(18px, 5vw, 21px); font-style: italic; color: var(--season-ink); }
     .subtitle::after { content: ""; display: block; width: 72px; height: 1px; margin: 10px 0 2px; background: linear-gradient(90deg, var(--line-strong), transparent); }
 
-    /* ── Tabs: Sunday · Songs · Voice · Guide (as on Logos) ─────── */
+    /* ── Tabs: Mass · Songs · Voice · Guide (as on Logos) ─────── */
     /* They stay pinned at the top, so any tab is one tap away. */
     .tabs-wrap { position: sticky; z-index: 8; top: env(safe-area-inset-top); margin: 8px -16px 0; padding: 8px 16px; background: var(--bg); }
     .tabs { display: flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 16px; background: var(--wash); }
@@ -153,7 +153,7 @@
     .tab[aria-selected="true"] { color: var(--gold); background: var(--press); border-color: var(--line-strong); }
     [role="tabpanel"] { padding-top: 12px; }
 
-    /* ── The Sunday ─────────────────────────────────────────────── */
+    /* ── The Mass ───────────────────────────────────────────────── */
     .sunday-name {
       font-weight: normal; font-size: clamp(26px, 7.2vw, 34px); line-height: 1.2; color: var(--gold);
       letter-spacing: normal; text-transform: none; margin: 4px 0 0; padding: 0; border: 0;
@@ -196,7 +196,7 @@
     .flags ul { padding-left: 1.1em; }
     .flags li + li { margin-top: 6px; }
 
-    /* Keeping track (when it's switched on): one line for the Sunday. */
+    /* Keeping track (when it's switched on): one line for the Mass. */
     .week {
       display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px;
       margin-top: 10px; padding: 10px 14px;
@@ -247,7 +247,7 @@
     .board-note { margin-top: 12px; font-size: 15px; color: var(--muted); }
     #mass-note .yt { font-size: 15px; }
 
-    /* ── Folding sections: other Sundays, the guide ─────────────── */
+    /* ── Folding sections: other Masses, the guide ─────────────── */
     details { border-bottom: 1px solid var(--line); }
     summary {
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -279,7 +279,7 @@
     .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
     .tag { display: inline-block; font-size: 14px; line-height: 1.5; padding: 0 9px; border-radius: 999px; border: 1px solid; vertical-align: 1px; }
     .tag.new { color: var(--new); }
-    .tag.found, .tag.confirm { color: var(--found); }
+    .tag.confirm { color: var(--found); }
     .item .note { font-size: 15px; color: var(--muted); font-style: italic; margin-bottom: 10px; }
 
     .videos { display: grid; gap: 10px; }
@@ -442,7 +442,7 @@
 
     <div class="tabs-wrap">
       <div class="tabs" role="tablist" aria-label="Cantate">
-        <button type="button" class="tab" role="tab" id="tab-sunday" data-tab="sunday" aria-controls="p-sunday" aria-selected="true">Sunday</button>
+        <button type="button" class="tab" role="tab" id="tab-sunday" data-tab="sunday" aria-controls="p-sunday" aria-selected="true">Mass</button>
         <button type="button" class="tab" role="tab" id="tab-songs" data-tab="songs" aria-controls="p-songs" aria-selected="false" tabindex="-1">Songs</button>
         <button type="button" class="tab" role="tab" id="tab-voice" data-tab="voice" aria-controls="p-voice" aria-selected="false" tabindex="-1">Voice</button>
         <button type="button" class="tab" role="tab" id="tab-guide" data-tab="guide" aria-controls="p-guide" aria-selected="false" tabindex="-1">Guide</button>
@@ -450,7 +450,7 @@
     </div>
 
     <main>
-      <!-- ── Sunday: the coming Sunday's songs, in the order they're sung ── -->
+      <!-- ── Mass: the coming Mass's songs, in the order they're sung ── -->
       <section id="p-sunday" role="tabpanel" aria-labelledby="tab-sunday">
         <h2 class="sunday-name" id="sunday-name">&hellip;</h2>
         <div class="sun-line">
@@ -460,7 +460,7 @@
         <p class="heads-up" id="heads-up" hidden></p>
         <div id="flags" hidden></div>
         <p class="week" id="week" hidden></p>
-        <ol class="board" id="board" aria-label="This Sunday’s songs, in the order they’re sung"><li class="notice">Loading&hellip;</li></ol>
+        <ol class="board" id="board" aria-label="This Mass’s songs, in the order they’re sung"><li class="notice">Loading&hellip;</li></ol>
         <div id="mass-note"></div>
         <div id="others"></div>
         <label class="track">
@@ -683,7 +683,7 @@
         renderWeek();
       });
 
-      // ── Tabs: Sunday · Songs · Voice · Guide ──────────────────────
+      // ── Tabs: Mass · Songs · Voice · Guide ───────────────────────
       // As on Logos: the address remembers the tab (#songs…) without adding
       // a step to the phone's Back button. Addresses from before the tabs
       // were renamed (#library, #warm-up) still open the right one.
@@ -736,7 +736,7 @@
         if (b) setOpen(b.closest('.item'), b.getAttribute('aria-expanded') !== 'true');
       });
 
-      // Open a song on the Sunday's board and bring it up, just under the tabs.
+      // Open a song on the Mass's board and bring it up, just under the tabs.
       function showSong(id) {
         const el = document.getElementById(`song-${id}`);
         if (!el) return;
@@ -757,7 +757,7 @@
         }
       });
 
-      // "2 to confirm": the Sunday's open questions, shown on a tap.
+      // "2 to confirm": the Mass's open questions, shown on a tap.
       $('confirm').addEventListener('click', () => {
         const open = $('confirm').getAttribute('aria-expanded') !== 'true';
         $('confirm').setAttribute('aria-expanded', String(open));
@@ -768,8 +768,8 @@
       let data = null;
       const songs = {};
       let sundays = [];
-      const sung = {};      // song id → the Sundays it's on, earliest first
-      let main = null;      // the Sunday on show
+      const sung = {};      // song id → the Masses it's in, earliest first
+      let main = null;      // the Mass on show
 
       const seasonFor = date => {
         const ps = data.massParts || [];
@@ -777,17 +777,19 @@
       };
       const songsOf = sunday => [...new Set(sunday.parts.flatMap(p => p.songIds))];
       const massIdsOf = season => (season ? [...new Set(season.parts.flatMap(p => p.songIds))] : []);
-      // New: not on any earlier Sunday.
+      // New: not on any earlier Mass.
       const isNew = (id, sunday) => (sung[id] || [])[0] === sunday.date;
 
       // ── The order of the Mass ─────────────────────────────────────
-      // A Sunday's list names its own songs (Entrance, Offertory, Communion,
+      // A Mass's list names its own songs (Entrance, Offertory, Communion,
       // Final); the season adds its Mass parts (Kyrie, Holy…). On the board
       // they're one list, in the order they're sung. A moment the page
-      // doesn't know keeps its place after the one written before it.
-      const ORDER = ['entrance', 'kyrie', 'gloria', 'offertory', 'holy', 'memorial acclamation', 'amen', 'lamb of god', 'communion', 'final'];
+      // doesn't know keeps its place after the one written before it. When a
+      // Mass names its own song for a moment the season fills too ("or Angels
+      // We Have Heard on High" for the Gloria), the season's come first.
+      const ORDER = ['pre-entrance', 'entrance', 'kyrie', 'gloria', 'offertory', 'holy', 'memorial acclamation', 'amen', 'lamb of god', 'communion', 'final'];
       const ALIAS = {
-        gathering: 'entrance', opening: 'entrance', processional: 'entrance', introit: 'entrance',
+        prelude: 'pre-entrance', 'before mass': 'pre-entrance', gathering: 'entrance', opening: 'entrance', processional: 'entrance', introit: 'entrance',
         'lord, have mercy': 'kyrie', 'lord have mercy': 'kyrie', 'glory to god': 'gloria',
         'preparation of the gifts': 'offertory', 'presentation of the gifts': 'offertory',
         sanctus: 'holy', 'mystery of faith': 'memorial acclamation', 'great amen': 'amen', 'agnus dei': 'lamb of god',
@@ -807,14 +809,18 @@
       function boardItems(sunday) {
         const season = seasonFor(sunday.date);
         const all = [...ranked(sunday.parts, 0), ...ranked(season ? season.parts : [], 1)]
-          .sort((a, b) => a.rank - b.rank || a.from - b.from || a.i - b.i);
+          .sort((a, b) => a.rank - b.rank || b.from - a.from || a.i - b.i);
         const seen = new Set();
         const items = [];
-        for (const { p, from } of all) {
+        let lastRank = null;
+        for (const { p, from, rank } of all) {
+          const after = rank === lastRank && items.length > 0;  // a second list for the same moment
+          lastRank = rank;
           p.songIds.forEach((id, k) => {
             if (seen.has(id) || !songs[id]) return;
             seen.add(id);
-            items.push({ id, moment: p.moment, mass: from === 1, join: k > 0 ? (p.join === 'or' ? 'or' : 'and') : null, flag: k === 0 && flagged(sunday, p.moment) });
+            const join = k > 0 || after ? (p.join === 'or' ? 'or' : 'and') : null;
+            items.push({ id, moment: p.moment, mass: from === 1, join, flag: k === 0 && !after && flagged(sunday, p.moment) });
           });
         }
         return { items, season };
@@ -825,8 +831,12 @@
         const s = songs[it.id];
         const said = it.mass && s.title.toLowerCase().includes(it.moment.toLowerCase());
         const moment = said ? '' : esc(it.moment);
+        // A season may offer a part from two Masses ("Kyrie … or the Heritage
+        // one"): each names its own Mass, from its credit's "(… Mass)".
+        const own = (s.credit.match(/\(([^()]*Mass[^()]*)\)\s*$/) || [])[1];
+        const who = it.mass && season ? esc(own || season.setting) : esc(s.credit);
+        if (it.join && !moment) return `<i>${it.join}</i> ${who}`;   // "or Heritage Mass"
         const lead = it.join ? `<i>${it.join}</i>${moment ? ` ${moment}` : ''}` : moment;
-        const who = it.mass && season ? esc(season.setting) : esc(s.credit);
         return [lead, who].filter(Boolean).join(' &middot; ');
       }
 
@@ -861,7 +871,6 @@
               <button type="button" class="ring" data-practiced aria-pressed="${m.practiced}" aria-label="Practiced: ${esc(s.title)}"><i>${TICK}</i></button>
             </div>
             <div class="inner" id="${panel}" hidden>
-              ${s.source === 'found' ? '<p class="tags"><span class="tag found">Found by Claude, confirm at rehearsal</span></p>' : ''}
               ${s.note ? `<p class="note">${esc(s.note)}</p>` : ''}
               <div class="videos">${videos}</div>
               <div class="mine">
@@ -879,15 +888,16 @@
       }
       const flagsBox = flags => `<div class="flags"><b>To confirm</b><ul>${flags.map(f => `<li>${esc(f)}</li>`).join('')}</ul></div>`;
 
-      // ── Which Sunday ──────────────────────────────────────────────
+      // ── Which Mass ────────────────────────────────────────────────
+      // The first Mass from today on: a Sunday, or a holy day in the week.
       function pickSunday() {
         const i = sundays.findIndex(s => s.date >= today);
         const next = addDays(today, (7 - dateOf(today).getDay()) % 7); // this coming Sunday (today, if Sunday)
         if (i === -1) {
-          return { sunday: sundays[sundays.length - 1] || null, note: `The songs for ${short(next)} aren’t in yet. Here is the last Sunday with songs.` };
+          return { sunday: sundays[sundays.length - 1] || null, note: `The songs for ${short(next)} aren’t in yet. Here is the last Mass with songs.` };
         }
         const s = sundays[i];
-        return { sunday: s, note: s.date > next ? `The songs for ${short(next)} aren’t in yet. Here is the next Sunday with songs.` : '' };
+        return { sunday: s, note: s.date > next ? `The songs for ${short(next)} aren’t in yet. Here is the next Mass with songs.` : '' };
       }
 
       // ── Keeping track: how far along, and what's next ─────────────
@@ -911,12 +921,14 @@
         $('songbook-credit').textContent = data.songbook ? `Numbers are from the ${data.songbook}.` : '';
         renderLibrary();
         if (!main) {
-          $('sunday-name').textContent = 'No Sundays yet';
+          $('sunday-name').textContent = 'No Masses yet';
           $('board').innerHTML = '<li class="notice">No songs have been added yet.</li>';
           return;
         }
-        // The colour of the Sunday on show (see the top of the page).
-        document.documentElement.dataset.seasonDate = main.date;
+        // The colour of the Mass on show (see the top of the page). The Mass
+        // during the Night of Christmas is said on the 24th, yet wears
+        // Christmas white: such a Mass names the day it belongs to.
+        document.documentElement.dataset.seasonDate = main.colourOf || main.date;
         $('sunday-name').textContent = main.name;
         $('sunday-date').textContent = long(main.date) + (main.date === today ? ' · today' : '');
         $('heads-up').hidden = !picked.note;
@@ -936,8 +948,8 @@
           <p class="board-note">Mass parts: ${esc(season.setting)}${season.credit ? ` (${esc(season.credit)})` : ''}.${season.note ? ` ${esc(season.note)}` : ''}</p>
           ${season.playlistId ? `<a class="yt" href="https://www.youtube.com/playlist?list=${encodeURIComponent(season.playlistId)}" target="_blank" rel="noopener">The whole ${esc(season.setting)} on YouTube &rsaquo;</a>` : ''}` : '';
 
-        // Other Sundays, folded: the ones still to come, then the past ones.
-        // A Sunday's songs are drawn the first time it's opened.
+        // Other Masses, folded: the ones still to come, then the past ones.
+        // A Mass's songs are drawn the first time it's opened.
         const ahead = sundays.filter(s => s.date > main.date);
         const past = sundays.filter(s => s.date < main.date).reverse();
         const foldOf = (s, label) => `
@@ -945,14 +957,14 @@
             <summary><span>${esc(s.name)}<small>${esc(label)}</small></span></summary>
             <div class="inner">${s.flags && s.flags.length ? flagsBox(s.flags) : ''}<ol class="board" data-board="${esc(s.date)}" aria-label="${esc(s.name)}"></ol></div>
           </details>`;
-        $('others').innerHTML = ahead.map((s, i) => foldOf(s, i === 0 ? `Next Sunday · ${short(s.date)}` : short(s.date))).join('') +
-          (past.length ? `<details class="past"><summary><span>Past Sundays<small>${past.length === 1 ? '1 Sunday' : `${past.length} Sundays`}</small></span></summary><div class="inner">${past.map(s => foldOf(s, short(s.date))).join('')}</div></details>` : '');
+        $('others').innerHTML = ahead.map((s, i) => foldOf(s, i === 0 ? `Next · ${short(s.date)}` : short(s.date))).join('') +
+          (past.length ? `<details class="past"><summary><span>Past Masses<small>${past.length === 1 ? '1 Mass' : `${past.length} Masses`}</small></span></summary><div class="inner">${past.map(s => foldOf(s, short(s.date))).join('')}</div></details>` : '');
         $('others').hidden = !(ahead.length || past.length);
 
         renderWeek();
       }
 
-      // A fold opened: draw its Sunday's songs (once). A fold closed: a
+      // A fold opened: draw its Mass's songs (once). A fold closed: a
       // video playing inside it stops.
       document.addEventListener('toggle', e => {
         const d = e.target;
@@ -971,15 +983,15 @@
       const fold = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’']/g, "'").toLowerCase();
       function renderLibrary() {
         const massOf = {};
-        for (const season of data.massParts || []) for (const id of massIdsOf(season)) massOf[id] = season;
+        for (const season of data.massParts || []) for (const id of massIdsOf(season)) (massOf[id] = massOf[id] || []).push(season.season);
         const ids = Object.keys(songs).sort((a, b) => songs[a].title.localeCompare(songs[b].title));
         $('library').innerHTML = ids.map(id => {
           const s = songs[id];
-          const season = massOf[id];
+          const seasons = massOf[id];
           const meta = [
             esc(s.credit),
-            season ? `Mass part in ${esc(season.season)}` : '',
-            sung[id] ? `Sundays: ${sung[id].map(day).join(', ')}` : '',
+            seasons ? `Mass part in ${esc([...new Set(seasons)].join(', '))}` : '',
+            sung[id] ? `Sung: ${sung[id].map(day).join(', ')}` : '',
           ].filter(Boolean).join(' &middot; ');
           const hay = fold(`${s.title} ${s.credit} ${s.songbookNo || ''} #${s.songbookNo || ''}`);
           return line(id, { meta, hay });
@@ -1185,13 +1197,13 @@
       // The address may name a tab (#songs, #voice, #guide, or an old name).
       const hashTab = Object.keys(TABS).find(k => TABS[k] && TABS[k] === location.hash) || OLD[location.hash];
       if (hashTab) selectTab(hashTab);
-      // Asked fresh each visit (no-cache): a Sunday added this morning shows at once.
+      // Asked fresh each visit (no-cache): a Mass added this morning shows at once.
       fetch('/choir/songs.json', { cache: 'no-cache' })
         .then(r => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
         .then(d => {
           data = d;
           for (const s of d.songs) songs[s.id] = s;
-          sundays = d.sundays.slice().sort((a, b) => (a.date < b.date ? -1 : 1));
+          sundays = d.masses.slice().sort((a, b) => (a.date < b.date ? -1 : 1));
           for (const s of sundays) for (const id of songsOf(s)) (sung[id] = sung[id] || []).push(s.date);
           ready(() => {
             render();
