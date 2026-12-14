@@ -107,6 +107,15 @@ Never kept:
 5. **Anything unclear?** Add a short question to the Mass's `flags` (it
    shows under "To confirm" on the page). Remove it once the owner answers.
 6. **Finding a video** (when the list has no link, or a wrong one):
+   - Look first in **Laudes' playlists for this songbook**: 58 YouTube
+     playlists arranged as the English Missal Songbook 2021–2023 presents its
+     songs, by season (Advent, Christmas, Holy Family, Lent, Easter…), by
+     theme, and by each Mass setting. They give no songbook numbers, so still
+     check the number and the tune. The list of all 58:
+     https://laudes.org/playlist-thanh-ca-tu-english-missal-songbook-tren-youtube/
+     A playlist's first 15 videos can be read without a browser:
+     `https://www.youtube.com/feeds/videos.xml?playlist_id=<id>`. At
+     Christmas 2026 their picks agreed with the songs and tunes chosen here.
    - First choice: **the publisher's own recording.** For this songbook that
      is mostly OCP. Look for the **OCP Worship Resources** channel (titles name
      the tune: "Silent Night (STILLE NACHT)"), then OCP's studio uploads
