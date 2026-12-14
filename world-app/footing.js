@@ -21,8 +21,8 @@
 //   itself is taken as a tap at its foot.
 //
 // No trees or creatures are solid: only rock, which nothing in the garden
-// ever moves — and (v50) the still pool, whose water he stands at the edge
-// of rather than walking into it. Its shore is no circle, so a solid may
+// ever moves. (In v50 the still pool was solid too; now he wades
+// into it, and main.js leaves it out.) A solid need not be a circle: it may
 // carry its own `reach(a)`, how far out its edge lies in each direction
 // round its middle (a = Math.atan2(dz, dx)), and its `r` is then only the
 // farthest of that: a step is kept out to the true edge, and a way is only

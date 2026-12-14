@@ -7,7 +7,7 @@
 
 import * as THREE from 'three';
 import { clamp, damp, shortestAngle, smoothstep, mergeGeos } from './util.js';
-import { riverEdgeDist } from './scenes/terrain.js';
+import { riverEdgeDist, poolEdgeDist, POOL_Y } from './scenes/terrain.js';
 
 // Two gaits, not a continuous speed (v25, Psalm 37:23): any input is the
 // steady walk, and only a clearly extended drag (or Shift) the quickened
@@ -274,8 +274,11 @@ export function createCharacter({ eve = false } = {}) {
     // Only in the water itself (wake.js's own test) — a dry hollow that
     // merely lies low used to slow him too, which read as his pace changing
     // for no reason on open grass (v25).
-    wading = heightAt(group.position.x, group.position.z) < -0.6
-      && riverEdgeDist(group.position.x, group.position.z) < 0.01;   // 0 on the water, give or take the seams between channels
+    const gx = group.position.x, gz = group.position.z, ground = heightAt(gx, gz);
+    wading = (ground < -0.6 && riverEdgeDist(gx, gz) < 0.01)   // 0 on the water, give or take the seams between channels
+      // …and the still pool, now he may walk into it: out where its bed
+      // lies more than a little under the water, not at the shallow brink.
+      || (poolEdgeDist(gx, gz) === 0 && ground < POOL_Y - 0.25);
     gait = mag > 0.001 ? (move.quick ? 'quick' : 'walk') : 'still';
     const pace = gait === 'quick' ? QUICK_SPEED : WALK_SPEED;
     const want = mag * pace * align * (wading ? 0.6 : 1);

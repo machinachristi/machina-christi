@@ -129,8 +129,9 @@ if (SCHEME === 'new') {
 }
 
 // The garden's rock is solid ground to go round, not through (v27) — see
-// footing.js. Both walkers keep to it.
-const footing = createFooting(garden.solids, garden.radius);
+// footing.js. Both walkers keep to it. The still pool is no rock: he wades
+// into it as he does the river, so it is left out here.
+const footing = createFooting(garden.solids.filter(s => !s.water), garden.radius);
 
 // Tap the ground and he walks there (v26, Proverbs 16:9) — see wayfinding.js.
 const wayfinding = createWayfinding(scene, camera, renderer.domElement, garden.heightAt, garden.radius, footing, garden.onDryBed);
