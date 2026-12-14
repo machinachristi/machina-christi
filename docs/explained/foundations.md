@@ -287,6 +287,20 @@ when Adam walks into the waymarker the Camino game is shown over the garden
 through another one. Camino is still its own page, which is why it also
 opens by itself at `/game.html`.
 
+**Who may frame a page (frame permission).** A site can tell browsers
+whether other sites may show its pages inside theirs, through a note sent
+with every page (`X-Frame-Options`, or `frame-ancestors` in its guest list).
+The browser obeys, and a frame of a page that says no stays empty. It is like
+a neighbour who asks that their window never be filmed: you may walk over and
+look, but not put their room on your television. Sites say no because of
+**clickjacking**: a bad page could lay a real page, made invisible, over a
+button of its own, so that a tap meant for "play" really lands on "send" or
+"buy" on the hidden page.
+*Here:* USCCB's readings pages say "only inside my own site", which is why
+the front door's **Gospel** button opens them in a new tab instead of showing
+them inside this site. This site says the same about itself
+(`frame-ancestors 'self'`).
+
 **The parts of a web address (`?` and `#`).** After the page's name, an
 address can carry two kinds of extra note. A `?` note (`world.html?controls=old`)
 travels to the server with the request, like writing on the outside of an
