@@ -1,4 +1,4 @@
-// Choir practice: the video player (choir/index.html).
+// Cantate: the video player (choir/index.html).
 //
 //   window.mcChoirPlayer.open(host, videoId, title) → put a player in `host`
 //   window.mcChoirPlayer.close()                     → take the player away

@@ -105,7 +105,7 @@ Never kept:
    If a list's numbers and its heading disagree, ask the owner which one is
    right. At Christmas 2026 the heading was right.
 5. **Anything unclear?** Add a short question to the Mass's `flags` (it
-   shows under "To confirm" on the page). Remove it once the owner answers.
+   is kept for the owner; the page no longer shows it). Remove it once the owner answers.
 6. **Finding a video** (when the list has no link, or a wrong one):
    - Look first in **Laudes' playlists for this songbook**: 58 YouTube
      playlists arranged as the English Missal Songbook 2021–2023 presents its
