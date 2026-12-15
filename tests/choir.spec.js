@@ -178,13 +178,14 @@ test.describe('the song data', () => {
   ]);
 
   test('every song is well formed, with video IDs only', () => {
-    const KEYS = ['id', 'title', 'credit', 'songbookNo', 'videoIds', 'source', 'note'];
+    const KEYS = ['id', 'title', 'credit', 'songbookNo', 'keyboardNo', 'videoIds', 'source', 'note'];
     expect(songIds.size).toBe(DATA.songs.length); // no id twice
     for (const s of DATA.songs) {
       expect(Object.keys(s).filter(k => !KEYS.includes(k)), `${s.id}: unknown fields`).toEqual([]);
       expect(s.id, 'ids are lower-case words joined by dashes').toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
       expect(s.title && s.credit, `${s.id}: needs a title and a credit`).toBeTruthy();
       if ('songbookNo' in s) expect(Number.isInteger(s.songbookNo) && s.songbookNo > 0, `${s.id}: songbook number`).toBe(true);
+      if ('keyboardNo' in s) expect(Number.isInteger(s.keyboardNo) && s.keyboardNo > 0, `${s.id}: keyboard book number`).toBe(true);
       expect(['director', 'found']).toContain(s.source);
       expect(Array.isArray(s.videoIds)).toBe(true);
       // An 11-character YouTube ID, never a whole link (no &list=, no spaces).
@@ -505,6 +506,33 @@ test.describe('tabs and folds', () => {
     await expect(page.locator('#library [data-song="behold-the-lamb"] .meta')).toHaveText('Martin Willett · Sung: Dec 6, Dec 20');
     await expect(page.locator('#library [data-song="heritage-amen"] .meta')).toHaveText('Owen Alstott (Heritage Mass) · Mass part in Advent');
     await expect(page.locator('#library [data-song="heritage-kyrie"] .meta')).toHaveText('Owen Alstott (Heritage Mass) · Mass part in Advent, Christmas');
+  });
+
+  test('the keyboard book number sits under the songbook number, and search finds it (AB#194)', async ({ page }) => {
+    // O Little Town of Bethlehem is #62 in the songbook and 258 in the keyboard book;
+    // Behold the Lamb is #176 in the songbook and 62 in the keyboard book.
+    const town = DATA.songs.find(s => s.id === 'o-little-town-of-bethlehem');
+    const lamb = DATA.songs.find(s => s.id === 'behold-the-lamb');
+    expect([town.songbookNo, town.keyboardNo, lamb.keyboardNo]).toEqual([62, 258, 62]);
+    await openOn(page, TUESDAY);
+    await tab(page, 'Songs').click();
+    const row = id => page.locator(`#library [data-song="${id}"]`);
+    await expect(row(town.id).locator('.num')).toHaveText('62Acc 258');
+    await expect(row(town.id).locator('.num .acc')).toHaveAttribute('title', 'Keyboard book');
+    // A song with no keyboard number shows only its songbook number.
+    const bare = DATA.songs.find(s => s.songbookNo && !s.keyboardNo);
+    if (bare) await expect(row(bare.id).locator('.num .acc')).toHaveCount(0);
+    // "#62" is the songbook's 62, never a keyboard book 62.
+    await page.locator('#search').fill('#62');
+    await expect(row(town.id)).toBeVisible();
+    await expect(row(lamb.id)).toBeHidden();
+    // "acc 258", "Acc #258" (as the songbook prints it) and "keyboard 258" find the keyboard book's 258.
+    for (const q of ['acc 258', 'Acc #258', 'keyboard 258']) {
+      await page.locator('#search').fill(q);
+      await expect(row(town.id), q).toBeVisible();
+    }
+    await page.locator('#search').fill('acc 62');
+    await expect(row(lamb.id)).toBeVisible();
   });
 
   test('gone: the weekly plan, the Voice and Guide tabs, ticks and notes, and any word of a choir (AB#190)', async ({ page }) => {

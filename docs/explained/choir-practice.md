@@ -280,6 +280,32 @@ working. Taking features away is a change like any other: the tests that
 checked the old tools were replaced by ones that check they're gone, and
 that no word of a choir creeps back (**regression test**).
 
+## Two books, one song (December 2026, AB#194)
+
+The singers hold the songbook. Whoever plays the keyboard holds a different
+book, with the same songs under different numbers. The weekly sheets give
+both numbers, and the owner was asked to show the keyboard book's too.
+
+- **Where it sits:** small, under the gold songbook number, as
+  "Acc 258". That copies the songbook itself, which prints "Acc #258" in
+  small type under each song's own number. Someone with the book sees the
+  same thing on the page.
+- **Where it comes from:** the sheets' "Keybrd Book Number" column. When the
+  sheet and the printed songbook disagree, the songbook wins: the Christmas
+  sheet said 183 for It Came upon the Midnight Clear, and the book prints 193.
+- **Finding a song by it:** on the Songs tab, "acc 258", "Acc #258" or
+  "keyboard 258" all find O Little Town of Bethlehem. "#62" still means only
+  the songbook's 62, never the keyboard book's 62, which is a different song
+  (a **namespace**: which book a number belongs to).
+- **Not every song has one yet.** Three Heritage Mass parts (When We Eat This
+  Bread, Amen, Lamb of God) haven't been on a sheet under their own numbers.
+  Until they are, they show only the songbook number.
+
+The song list grew one new box per song (`keyboardNo`). The test that checks
+every song's boxes had to learn the new one, or it would have rejected the
+list: a small **schema** change, made in the data, the page, the test and
+the weekly guide together.
+
 ## What it shows about software
 
 - **When the content changes shape, the page has to change too.** Most
