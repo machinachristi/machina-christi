@@ -105,7 +105,7 @@ Never kept:
    |---|---|---|---|
    | Mass of Christ the Savior | Dan Schutte | 443–452 | 451–460 |
    | Mass of a Joyful Heart | Steve Angrisano & Tom Tomaszek | 453–460 | 461–468 |
-   | Heritage Mass | Owen Alstott | 461–468 | 443–446 seen (Kyrie to We Proclaim) |
+   | Heritage Mass | Owen Alstott | 461–468 | 443–450 |
    | Mass of Light from Light | Manoling Francisco | 469–479 | |
    | Belmont Mass | Christopher Walker | 480–488 | |
 

@@ -297,9 +297,11 @@ both numbers, and the owner was asked to show the keyboard book's too.
   "keyboard 258" all find O Little Town of Bethlehem. "#62" still means only
   the songbook's 62, never the keyboard book's 62, which is a different song
   (a **namespace**: which book a number belongs to).
-- **Not every song has one yet.** Three Heritage Mass parts (When We Eat This
-  Bread, Amen, Lamb of God) haven't been on a sheet under their own numbers.
-  Until they are, they show only the songbook number.
+- **Every song has one.** The sheets gave most of them. The last three
+  (Heritage Mass: When We Eat This Bread, Amen, Lamb of God) came from
+  photos of the songbook's own pages, which also showed that Spirit and Grace
+  is #170, not #179 as first typed. A song added later without one just shows
+  its songbook number until a sheet gives it.
 
 The song list grew one new box per song (`keyboardNo`). The test that checks
 every song's boxes had to learn the new one, or it would have rejected the
