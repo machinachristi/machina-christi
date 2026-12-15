@@ -142,6 +142,16 @@ points at the saint cards it celebrates). A plain file has one too.
 *Here:* Cantate's `songs.json` said every Mass was on a Sunday, until Christmas
 brought holy days in the week and the schema had to change.
 
+**Namespace (which book a number belongs to).** The same name or number can
+mean different things in different places: hymn 62 in one book is not hymn
+62 in another. A namespace is the "which book" that goes with it, like a
+street name before a house number. Software labels its numbers and names
+with their namespace so two that look alike are never mixed up.
+*Here:* Cantate shows two numbers for each song. In the songbook, O Little
+Town of Bethlehem is 62. In the keyboard book it's 258, and *that* book's 62
+is a different song. So the keyboard number always carries its label, "Acc",
+and searching "#62" only ever means the songbook.
+
 **Migration.** A numbered, written-down change to the cabinet's layout or
 contents ("add a drawer for patron causes"). They're applied in order, each
 exactly once, and never edited afterwards — like entries in a ledger. That way

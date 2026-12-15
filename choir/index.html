@@ -189,6 +189,8 @@
     }
     .num { align-self: start; padding-top: 3px; font-size: 22px; line-height: 1.2; color: var(--gold); text-align: right; font-variant-numeric: lining-nums tabular-nums; }
     .num.none { color: var(--muted); }
+    /* Under it, the keyboard book's number, where the songbook prints it ("Acc #258"). */
+    .num .acc { display: block; margin-top: 2px; font-size: 14px; line-height: 1.3; color: var(--muted); white-space: nowrap; }
     .txt { min-width: 0; }
     .title { display: block; font-size: 18px; line-height: 1.25; color: var(--ink); }
     .item.open > .song-row .title { color: var(--gold); }
@@ -604,7 +606,7 @@
           <li class="item" data-song="${esc(id)}"${anchor ? ` id="song-${esc(id)}"` : ''}${hay ? ` data-hay="${esc(hay)}"` : ''}>
             <div class="song-row">
               <button type="button" class="line" aria-expanded="false" aria-controls="${panel}">
-                <span class="num${s.songbookNo ? '' : ' none'}">${s.songbookNo ? esc(s.songbookNo) : '&ndash;'}</span>
+                <span class="num${s.songbookNo ? '' : ' none'}">${s.songbookNo ? esc(s.songbookNo) : '&ndash;'}${s.keyboardNo ? `<span class="acc" title="Keyboard book">Acc ${esc(s.keyboardNo)}</span>` : ''}</span>
                 <span class="txt"><span class="title">${esc(s.title)}</span><span class="meta">${meta}</span></span>
                 <span class="chev" aria-hidden="true"></span>
               </button>
@@ -703,16 +705,19 @@
             seasons ? `Mass part in ${esc([...new Set(seasons)].join(', '))}` : '',
             sung[id] ? `Sung: ${sung[id].map(day).join(', ')}` : '',
           ].filter(Boolean).join(' &middot; ');
-          const hay = fold(`${s.title} ${s.credit} ${s.songbookNo || ''} #${s.songbookNo || ''}`);
+          const kb = s.keyboardNo ? ` acc ${s.keyboardNo} keyboard ${s.keyboardNo}` : '';
+          const hay = fold(`${s.title} ${s.credit} ${s.songbookNo || ''} #${s.songbookNo || ''}${kb}`);
           return line(id, { meta, hay });
         }).join('');
         filterLibrary();
       }
       function filterLibrary() {
-        const q = fold($('search').value.trim());
+        // "Acc #258", as the songbook prints it, means the keyboard book's 258.
+        const q = fold($('search').value.trim()).replace(/\b(acc|keyboard)\s*#/g, '$1 ');
         let shown = 0;
         for (const d of $('library').querySelectorAll('.item')) {
-          const hit = !q || q.split(/\s+/).every(w => d.dataset.hay.includes(w.replace(/^#/, '')));
+          // "#62" keeps its # so it finds only the songbook's 62, not a keyboard book 62.
+          const hit = !q || q.split(/\s+/).every(w => d.dataset.hay.includes(w));
           d.hidden = !hit;
           if (hit) shown++;
         }

@@ -1,6 +1,6 @@
 # Cantate: adding a Mass's songs
 
-The page (`choir/index.html`) never changes week to week. An update touches
+The page (`choir/index.html`) never changes from one update to the next. An update touches
 **one file**, `choir/songs.json`. The page reads it fresh on every visit, so a
 Mass added in the morning shows that day.
 
@@ -8,11 +8,16 @@ The page is built around **the Mass**: every Sunday, and every holy day that
 falls in the week (Christmas, Mary, Mother of God, and the like), is an entry
 of its own. The page opens on the first Mass from today on.
 
-Board: weekly updates belong to **AB#185** ("Choir: weekly songs"). Put
-`AB#185` in each update's PR description (not `Fixes`: the Issue stays open
-all year).
+**When.** Whenever a new sheet comes. The director's sheets usually cover a
+month of Masses at a time, so one update often adds four or five Masses at
+once; a busy season (Christmas, Holy Week) may bring extra sheets in between.
+The page opens on the next Mass by date, so a whole month can go in early.
 
-## Where a week's list comes from
+Board: song updates belong to **AB#185** ("Choir: songs from each new
+sheet"). Put `AB#185` in each update's PR description (not `Fixes`: the Issue
+stays open all year).
+
+## Where a sheet comes from
 
 The owner pastes the director's list, or a photo of it, either in a chat or in
 a GitHub issue made with the **"Choir: add a Mass"** form (date, the Mass's
@@ -33,7 +38,7 @@ name, the list).
 ## What goes in `songs.json`, and what never does
 
 Kept: titles, the composer or the tune's name, songbook numbers (the English
-Missal Songbook 2021–2023), and YouTube **video IDs**.
+Missal Songbook 2021–2023), keyboard book numbers, and YouTube **video IDs**.
 
 Photos of songbook pages the owner sends are for finding the right recording
 only. They are never added to the repository or the site.
@@ -43,8 +48,8 @@ Never kept:
 - words of songs (lyrics), or photos or scans of songbook pages;
 - names of people in the choir (the owner, the director, members), the parish,
   or the city: on the page, in the data, in commits, PRs or comments;
-- the Responsorial Psalm, the Gospel Alleluia (or Lenten acclamation), the
-  Our Father, or numbers from the keyboard book ("Keybrd Book" or "Acc #");
+- the Responsorial Psalm, the Gospel Alleluia (or Lenten acclamation), or the
+  Our Father;
 - Mass times;
 - whole links: only the 11-character ID. Strip `&list=`, `&index=`, `?si=`
   and any stray spaces (`https://www.youtube.com/watch?v=7xtpJ4Q_Q-4&list=…`
@@ -57,11 +62,18 @@ Never kept:
    - **Already in `songs`?** Match by songbook number and title, and reuse its
      `id`. Add the new video ID to its `videoIds` only if it's a different
      recording the director gave (it then shows as "version 2").
-   - **New?** Add `{ "id", "title", "credit", "songbookNo", "videoIds", "source" }`.
+   - **New?** Add `{ "id", "title", "credit", "songbookNo", "keyboardNo", "videoIds", "source" }`.
      Give the title as the songbook prints it.
      `id` is the title in lower case joined by dashes (`o-come-o-come-emmanuel`).
      `credit` is the composer (`"Bob Hurd"`) or, for a hymn, the tune
      (`"Tune: Winchester New"`).
+   - `keyboardNo` is the song's number in the keyboard (accompaniment) book:
+     the list's "Keybrd Book Number" column. The songbook prints the same
+     number under each song's own ("62", then "Acc #258"). If the list and the
+     songbook disagree, the songbook wins (at Christmas 2026 the list gave
+     It Came upon the Midnight Clear as 183; the songbook prints Acc #193).
+     A song already in `songs` without one gets it the first time a list
+     gives it. The page shows it small, under the songbook number.
    - `source` is `"director"` when the video came with the list, `"found"`
      when it was looked up. It's a record for us; the page doesn't show it.
      The song list is a working list: when a link turns out wrong, fix it.
@@ -94,16 +106,18 @@ Never kept:
    **Trust the numbers, then the setting.** Each setting has its own run of
    numbers in the songbook's index (page 503):
 
-   | Setting | Composer | Numbers |
-   |---|---|---|
-   | Mass of Christ the Savior | Dan Schutte | 443–452 |
-   | Mass of a Joyful Heart | Steve Angrisano & Tom Tomaszek | 453–460 |
-   | Heritage Mass | Owen Alstott | 461–468 |
-   | Mass of Light from Light | Manoling Francisco | 469–479 |
-   | Belmont Mass | Christopher Walker | 480–488 |
+   | Setting | Composer | Numbers | Keyboard book |
+   |---|---|---|---|
+   | Mass of Christ the Savior | Dan Schutte | 443–452 | 451–460 |
+   | Mass of a Joyful Heart | Steve Angrisano & Tom Tomaszek | 453–460 | 461–468 |
+   | Heritage Mass | Owen Alstott | 461–468 | 443–450 |
+   | Mass of Light from Light | Manoling Francisco | 469–479 | |
+   | Belmont Mass | Christopher Walker | 480–488 | |
 
    If a list's numbers and its heading disagree, ask the owner which one is
-   right. At Christmas 2026 the heading was right.
+   right. At Christmas 2026 the heading was right. The keyboard numbers on
+   such a list follow its (wrong) songbook numbers, so take the keyboard
+   number that belongs to the setting chosen, from the table or another list.
 5. **Anything unclear?** Add a short question to the Mass's `flags` (it
    is kept for the owner; the page no longer shows it). Remove it once the owner answers.
 6. **Finding a video** (when the list has no link, or a wrong one):
