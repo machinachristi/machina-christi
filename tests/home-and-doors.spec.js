@@ -85,7 +85,9 @@ test.describe('home page', () => {
     await page.goto('/index.html');
     const link = page.locator('[data-gospel]');
     await expect(link).toHaveAttribute('href', 'https://bible.usccb.org/bible/readings/121526.cfm');
-    await expect(link).toHaveText(/^Gospel/);
+    // One word, nothing else: the old ↗ was drawn by phones as a colour
+    // emoji, out of keeping with the page (AB#193).
+    await expect(link).toHaveText('Gospel');
     await expect(link).toHaveAttribute('target', '_blank');
     await expect(link).toHaveAttribute('rel', /noopener/);
     const box = await link.boundingBox();
@@ -104,6 +106,37 @@ test.describe('home page', () => {
     await page.clock.setFixedTime(new Date(2027, 0, 1, 6));
     await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
     await expect(link).toHaveAttribute('href', 'https://bible.usccb.org/bible/readings/010127.cfm');
+  });
+
+  // The button is the light (AB#193): a white face in a gold edge, a light
+  // walking round that edge, nothing spilling onto the page, and a press
+  // under the finger. If the phone asks for less motion, the light rests.
+  test('Gospel is a white button with a light walking its gold edge', async ({ page }) => {
+    await page.goto('/index.html');
+    const link = page.locator('[data-gospel]');
+    const look = () => link.evaluate(a => {
+      const s = getComputedStyle(a), edge = getComputedStyle(a, '::before');
+      return { anim: s.animationName, face: s.backgroundImage, shadow: s.boxShadow, edge: edge.backgroundImage, a: s.getPropertyValue('--gospel-a') };
+    });
+    const first = await look();
+    expect(first.anim).toBe('gospel-light');
+    expect(first.face).toMatch(/radial-gradient\(.*rgb\(255, 255, 255\)/);
+    expect(first.edge).toMatch(/conic-gradient/);
+    expect(first.shadow).toBe('none');   // no glow outside the edge
+    // The light moves: its angle is somewhere else a moment later.
+    await expect.poll(async () => (await look()).a, { timeout: 5000 }).not.toBe(first.a);
+    // Under the finger it presses in; let go and it comes back.
+    await link.dispatchEvent('pointerdown');
+    await expect(link).toHaveClass(/is-pressed/);
+    await link.dispatchEvent('pointerup');
+    await expect(link).not.toHaveClass(/is-pressed/);
+  });
+
+  test('Gospel\'s light rests when the phone asks for less motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/index.html');
+    const anim = await page.locator('[data-gospel]').evaluate(a => getComputedStyle(a).animationName);
+    expect(anim).toBe('none');
   });
 
   // Without the page's script, USCCB's own "today" page still opens.

@@ -249,6 +249,31 @@ tenth of a second, like a stage manager calling each cue a moment early so the
 actor is never late.
 *Here:* the choir practice metronome and bass warm-up (`choir/tools.js`).
 
+**Emoji (a picture the phone chooses).** Some characters, like ↗ or ❤, can
+be drawn two ways: as plain text in the page's own font, or as an emoji, a
+small coloured picture that the phone draws in its own style. Phones often
+pick the emoji by themselves, so the same arrow can be a thin gold line on a
+computer and a bright blue tile on an iPhone.
+*Here:* the Gospel button's ↗ became a blue tile on iPhones, out of keeping
+with the page; it went when the button became a button of light (AB#193).
+
+**Animation (a value that changes by itself).** Style rules can move a value
+smoothly over time with no script: a colour, a size, an angle. For a value of
+its own making, the page has to tell the browser what kind of thing it is
+(`@property`: "this is an angle"), or the browser can only jump from start to
+finish. Like telling someone the hands of a clock go round, so they sweep
+rather than teleport.
+*Here:* the Gospel button's gold edge is a sweep of colour whose starting
+angle turns once every seven seconds, so a short bright light walks round it
+(AB#193).
+
+**Less motion (the reduced-motion setting).** Phones and computers have a
+setting for people who find movement on screen unsettling or distracting.
+Pages can ask about it (`prefers-reduced-motion`) and hold still, like
+turning off a fairground ride's lights for someone who gets dizzy.
+*Here:* the front door's arrival is quicker and the Gospel button's light
+rests on its edge instead of walking.
+
 **Keeping the screen awake (wake lock).** A page can ask the phone not to dim
 and lock its screen for a while (`navigator.wakeLock`), and the phone lets go
 as soon as the page is hidden. It's how a recipe site keeps the screen on while
@@ -1369,7 +1394,10 @@ roll. Measurements go with it, so "too small" or "brighter" become numbers.
 built, and the three touches people liked came to today's page as CSS. For
 Cantate, the choir practice page (AB#184), three layouts were shot on a
 phone-sized screen in light and dark, playing a video and just opened; the
-owner picked tabs with a metronome bar.
+owner picked tabs with a metronome bar. For the Gospel button (AB#193), three rounds
+(five ideas, then six built on the dawn, then six in daylight) were filmed
+arriving and being tapped; the owner chose a white face in a gold edge with
+a light walking round it.
 
 **Verification (check the result, not the report).** "Succeeded" means the
 steps ran, not that the outcome is right. After a change, look at the thing
