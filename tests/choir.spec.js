@@ -3,7 +3,7 @@
 // and holy days).
 //
 // The promises checked here:
-//  - the data file is well formed, so a weekly update can't quietly break it;
+//  - the data file is well formed, so an update can't quietly break it;
 //  - the page opens on the coming Mass by the phone's own date (a Sunday, or
 //    a holy day in the week), and shows its songs and Mass parts as one board,
 //    in the order they're sung, each with its songbook number, and nothing

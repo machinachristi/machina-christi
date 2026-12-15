@@ -55,8 +55,8 @@ publishers (**copyright and credit**).
 from one file, `choir/songs.json` (**a file, not a database**). It names each
 song once, then each Sunday's songs by their moment in the Mass (Entrance,
 Offertory, Communion, Final), and the season's sung Mass parts (Lord, have
-mercy; Holy; and so on). A weekly update adds one Sunday to it, and nothing
-else changes.
+mercy; Holy; and so on). Each new sheet (usually a month of Masses) is added
+to it, and nothing else changes.
 
 **Which Sunday.** The page looks at the phone's own calendar and opens on the
 first Sunday that is today or later. If that week's songs aren't in yet, it
@@ -222,13 +222,13 @@ reaches either. It checks that:
 
 ## Keeping it up to date
 
-[`choir/UPDATING.md`](../../choir/UPDATING.md) says how a week's songs go in:
+[`choir/UPDATING.md`](../../choir/UPDATING.md) says how a new sheet's songs go in:
 reuse a song's ID when it comes back, store video IDs only, check every video
 with `scripts/check-choir-videos.mjs` (it asks YouTube what each link is,
 using **oEmbed**), mark any video found rather than given as "found", and
 leave out names. A GitHub issue form, "Choir: add Sunday", collects the date,
-the Sunday's name and the song list in one place. Nothing about the weekly
-update changed in the redesign: the page reads the same file.
+the Sunday's name and the song list in one place. Nothing about the
+updates changed in the redesign: the page reads the same file.
 
 ## Every Mass, not only Sunday (Christmas 2026, AB#189)
 
@@ -271,7 +271,7 @@ notebook, and kept what anyone learning the songs of Mass can use:
 - **Kept:** the Mass and Songs tabs, the videos with their speed and loop
   buttons, and the metronome bar.
 - **Still in the song list, just not shown:** a Mass's open questions
-  (`flags`), so the weekly update can keep noting them for the owner.
+  (`flags`), so each update can keep noting them for the owner.
 - **Still on phones that used them:** old ticks and notes stay in that
   phone's storage, unread. Nothing was deleted from anyone's phone.
 
@@ -283,7 +283,7 @@ that no word of a choir creeps back (**regression test**).
 ## Two books, one song (December 2026, AB#194)
 
 The singers hold the songbook. Whoever plays the keyboard holds a different
-book, with the same songs under different numbers. The weekly sheets give
+book, with the same songs under different numbers. The sheets give
 both numbers, and the owner was asked to show the keyboard book's too.
 
 - **Where it sits:** small, under the gold songbook number, as
@@ -306,7 +306,7 @@ both numbers, and the owner was asked to show the keyboard book's too.
 The song list grew one new box per song (`keyboardNo`). The test that checks
 every song's boxes had to learn the new one, or it would have rejected the
 list: a small **schema** change, made in the data, the page, the test and
-the weekly guide together.
+the update guide together.
 
 ## What it shows about software
 
@@ -314,8 +314,8 @@ the weekly guide together.
   weeks only the song list changes. Weekday holy days didn't fit the list's
   rules (its **schema**), so the rules, the page and the tests changed
   together, in one pull request.
-- **Separate the content from the page.** Every week only `songs.json`
-  changes; the page that reads it doesn't. That's why a weekly update is
+- **Separate the content from the page.** Each update changes only
+  `songs.json`; the page that reads it doesn't. That's why an update is
   small, safe and quick to check, and why the whole page could be redesigned
   without touching the song list.
 - **Design for where it's used.** The page made sense read top to bottom;

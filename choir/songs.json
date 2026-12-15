@@ -1,5 +1,5 @@
 {
-  "_about": "Choir practice (/choir/): the songs for each Sunday. Weekly updates touch only this file; choir/UPDATING.md says how. Titles, composers or tune names, songbook and keyboard-book numbers and YouTube video IDs only: no lyrics, no names of people or places.",
+  "_about": "Choir practice (/choir/): the songs for each Mass. Updates, one for each new sheet, touch only this file; choir/UPDATING.md says how. Titles, composers or tune names, songbook and keyboard-book numbers and YouTube video IDs only: no lyrics, no names of people or places.",
   "songbook": "English Missal Songbook 2021–2023",
   "songs": [
     { "id": "heritage-kyrie", "title": "Lord, Have Mercy (Kyrie)", "credit": "Owen Alstott (Heritage Mass)", "songbookNo": 461, "keyboardNo": 443, "videoIds": ["YX6cZ8uEP6A"], "source": "director" },

@@ -1,6 +1,6 @@
 # Cantate: adding a Mass's songs
 
-The page (`choir/index.html`) never changes week to week. An update touches
+The page (`choir/index.html`) never changes from one update to the next. An update touches
 **one file**, `choir/songs.json`. The page reads it fresh on every visit, so a
 Mass added in the morning shows that day.
 
@@ -8,11 +8,16 @@ The page is built around **the Mass**: every Sunday, and every holy day that
 falls in the week (Christmas, Mary, Mother of God, and the like), is an entry
 of its own. The page opens on the first Mass from today on.
 
-Board: weekly updates belong to **AB#185** ("Choir: weekly songs"). Put
-`AB#185` in each update's PR description (not `Fixes`: the Issue stays open
-all year).
+**When.** Whenever a new sheet comes. The director's sheets usually cover a
+month of Masses at a time, so one update often adds four or five Masses at
+once; a busy season (Christmas, Holy Week) may bring extra sheets in between.
+The page opens on the next Mass by date, so a whole month can go in early.
 
-## Where a week's list comes from
+Board: song updates belong to **AB#185** ("Choir: songs from each new
+sheet"). Put `AB#185` in each update's PR description (not `Fixes`: the Issue
+stays open all year).
+
+## Where a sheet comes from
 
 The owner pastes the director's list, or a photo of it, either in a chat or in
 a GitHub issue made with the **"Choir: add a Mass"** form (date, the Mass's

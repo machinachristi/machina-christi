@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Checks every YouTube video choir practice links to, before a week's songs go
-// up, and prints what each one really is.
+// Checks every YouTube video choir practice links to, before a new sheet's songs
+// go up, and prints what each one really is.
 //
 //   node scripts/check-choir-videos.mjs                  every video in choir/songs.json
 //   node scripts/check-choir-videos.mjs ID [ID ...]      just these (IDs or full links)
