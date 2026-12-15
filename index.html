@@ -283,36 +283,65 @@
     }
 
     /* "Gospel", beneath the gates: the day's readings at USCCB in one tap
-       (AB#192), where "Pray today" stood before it. The same quiet framed
-       line, not a banner. USCCB's pages can't be shown inside this site
-       (they ask browsers not to be framed), so it opens them in a new tab. */
+       (AB#192), in a new tab, since USCCB's pages can't be shown inside
+       this site. The button is the light (AB#193): not a picture of a
+       light inside it, but a white face, "white as the light" (Mt 17:2),
+       in a gold edge with a light that keeps walking round it, because the
+       Gospel is living. No glow spills onto the page. */
     .gospel {
       text-align: center;
       padding: 0 20px;
       margin-top: 6px;
     }
+    @property --gospel-a { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
     .gospel a {
+      position: relative;
       display: inline-flex;
       align-items: center;
-      gap: 0.45em;
-      min-height: 46px;
-      padding: 0 26px;
-      border: 1px solid rgba(222, 190, 112, 0.38);
-      border-radius: 14px;
-      background: rgba(138, 170, 222, 0.07);
-      color: rgba(232, 213, 163, 0.92);
+      justify-content: center;
+      height: 48px;
+      min-width: 178px;
+      padding: 0 30px;
+      border-radius: 999px;
+      overflow: hidden;
+      isolation: isolate;
+      background: radial-gradient(130% 190% at 50% 112%, #ffffff 0%, #fffefb 38%, #fff8e8 66%, #fdeccb 100%);
+      color: #33200e;
       font-style: italic;
-      font-size: 17px;
-      letter-spacing: 0.04em;
+      font-size: 18.5px;
+      letter-spacing: 0.05em;
       text-decoration: none;
-      transition: border-color 0.25s ease, background 0.25s ease;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      transition: transform 0.14s ease, filter 0.14s ease;
+      animation: gospel-light 7s linear infinite;
     }
-    .gospel a:hover, .gospel a:focus-visible {
-      border-color: rgba(222, 190, 112, 0.7);
-      background: rgba(201, 162, 39, 0.1);
-      outline: none;
+    @keyframes gospel-light { to { --gospel-a: 360deg; } }
+    /* The gold edge and the light walking it: a ring cut from a turning
+       sweep of colour, gold all round but for one white-hot stretch. */
+    .gospel a::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 3px;
+      background: conic-gradient(from var(--gospel-a), #b98238 0deg 250deg, #f4d79a 300deg, #fff 338deg, #b98238 350deg);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+              mask-composite: exclude;
+      pointer-events: none;
     }
-    .gospel__out { font-style: normal; font-size: 14px; color: rgba(232, 213, 163, 0.66); }
+    /* A fine line just inside the gold, so the white face has a clear edge. */
+    .gospel a::after {
+      content: '';
+      position: absolute;
+      inset: 3px;
+      border-radius: inherit;
+      box-shadow: 0 0 0 1px rgba(110, 66, 20, 0.5);
+      pointer-events: none;
+    }
+    .gospel a:active, .gospel a.is-pressed { transform: scale(0.97); filter: brightness(1.06); }
+    .gospel a:focus-visible { outline: 1px solid rgba(232, 204, 132, 0.7); outline-offset: 4px; }
 
     /* With JS, gates away from the center rest dimmer and a step back;
        the centered one is awake. Without JS every gate stands fully lit. */
@@ -480,6 +509,7 @@
       .hero, .gallery, .strip, .search-link, .about-link { transition: none; }
       .portal { transition: border-color 0.2s ease, box-shadow 0.2s ease; }
       body { transition: opacity 0.15s ease 0s; }
+      .gospel a { animation: none; transition: none; }   /* the light rests on the edge */
     }
   </style>
   <script src="/assets/telemetry.js" async></script>
@@ -568,7 +598,7 @@
     <!-- The day's readings at USCCB, one tap from the front door (AB#192).
          The script below adds the visitor's own date; without it, USCCB's
          own "today" page opens instead. -->
-    <p class="gospel"><a href="https://bible.usccb.org/daily-bible-reading" data-gospel target="_blank" rel="noopener" aria-label="Gospel: today's readings at USCCB, in a new tab">Gospel <span class="gospel__out" aria-hidden="true">&#8599;</span></a></p>
+    <p class="gospel"><a href="https://bible.usccb.org/daily-bible-reading" data-gospel target="_blank" rel="noopener" aria-label="Gospel: today's readings at USCCB, in a new tab">Gospel</a></p>
     <div class="waymarks"></div>
   </nav>
 
@@ -871,6 +901,11 @@
         addEventListener('pageshow', toToday);
         document.addEventListener('visibilitychange', () => { if (!document.hidden) toToday(); });
         gospel.addEventListener('click', toToday);
+        // The press, under the finger (AB#193). Phones' browsers don't
+        // always show :active on a link, so the finger says so itself.
+        const press = on => () => gospel.classList.toggle('is-pressed', on);
+        gospel.addEventListener('pointerdown', press(true));
+        ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => gospel.addEventListener(t, press(false)));
       }
 
       // Open on Wander, Eden's gate, the heart of the way, with Pray and Build
