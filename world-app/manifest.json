@@ -1,5 +1,5 @@
 {
-  "version": 50,
+  "version": 51,
   "threeVersion": "0.185.1",
   "log": [
     {
@@ -666,12 +666,26 @@
         { "text": "When every picture is gold there is no prize. The page bids you rest, and be with someone you love.", "source": "Genesis 2:2" },
         { "text": "A still pool lies just behind where Adam begins. Stand at its edge and he takes up water for the dry ground round about. Wading the river no longer fills his hands, and if you ask anything else of him, he lets the water fall.", "source": "Psalm 107:35" }
       ]
+    },
+    {
+      "version": 51,
+      "date": "2026-12-18",
+      "focus": "waters to swim in",
+      "realm": "heaven",
+      "changes": [
+        { "text": "In heaven the river of the water of life deepens as he walks up it toward the glory: four lines of gold lie across it and the street, a thousand cubits apart as it were — the measuring line, with no one holding it — and at each the water is deeper.", "source": "Ezekiel 47:3" },
+        { "text": "At the first line the waters are to the ankles (Mei afsayim); at the second to the knees (Mayim birkayim), and he wades, high-kneed, slower, his steps sending rings over the water instead of fire through the glass; at the third to the loins (Mei motnayim). Each line flares gold as he crosses it, its word is given, and a harp note sounds, higher with each.", "source": "Ezekiel 47:4" },
+        { "text": "Past the fourth he is out of his depth: waters to swim in, a river that could not be passed over (Mei sachu). He swims on up it, arm over arm with his feet fluttering, rings running out over the water at every stroke; stopped, he treads water, upright, arms sculling, and the fish may come round him there. The first time in a visit that he swims, the multitude answers and the glory brightens.", "source": "Ezekiel 47:5" },
+        { "text": "The water grows a deeper, clearer blue as it deepens, with light playing on the bed under it. Under the Tree of Life the bed comes up into a ford, so its leaf still comes down into his hand there, and beyond the tree the river is deep again to the rim of the walk.", "source": "Revelation 22:1" },
+        { "text": "Swimming he does not pray, dance or take a leaf (his arms are in the water), and in the river above his ankles he does not dance; praying while he wades, his incense rises from his hands where they are.", "source": null },
+        { "text": "The deepening and the lines are painted by the sea of glass itself and his footing simply sinks under its surface: no draw call is added in either realm, and the garden is untouched.", "source": null }
+      ]
     }
   ],
   "next": [
     "A psaltery of ten strings: a harp hung in a tree by the river that he may take down and play — draw a finger across its strings and the garden answers each note, the lilies opening, the birds joining in, the stars by night (Psalm 33:2; Psalm 144:9)",
     "The ninety and nine: now and then the lamb strays off alone toward the hills, and when he goes after it and finds it he carries it home on his shoulders, and the flock comes running to meet them (Luke 15:4-6)",
-    "Waters to swim in: walk up heaven's river toward the glory and it deepens round him — to the ankles, to the knees, to the loins — until it is a river to swim in, and he swims up it among the fish (Ezekiel 47:3-5)",
+    "Very many trees on the bank: along heaven's river, where the waters go, trees for meat on this side and on that whose leaf shall not fade, bearing new fruit every month — he may swim to them and climb out under them (Ezekiel 47:7, 12)",
     "Under his own fig tree: sit in the shade of a tree he planted once it is grown, and his companion comes and sits with him there, and the birds come to sing among its branches (Micah 4:4; Psalm 104:12)",
     "A leaf carried home: take a leaf of heaven's Tree of Life down the ladder and lay it at the foot of Eden's own, and the garden's praise goes out from it at once, brighter than ever (Revelation 22:2; Psalm 150:6)"
   ]

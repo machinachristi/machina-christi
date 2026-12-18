@@ -506,6 +506,8 @@ let heardDanceAnswers = 0;
 // in beyond him, a chime when all have leapt.
 let heardFishNotes = 0;
 let heardFishRounds = 0;
+let heardWatersNotes = 0;      // v51: the lines of the measuring walked over
+let heardWatersAnswers = 0;
 // v43: the harp as the golden reed passes each gate, and the city measured.
 let heardReed = 0;
 let heardMeasured = 0;
@@ -712,7 +714,8 @@ function mayDance(water = false) {
   // down into it.
   if (realm.now === 'heaven') {
     const sung = realm.song();
-    return realm.idle && !behold.on && !(sung && (sung.leaf || sung.leafComing));
+    // v51: nor in the river much above his ankles.
+    return realm.idle && !behold.on && !(sung && (sung.leaf || sung.leafComing || sung.deep > 0.3));
   }
   const p = character.group.position;
   const inWater = garden.heightAt(p.x, p.z) < -0.6 && riverEdgeDist(p.x, p.z) < 0.01;
@@ -820,6 +823,7 @@ function frame() {
   // v49: making for the parted waters a little wide of them, he is led to
   // the end of the dry way; and between the walls he keeps to it.
   if (kit.name === 'eden' && !driven) intent = towardDry(intent);
+  character.setDeepWater(kit.name === 'heaven');
   character.update(dt, intent.move, intent.world ? null : rig.getYaw(), kit.heightAt, kit.radius, kit.footing.keepOut);
   if (kit.name === 'eden' && !driven) garden.keepDry(character.group.position, dt);
   kit.wayfinding.update(dt);
@@ -996,6 +1000,16 @@ function heavenSong() {
   if (song.fishRounds !== heardFishRounds) {
     heardFishRounds = song.fishRounds;
     ambience.chime();
+  }
+  // v51: a harp note at each line of the measuring he walks over, rising
+  // with the water; and heaven's alleluia (or a chime) when he first swims.
+  if (song.watersNotes !== heardWatersNotes) {
+    heardWatersNotes = song.watersNotes;
+    ambience.harp(song.watersNote);
+  }
+  if (song.watersAnswers !== heardWatersAnswers) {
+    heardWatersAnswers = song.watersAnswers;
+    if (!ambience.alleluia()) ambience.chime();
   }
 }
 

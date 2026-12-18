@@ -49,6 +49,15 @@ const HIP_LYING = 0.21;      // …and lying, so his back rests on the grass
 // flung up and wide, light skipping steps, two whole turns, one leap, and a
 // bow at the end. The turn is the inner body's alone, so the camera holds
 // still while he whirls.
+// Waters to swim in (v51, Ezekiel 47:5): in heaven's river, deeper than
+// this he swims — a front crawl as he goes, arms reaching over in turn and
+// a flutter of the feet, his body along the water; treading water when he
+// stops, upright, arms sculling out to the sides. heaven/waters.js keeps
+// the same depth for the water.
+const SWIM_DEPTH = 1.25;
+const SWIM_PACE = 0.7;       // of his walking pace
+const STROKE_FREQ = 1.15;    // arm-over-arm cycles per second at full speed
+const WADE_DEEP = 0.3;       // in heaven's river, deeper than this he wades
 export const DANCE_LEN = 5.6;        // seconds, from the first step to the bow
 export const DANCE_STEP = 1 / 3.8;   // seconds a skipping step takes: left, right, left…
 export const LEAP = [4.15, 4.8];     // the leap, from leaving the ground to landing
@@ -127,6 +136,12 @@ export function createCharacter({ eve = false } = {}) {
   let align = 1;            // how nearly he faces the way he is asked to go
   let wading = false;
   let wade = 0;             // 0 on dry ground → 1 in the water; eased, for the stride
+  let deepWater = false;    // v51: whether the ground's depth below 0 is water (heaven's river)
+  let swimming = false;
+  let swim = 0;             // 0 on his feet → 1 swimming; eased
+  let stroke = 0;           // 0 treading water → 1 swimming on; eased
+  let swimPhase = 0;
+  let swum = false;         // whether the body is presently turned for swimming at all
   let carrying = false;
   let carry = 0;            // 0 arms free → 1 hands cupped before him; eased
   let climbing = false;
@@ -279,9 +294,15 @@ export function createCharacter({ eve = false } = {}) {
       // …and the still pool, now he may walk into it: out where its bed
       // lies more than a little under the water, not at the shallow brink.
       || (poolEdgeDist(gx, gz) === 0 && ground < POOL_Y - 0.25);
+    // v51: in heaven's river every depth below the glass is water.
+    swimming = false;
+    if (deepWater) {
+      wading = ground < -WADE_DEEP;
+      swimming = ground < -SWIM_DEPTH;
+    }
     gait = mag > 0.001 ? (move.quick ? 'quick' : 'walk') : 'still';
     const pace = gait === 'quick' ? QUICK_SPEED : WALK_SPEED;
-    const want = mag * pace * align * (wading ? 0.6 : 1);
+    const want = mag * pace * align * (swimming ? SWIM_PACE : wading ? 0.6 : 1);
     speed = damp(speed, want, want < speed ? STOP_LAMBDA : START_LAMBDA, dt);
     if (want === 0 && speed < HALTED) speed = 0;
 
@@ -501,6 +522,49 @@ export function createCharacter({ eve = false } = {}) {
       body.position.y = 0;
     }
 
+    // Swimming (v51): over everything else. The body turns about the hips —
+    // upright treading water, along the water swimming on — and is held up
+    // so that his head is out of it, whatever the bed's depth under him.
+    swim = damp(swim, swimming && !climbing ? 1 : 0, 4, dt);
+    stroke = damp(stroke, swimming && stride > 0.15 ? 1 : 0, 3, dt);
+    if (swim > 0.001) {
+      swum = true;
+      const w = swim, k = stroke;
+      const mix = (from, to) => from * (1 - w) + to * w;
+      swimPhase += dt * STROKE_FREQ * Math.PI * 2 * (0.25 + 0.75 * k);
+      const bob = Math.sin(swimPhase * 2) * 0.03;
+      const tilt = 0.18 + 0.97 * k;
+      // The hips' height in the world: lower treading water, nearer the
+      // surface swimming on; and where that puts them on the body.
+      const hipW = -0.6 + 0.29 * k + bob;
+      const hipY = HIP + (hipW - group.position.y - HIP) * w;
+      const turn = tilt * w;
+      body.rotation.x = turn;
+      body.position.set(0, hipY - HIP * Math.cos(turn), -HIP * Math.sin(turn));
+      torso.rotation.x = mix(torso.rotation.x, 0);
+      torso.position.y = mix(torso.position.y, 0.9);
+      // Arms: over and over in turn, the wrap of each turn kept to where the
+      // arm is straight down under the water; treading, sculling out wide.
+      const over = a => ((a + Math.PI / 2) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI / 2;
+      const scull = Math.sin(swimPhase * 1.6);
+      const lx = over(swimPhase) * k + 0.25 * scull * (1 - k);
+      const rx = over(swimPhase + Math.PI) * k - 0.25 * scull * (1 - k);
+      armL.rotation.x = mix(armL.rotation.x, lx);
+      armR.rotation.x = mix(armR.rotation.x, rx);
+      armL.rotation.z = mix(armL.rotation.z, -0.12 * k - (1.2 + 0.15 * scull) * (1 - k));
+      armR.rotation.z = mix(armR.rotation.z, 0.12 * k + (1.2 + 0.15 * scull) * (1 - k));
+      // Feet: a quick flutter swimming on, a slow tread standing.
+      const kick = Math.sin(swimPhase * 3) * 0.32 * k + Math.sin(swimPhase * 1.6) * 0.4 * (1 - k);
+      legL.rotation.x = mix(legL.rotation.x, kick);
+      legR.rotation.x = mix(legR.rotation.x, -kick);
+    } else if (swum) {
+      swum = false;
+      if (!laid) {
+        body.rotation.x = 0;
+        body.position.set(0, 0, 0);
+      }
+    }
+
     held.visible = carry > 0.6 && carrying && !holding && climb < 0.5;
     fruitHeld.visible = !!holding && !holding.leaf && !holding.seed && climb < 0.5;
     seedHeld.visible = seeded && climb < 0.5;
@@ -508,6 +572,9 @@ export function createCharacter({ eve = false } = {}) {
   }
 
   function setSitting(b) { sitting = !!b; }
+  // v51: whether the ground below 0 is water to wade and swim in (heaven's
+  // river), so that the depth itself says how he goes.
+  function setDeepWater(b) { deepWater = !!b; }
   // v38: t seconds into the dance (dance.js keeps the time), or a negative
   // t (or null) when he is not dancing; dir which way round he turns.
   function setDance(t, dir = 1) {
@@ -555,12 +622,13 @@ export function createCharacter({ eve = false } = {}) {
 
   return {
     group, update, setSitting, setCarrying, setHolding, setClimbing, setPraying, setLying,
-    setCradling, cradleAt, setDance, setSeed, setBend,
+    setCradling, cradleAt, setDance, setSeed, setBend, setDeepWater,
     get climbing() { return climbing; },
     get lie() { return lie; },
     get speed() { return speed; },
     get gait() { return gait; },
     get sitting() { return sitting; },
     get wading() { return wading; },
+    get swimming() { return swimming; },
   };
 }

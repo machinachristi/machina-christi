@@ -35,6 +35,9 @@
 // alive with fish after their kinds, darting from his feet; standing by it,
 // they come round him and leap over his head toward the glory), and their
 // rings on the water where they fall back in (sea.js).
+// v51, waters to swim in: waters.js (the river deepening up toward the glory
+// past four lines of gold — to the ankles, the knees, the loins — until he
+// swims, Ezekiel 47:3-5; his footing sinks into it through heightAt here).
 
 import * as THREE from 'three';
 import { breathe } from '../util.js';
@@ -53,6 +56,7 @@ import { createHealing } from './healing.js';
 import { createReed } from './reed.js';
 import { createChorus } from './chorus.js';
 import { createFish } from './fish.js';
+import { createWaters, depthAt } from './waters.js';
 
 // Near the head of the ladder the line under the screen names the way down
 // (realm.js), so the new song keeps its words for the rest of heaven.
@@ -90,7 +94,7 @@ export async function createHeaven(scene, saintsData) {
   await breathe();
   const leaves = createLeaves(scene);
   const incense = createIncense(scene, saints.places);
-  const song = createSong({ sea, incense, glory });
+  const song = createSong({ sea, incense, glory, depthAt });
   await breathe();
   const city = createCity(scene);
   await breathe();
@@ -100,6 +104,7 @@ export async function createHeaven(scene, saintsData) {
   const chorus = createChorus(scene, sea, glory);
   await breathe();
   const fish = createFish(scene, sea);
+  const waters = createWaters(sea, glory);
 
   // v45: how far into his dance he is (seconds, or −1), which way he turns,
   // the timbrel's strokes so far, and how many dances he has danced right
@@ -147,12 +152,16 @@ export async function createHeaven(scene, saintsData) {
     // has a leaf come down to him (his arms are flung up and wide).
     if (chorus.update(dt, time, walker, danceT, danceDir, danceBeats, danceBows)) glory.answer(time);
     const dancing = chorus.dancing();
+    // v51: how deep the river is where he is, and whether he swims.
+    waters.update(dt, time, walker, facing);
+    const swimming = waters.swimming();
     // (His prayer as it stood last frame: no leaf comes down into lifted hands.)
-    healing.update(dt, time, walker, dancing ? DANCER_PACE : pace, facing, !!song.prayerWord() || dancing);
+    // (Swimming, no leaf comes down to him either: his arms are in the water.)
+    healing.update(dt, time, walker, dancing || swimming ? DANCER_PACE : pace, facing, !!song.prayerWord() || dancing);
     // v48: the river's fish come to him standing by it, unless he dances or
     // a leaf of the tree is his; while they come and leap he does not pray.
     fish.update(dt, time, walker, dancing ? DANCER_PACE : pace, dancing || healing.busy());
-    song.update(dt, time, walker, pace, facing, healing.busy() || dancing || fish.busy());
+    song.update(dt, time, walker, pace, facing, healing.busy() || dancing || fish.busy() || swimming);
     sea.update(time);
     head.update(time);
     glory.update(time);
@@ -184,6 +193,10 @@ export async function createHeaven(scene, saintsData) {
     if (danced) return danced;
     const answer = byHead ? null : song.answerWord();
     if (answer) return answer;
+    // A line of the measuring he has just walked over (v51): his own doing,
+    // and brief.
+    const measured = waters.caption();
+    if (measured) return measured;
     const leaf = byHead ? null : healing.caption();
     if (leaf) return leaf;
     const named = saints.caption();
@@ -196,8 +209,12 @@ export async function createHeaven(scene, saintsData) {
 
   return {
     update,
-    // The ground is a flat sea of glass: his height is the same everywhere.
-    heightAt: () => 0,
+    // The ground is a flat sea of glass: his height is the same everywhere —
+    // except in the river, which deepens up toward the glory (v51), where
+    // his footing is its bed and the water's surface hides what is under it.
+    heightAt: (x, z) => -depthAt(x, z),
+    // …and the surface itself, flat everywhere, for the camera and for taps.
+    surfaceAt: () => 0,
     radius: RADIUS,
     solids: tree.solids,
     arrival: ARRIVAL,
@@ -237,6 +254,13 @@ export async function createHeaven(scene, saintsData) {
       sung.fishNote = fish.note();
       sung.fishRounds = fish.rounds();
       sung.leafComing = healing.busy() && !sung.leaf;
+      // v51: a harp note at each line of the measuring he walks over, and
+      // heaven's answer the first time in a visit he swims; and how deep he
+      // stands (he does not dance in the river much above his ankles).
+      sung.watersNotes = waters.notes();
+      sung.watersNote = waters.note();
+      sung.watersAnswers = waters.answers();
+      sung.deep = waters.depth();
       return sung;
     },
     state() {
@@ -298,6 +322,12 @@ export async function createHeaven(scene, saintsData) {
         // and the `notes` struck, the rings' `center`, and the `splashes`
         // running on the water.
         fish: fish.state(),
+        // v51, waters to swim in (Ezekiel 47:3-5): how `depth` the river is
+        // where he stands, whether he is `wading` or `swimming`, how many of
+        // the `lines` of the measuring he has `crossed` walking up the river
+        // (all told), the harp `notes` they struck, heaven's `answers` to his
+        // first swim of a visit, and the `strokes` he has swum.
+        waters: waters.state(),
       };
     },
   };

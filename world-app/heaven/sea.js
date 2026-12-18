@@ -19,10 +19,19 @@
 // v48: where a fish of the river falls back in from its leap (fish.js), a
 // ring of white runs out over the water — the river's own, drawn here too,
 // and only on the river.
+//
+// v51, waters to swim in (Ezekiel 47:3-5): the river deepens up toward the
+// glory (waters.js keeps how), and here it is painted so — a deeper, clearer
+// blue as it deepens, with light playing on the bed under it — and the four
+// lines of the measuring lie across it in gold, each flaring as he crosses.
 
 import * as THREE from 'three';
 import { GLORY, LADDER_HEAD, RIVER, STREET } from './layout.js';
 import { HEAVEN_HORIZON } from './sky.js';
+import { LINES, bedGLSL } from './waters.js';
+
+// The deepest the bed goes (waters.js), for the water's colour.
+const DEEPEST = 1.6;
 
 const RINGS = 8;               // footfalls burning at once, recycled oldest-first
 const FIRE_LIFE = 2.4;         // seconds each burns
@@ -55,7 +64,16 @@ export function createSea(scene) {
     uHigh: { value: 0 },
     uSplashes: { value: splashes },
     uSplash: { value: 0 },
+    uDeep: { value: new THREE.Color(0x3FB0CF) },
+    uMeasure: { value: new THREE.Vector4(0, 0, 0, 0) },
   };
+  // The four lines, one per component of uMeasure (how bright each flares).
+  const lines = LINES.slice(0, 4).map((l, i) => `
+        {
+          float dz = p.y - (${l.z.toFixed(1)});
+          float fl = uMeasure.${'xyzw'[i]};
+          measure += exp(-dz * dz / 0.0045) * (0.6 + 0.4 * fl) + exp(-dz * dz / 0.3) * fl * 0.5;
+        }`).join('');
   const material = new THREE.ShaderMaterial({
     uniforms: u,
     vertexShader: /* glsl */ `
@@ -87,7 +105,10 @@ export function createSea(scene) {
       uniform float uHigh;
       uniform vec4 uSplashes[${SPLASHES}];
       uniform float uSplash;
+      uniform vec3 uDeep;
+      uniform vec4 uMeasure;
       varying vec3 vWorld;
+      ${bedGLSL()}
       varying float vDepth;
       void main() {
         vec2 p = vWorld.xz;
@@ -125,7 +146,25 @@ export function createSea(scene) {
           * smoothstep(uRiverFrom, uRiverFrom + 5.0, p.y) * source;
         float flow = 0.5 + 0.5 * sin(p.y * 1.15 + uTime * 2.1 + sin(p.x * 2.6 - uTime * 0.8) * 0.9);
         vec3 water = mix(uRiver, vec3(1.0), 0.25 + 0.35 * flow);
+        // v51: deeper up toward the glory, a clearer, deeper blue, and the
+        // light playing on the bed seen through it (on the river alone).
+        if (river > 0.001) {
+          float deep = clamp(bedAt(p.y) / ${DEEPEST.toFixed(1)}, 0.0, 1.0);
+          float caus = sin(p.x * 3.1 + uTime * 1.3 + sin(p.y * 1.7 - uTime * 0.9) * 1.4)
+            * sin(p.y * 2.3 - uTime * 1.1 + sin(p.x * 2.2 + uTime * 0.7));
+          water = mix(water, uDeep, deep * 0.55);
+          water += vec3(0.2) * smoothstep(0.5, 1.0, caus) * deep * fine;
+        }
         col = mix(col, water, river);
+
+        // v51: the four lines of the measuring, across the river and the
+        // street, flaring as he walks over each (only near them).
+        if (ax < uStreetW + 0.4 && p.y > ${(LINES[0].z - 2).toFixed(1)} && p.y < ${(LINES[LINES.length - 1].z + 2).toFixed(1)}) {
+          float measure = 0.0;
+          ${lines}
+          float reach = 1.0 - smoothstep(uStreetW - 0.25, uStreetW + 0.3, ax);
+          col = mix(col, vec3(1.0, 0.85, 0.42), clamp(measure, 0.0, 1.0) * reach * along);
+        }
 
         // Rings of white on the water where fish have fallen back in (v48),
         // each with a shade just inside it. Only on the river, and skipped
@@ -216,6 +255,10 @@ export function createSea(scene) {
       splashes[nextSplash].set(x, z, time, power);
       nextSplash = (nextSplash + 1) % SPLASHES;
       lastSplash = time;
+    },
+    // v51: how bright each of the four lines of the measuring flares (0..1).
+    setMeasure(f) {
+      u.uMeasure.value.set(f[0] || 0, f[1] || 0, f[2] || 0, f[3] || 0);
     },
     // How many of those rings are running on the water at heaven's time.
     splashes(time) {
