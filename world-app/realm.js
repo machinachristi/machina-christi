@@ -114,7 +114,7 @@ export function createRealm({ camera, canvas, character, rig, eden, params }) {
         const scene = new THREE.Scene();
         const h = await createHeaven(scene, data);
         const footing = createFooting(h.solids, h.radius);
-        const wayfinding = createWayfinding(scene, camera, canvas, h.heightAt, h.radius, footing);
+        const wayfinding = createWayfinding(scene, camera, canvas, h.surfaceAt || h.heightAt, h.radius, footing);
         heaven = h;
         heavenKit = {
           name: 'heaven', scene, heightAt: h.heightAt, radius: h.radius, footing, wayfinding,
@@ -164,7 +164,8 @@ export function createRealm({ camera, canvas, character, rig, eden, params }) {
     character.setClimbing(false);
     pos.set(a.x, heaven.heightAt(a.x, a.z), a.z);
     character.group.rotation.y = a.facing;
-    rig.heightAt = heaven.heightAt;
+    // (v51: the camera keeps above the water's surface, not his footing.)
+    rig.heightAt = heaven.surfaceAt || heaven.heightAt;
     rig.yaw = a.facing;
     // He comes up facing the glory: the camera first looks to it, then
     // settles in behind him (straight in behind him for reduced motion).

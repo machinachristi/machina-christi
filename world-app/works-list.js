@@ -17,7 +17,7 @@
 // understood without its name. `by: 'night'` means it can only be done then.
 // The golden fish is a secret, and never goes on this list.
 
-export const KEPT_FOR = 50;
+export const KEPT_FOR = 51;
 
 export const WORKS = [
   {

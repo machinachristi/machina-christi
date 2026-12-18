@@ -244,10 +244,12 @@ export function createHealing(scene, ways, places = []) {
   let clock = 0;
   const hand = new THREE.Vector3();
 
-  // Where the leaf sits in his raised hand (character.js holds it there).
+  // Where the leaf sits in his raised hand (character.js holds it there) —
+  // as much lower as he stands in the river (v51).
   function handAt(walker, facing) {
     const s = Math.sin(facing), c = Math.cos(facing);
-    return hand.set(walker.x + s * 0.6 + c * 0.19, 1.5, walker.z + c * 0.6 - s * 0.19);
+    const y = 1.5 + Math.min(0, walker.y || 0);
+    return hand.set(walker.x + s * 0.6 + c * 0.19, y, walker.z + c * 0.6 - s * 0.19);
   }
 
   const nearest = { way: ways[0], dist: Infinity };

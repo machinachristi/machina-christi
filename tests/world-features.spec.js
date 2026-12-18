@@ -1655,6 +1655,59 @@ test.describe('the garden\'s features', () => {
     expect((await getState(page)).parting.times).toBe(1);
     expect(errors).toEqual([]);
   });
+
+  test('waters to swim in: in heaven the river deepens as he walks up it toward the glory, past four lines of gold — to the ankles, the knees, the loins — until he swims and heaven answers; under the Tree of Life it is a ford again (v51, Ezekiel 47:3-5)', async ({ page }) => {
+    test.setTimeout(300000);
+    const errors = watchPageErrors(page);
+    await gotoWorldReady(page);
+    await enterHeaven(page);
+    const frame = appFrame(page);
+    // Where he comes up the glass is dry, and four lines lie across the river.
+    let s = await getState(page);
+    expect(s.heaven.waters.depth).toBe(0);
+    expect(s.heaven.waters.lines).toBe(4);
+    const answers0 = s.heaven.waters.answers;
+
+    // Set down on the river just short of the first line, he walks up it:
+    // the first line's word is given, then he wades…
+    await frame.evaluate(() => window.__world.teleport(0, -2, 0));
+    await frame.evaluate(() => window.__world.walkTo(0, 25));
+    await expect.poll(async () => {
+      const c = (await getState(page)).caption;
+      return c && c.name;
+    }, { timeout: 120000 }).toBe('Mei afsayim');
+    await expect.poll(async () => (await getState(page)).heaven.waters.wading, { timeout: 120000 }).toBe(true);
+
+    // …and past the fourth he is out of his depth and swims, under the
+    // water's surface but for his head and shoulders; each line struck a
+    // note, and heaven answered his first swim.
+    await expect.poll(async () => {
+      const w = (await getState(page)).heaven.waters;
+      return w.crossed >= 4 && w.swimming;
+    }, { timeout: 180000 }).toBe(true);
+    s = await getState(page);
+    expect(s.pos.y).toBeLessThan(-1.2);
+    expect(s.heaven.waters.notes).toBeGreaterThanOrEqual(4);
+    expect(s.heaven.waters.answers).toBe(answers0 + 1);
+    await expect.poll(async () => (await getState(page)).heaven.waters.strokes, { timeout: 120000 }).toBeGreaterThan(2);
+
+    // Under the Tree of Life the bed comes up into a ford.
+    await frame.evaluate(() => window.__world.walkTo(0.6, 31));
+    await expect.poll(async () => {
+      const w = (await getState(page)).heaven.waters;
+      return !w.swimming && w.depth > 0 && w.depth < 0.3;
+    }, { timeout: 120000 }).toBe(true);
+
+    // A set-down crosses no line, even one that jumps him up the river past
+    // two of them.
+    await frame.evaluate(() => window.__world.teleport(0, -2, 0));
+    await expect.poll(async () => (await getState(page)).heaven.waters.depth, { timeout: 30000 }).toBeLessThan(0.15);
+    const crossed = (await getState(page)).heaven.waters.crossed;
+    await frame.evaluate(() => window.__world.teleport(0, 12, 0));
+    await expect.poll(async () => (await getState(page)).heaven.waters.depth, { timeout: 30000 }).toBeGreaterThan(0.3);
+    expect((await getState(page)).heaven.waters.crossed).toBe(crossed);
+    expect(errors).toEqual([]);
+  });
 });
 
 // AB#164: how the touches are read (the default since the owner tried it on

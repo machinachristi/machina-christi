@@ -21,6 +21,7 @@
 
 import { mulberry32 } from '../util.js';
 import { GLORY } from './layout.js';
+import { SWIM_DEPTH, WADE_DEPTH } from './waters.js';
 
 const STRIDE = 0.85;           // metres between footfalls on the glass
 const JUMP = 3;                // a move longer than this in one frame is a teleport
@@ -33,7 +34,10 @@ const SCALE = 11;              // notes in the harps' scale (see audio.js)
 const HANDS_Y = 2.0;           // where his lifted hands are, above the glass
 const HANDS_OUT = 0.35;        // …and how far before him
 
-export function createSong({ sea, incense, glory }) {
+// depthAt (v51, waters.js): how deep the river is at a point; where he
+// wades, his step sends a ring over the water instead of fire through the
+// glass under it.
+export function createSong({ sea, incense, glory, depthAt = null }) {
   // Its own seeded stream for the harps' wandering, above every seed used.
   const rng = mulberry32(20260859);
 
@@ -55,8 +59,13 @@ export function createSong({ sea, incense, glory }) {
   // One footfall: the ring of fire, and a note on the harps that climbs as
   // he goes toward the glory and falls as he comes away from it.
   function footfall(x, z, dx, dz) {
+    // Out of his depth (v51) he swims, and takes no step: his strokes send
+    // their own rings over the water (waters.js).
+    const deep = depthAt ? depthAt(x, z) : 0;
+    if (deep > SWIM_DEPTH) return;
     steps++;
-    sea.kindle(x, z, clock);
+    if (deep > WADE_DEPTH) sea.splash(x, z, clock, 0.7);
+    else sea.kindle(x, z, clock);
     const len = Math.hypot(dx, dz) || 1;
     const toward = ((GLORY.x - x) * dx + (GLORY.z - z) * dz) / (len * (Math.hypot(GLORY.x - x, GLORY.z - z) || 1));
     let by;
@@ -105,6 +114,8 @@ export function createSong({ sea, incense, glory }) {
         // toward the glory, whichever way he faces — incense.js).
         hands.x = walker.x + Math.sin(facing) * HANDS_OUT;
         hands.z = walker.z + Math.cos(facing) * HANDS_OUT;
+        // (Standing in the river, v51, his hands are as much lower.)
+        hands.y = HANDS_Y + Math.min(0, walker.y || 0);
         prayer = hands;
         if (prayed >= nextAnswer) {
           nextAnswer += ANSWER_AGAIN;
