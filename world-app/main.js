@@ -16,6 +16,7 @@ import { createRealm } from './realm.js';
 import { createStations } from './stations.js';
 import { createConsider } from './consider.js';
 import { createDance } from './dance.js';
+import { createHarping } from './harping.js';
 import { createBehold } from './behold.js';
 import { createWings } from './wings.js';
 import { createWorks } from './works.js';
@@ -24,6 +25,7 @@ import { riverEdgeDist, poolBrink } from './scenes/terrain.js';
 import { TREE_OF_LIFE_POS, TREE_OF_KNOWLEDGE_POS } from './scenes/vegetation.js';
 import { LADDER_FOOT } from './scenes/ladder.js';
 import { mulberry32, breathe, shortestAngle } from './util.js';
+import { DANCE_LEN } from './character.js';
 
 // AB#168: each step of opening is marked on the browser's own stopwatch and
 // sent with world:ready; world.html shows the steps with ?timing=1. A module
@@ -120,7 +122,9 @@ scene.add(character.group);
 const rig = new CameraRig(camera, character.group, garden.heightAt);
 rig.beginIntro(garden.sacredMidpoint);
 
-const controls = createControls(renderer.domElement, () => rig.skipIntro(), { scheme: SCHEME });
+const controls = createControls(renderer.domElement, () => rig.skipIntro(), {
+  scheme: SCHEME, claim: e => harping.claim(e),   // (v52: a finger on the harp's strings)
+});
 if (SCHEME === 'new') {
   document.body.classList.add('controls-new');
   // He comes round into view from behind a little sooner (still well short
@@ -156,6 +160,36 @@ const consider = createConsider({ camera, canvas: renderer.domElement, character
 // Tap him and he dances for joy (v38, Psalm 150:4) — see dance.js. Any drag,
 // or a tap anywhere else, and he stops.
 const dance = createDance({ scene, camera, canvas: renderer.domElement, character });
+
+// v52 (Psalm 33:2; 144:9): the psaltery of ten strings in the meadow, which
+// he goes to and plays, and the garden answers — see harping.js.
+const harping = createHarping({
+  psaltery: garden.psaltery, camera, canvas: renderer.domElement, character, rig, danceLen: DANCE_LEN,
+  voice: {
+    string(i) {
+      ambience.harp(i, 0.03, 1.15);
+      try { if (navigator.vibrate) navigator.vibrate(5); } catch (_) { /* not every phone */ }
+    },
+    answer: i => ambience.answer(i, garden.hour.night),
+    stir: i => ambience.harp(i, 0.11, 0.5),
+  },
+  // On his own feet in the garden, nothing in his arms and nothing else
+  // under way. (Water in his hands is let fall for it, as for anything.)
+  free: () => realm.idle && realm.now === 'eden' && stations.idle && !dance.dancing && !consider.lying
+    && character.lie === 0 && !wings.riding && !garden.gathering && !garden.cradling && !garden.plantingBusy,
+  calm() {
+    wayfinding.cancel();
+    wings.ask(false);
+    forceSit = false;
+    garden.spill();
+  },
+  bloom: garden.bloomAt,
+  praise: garden.praiseNow,
+  note(text, hold) {
+    if (howTo) { howTo(); howTo = null; }   // (the words on how to go about give way to these)
+    return showNote(text, hold);
+  },
+});
 
 // In heaven, tap the sky and the view is carried up to a great height and
 // shown the whole city (v43, Revelation 21:10) — see behold.js. Any tap, or
@@ -218,8 +252,8 @@ function updateNamingCaption() {
       // On the great eagle's back (v46) only her words are given: the
       // things round the place he stands are not where he is.
       ? (wings.riding ? wings.caption()
-        : garden.tending() || dance.caption() || consider.caption(garden.signNamed())
-          || (consider.lying ? null : stations.caption() || garden.named() || wings.caption()))
+        : harping.caption() || garden.tending() || dance.caption() || consider.caption(garden.signNamed())
+          || (consider.lying || harping.quiet ? null : stations.caption() || garden.named() || wings.caption()))
       : null);
   captionNow = given || null;
   const key = given ? given.name + '·' + given.label : '';
@@ -244,7 +278,10 @@ function updateNamingCaption() {
 const DID = {
   dance: () => dance.state().times,
   fruit: () => garden.gather().eaten,
-  praise: () => garden.praise().times,
+  psaltery: () => harping.answers,
+  // (Not when it went out in answer to the harp, v52: only when he stood
+  // under the tree for it.)
+  praise: () => garden.praise().times - harping.praises,
   lamb: () => garden.flock().carry.lifts,
   eagle: () => wings.state().rides,
   parting: () => garden.parting().crossings,
@@ -331,7 +368,9 @@ const leading = createLeading({
       dance.stop();
       wings.ask(false);
       forceSit = false;
+      harping.stop();
     },
+    play: () => harping.ask(),
     dance() {
       rig.skipIntro();
       garden.spill();   // (v50: water in his hands is never in the way)
@@ -361,11 +400,39 @@ let stickLetGo = false;
 const wanderRng = mulberry32(20260703 + 1);
 const companionWander = { mode: 'pause', until: 1.5 + wanderRng() * 2, target: null, memo: {} };
 
+// v52: while he plays the harp she comes to listen, before him a little to
+// one side; and when the garden answers him, she dances. ("Let them praise his
+// name in the dance... with the timbrel and harp", Psalm 149:3.)
+let listenWay = {};
+function listening(dt) {
+  const to = harping.listen;
+  if (!to) { listenWay = {}; return false; }
+  const q = companion.group.position;
+  const w = companionWander;
+  w.mode = 'pause';
+  w.until = 2;
+  companion.setPraying(false);
+  const here = Math.hypot(to.x - q.x, to.z - q.z) < 0.7;
+  let move = { x: 0, z: 0 };
+  if (here) {
+    const p = character.group.position;
+    const yaw = Math.atan2(p.x - q.x, p.z - q.z);
+    companion.group.rotation.y += shortestAngle(companion.group.rotation.y, yaw) * (1 - Math.exp(-5 * dt));
+  } else {
+    const way = footing.steer(q, to, listenWay);
+    move = { x: way.x, z: way.z, quick: true };
+  }
+  companion.setDance(here && harping.danceT >= 0 ? harping.danceT : null, 1);
+  companion.update(dt, move, null, garden.heightAt, garden.radius, footing.keepOut);
+  return true;
+}
+
 // Graze/walk idiom borrowed from the lamb (scenes/creatures.js): pause a
 // while, walk to a new spot, pause again — but driven through the same
 // character.update() interface the player uses, so it gets the same turning,
 // terrain-following and walk-cycle animation for free.
 function updateCompanion(dt) {
+  if (listening(dt)) return;
   // When he dances near her (v38, Jeremiah 31:13), she stops where she is,
   // turns to him, and a moment after dances too, the other way round. Her
   // own wandering waits until she has bowed.
@@ -458,6 +525,33 @@ fetch('./manifest.json')
   .then(r => (r.ok ? r.json() : null))
   .then(m => { if (m) meta.version = m.version; })
   .catch(() => { /* cosmetic only — never fatal */ });
+
+// v52: some things are never seen until something is done — the walls of the
+// parted waters, the dance's petals, the great harp's strings. Making their
+// shaders ready is slow on a slow phone, and world.html waits only so long,
+// so they are left out of the warm-up frame below (each says so itself, as
+// `userData.later`) and made ready once the opening shot is over, one at a
+// time: drawn for a single frame without leaving a mark on the picture.
+// Anything that comes into use before its turn is made ready then instead.
+const later = [];
+scene.traverse(o => { if (o.userData.later) later.push(o); });
+const LATER_EVERY = 0.3;   // seconds between one and the next
+let laterIn = 1;
+function readyLater(dt) {
+  if (!later.length || rig.intro || (laterIn -= dt) > 0) return null;
+  laterIn = LATER_EVERY;
+  const thing = later.shift();
+  if (thing.visible) return null;          // already in use
+  const { material } = thing;
+  const { colorWrite, depthWrite } = material;
+  thing.visible = true;
+  material.colorWrite = material.depthWrite = false;
+  return () => {
+    thing.visible = false;
+    material.colorWrite = colorWrite;
+    material.depthWrite = depthWrite;
+  };
+}
 
 // Warm-up frame: the first render compiles every shader and uploads every
 // buffer — a one-time stall. Take it here, while the parent's veil still
@@ -553,6 +647,8 @@ function readIntent(dt, kit) {
   if (tap) {
     rig.skipIntro();
     leading.letGo();
+    const played = harping.on;
+    harping.stop();   // (v52: a tap below the strings: he leaves off playing)
     if (behold.on) behold.end();
     else if (consider.lying) consider.rise();
     else if (realm.idle && dance.onHim(tap.x, tap.y) && (dance.dancing || mayDance(true))) {
@@ -565,7 +661,11 @@ function readIntent(dt, kit) {
       // fall for her).
       const toEagle = eagleTap(tap.x, tap.y);
       if (toEagle) garden.spill();
-      const near = toEagle || snapTap(tap.x, tap.y);
+      // v52: a tap on the golden harp takes him to its near side, to play.
+      // (Not the tap he has just left off by.)
+      const toHarp = toEagle || played ? null : harpTap(tap.x, tap.y);
+      if (toHarp) harping.ask();
+      const near = toEagle || toHarp || snapTap(tap.x, tap.y);
       wings.ask(!!toEagle);   // (a tap anywhere else: he has thought better of it)
       if (near) kit.wayfinding.walkTo(near.x, near.z, kit.namedThing());
       else if (!kit.wayfinding.tapAt(tap.x, tap.y, kit.namedThing())
@@ -582,6 +682,7 @@ function readIntent(dt, kit) {
     rig.skipIntro();
     kit.wayfinding.cancel();
     leading.letGo();
+    harping.stop();
     wings.ask(false);
     dance.stop();
     behold.end();
@@ -591,7 +692,7 @@ function readIntent(dt, kit) {
   // (Sent to the eagle, or by the gold light to some place, he goes on to it:
   // a creature named as he passes does not stop him beside it, as it would
   // on a walk elsewhere.)
-  const step = kit.wayfinding.intent(character.group.position, wings.asked || leading.sent ? null : kit.namedThing(), dt);
+  const step = kit.wayfinding.intent(character.group.position, wings.asked || harping.asked || leading.sent ? null : kit.namedThing(), dt);
   return step ? { move: step, world: true } : { move: v, world: false };
 }
 
@@ -646,19 +747,27 @@ function eagleTap(tx, ty) {
   return { x: e.x + (dx / d) * stand, z: e.z + (dz / d) * stand, what: 'eagle' };
 }
 
+// v52: whether a tap fell on the golden harp: gives where to stand to play.
+function harpTap(tx, ty) {
+  if (realm.now !== 'eden' || !realm.idle || !stations.idle) return null;
+  const { harp, stand } = harpPlace;
+  return harping.tapped(screenOf(harp.x, harp.z, 0.9), tx, ty) ? { x: stand.x, z: stand.z, what: 'psaltery' } : null;
+}
+const harpPlace = harping.state();
+
 // v46: whether the great eagle may come down to him, or take him up, now:
 // in the garden, on his own feet, his hands empty, nothing else under way.
 function eagleFree() {
   return realm.idle && realm.now === 'eden' && stations.idle && !dance.dancing && !consider.lying
     && character.lie === 0 && !garden.carrying && !garden.gathering && !garden.cradling && !behold.on
-    && !garden.plantingBusy;
+    && !garden.plantingBusy && !harping.on;
 }
 
 // AB#187: whether the gold light may show now (and the time count, after
 // which the leaf beckons): not over the opening shot, nor while he is taken
 // up with something.
 function lightFree() {
-  return !rig.intro && !dance.dancing && !consider.lying && character.lie === 0 && !wings.riding
+  return !rig.intro && !harping.on && !dance.dancing && !consider.lying && character.lie === 0 && !wings.riding
     && !garden.gathering && !garden.plantingBusy && garden.between < 0.2;
 }
 
@@ -671,7 +780,8 @@ function guide(dt, inEden) {
   try {
     const settled = realm.idle && stations.idle;
     if (inEden) leading.update(dt);
-    works.update(dt, inEden && settled, settled, lightFree());
+    // (A verse waits until he has left off playing the harp, v52.)
+    works.update(dt, inEden && settled, settled && !harping.on, lightFree());
     // The words on how to go about stand where a verse comes up: they give
     // way to it, and to the page.
     if (howTo && works.busy) { howTo(); howTo = null; }
@@ -687,6 +797,7 @@ function guide(dt, inEden) {
 // he does not sit by the water as well — nor (v50) keep water in his hands.
 function liePutDown() {
   if (!consider.lieDown()) return false;
+  harping.stop();
   realm.kit().wayfinding.cancel();
   forceSit = false;
   garden.spill();
@@ -732,6 +843,7 @@ function beginDance() {
   if (!mayDance() || !dance.start(inEden ? companion.group.position : null, inEden && !companion.wading, inEden)) return false;
   realm.kit().wayfinding.cancel();
   forceSit = false;
+  harping.stop();
   return true;
 }
 
@@ -765,7 +877,7 @@ function updateStillness(dt, v) {
     return;
   }
   // Dancing (v38) is not sitting still — nor bending down to plant (v47).
-  const moving = Math.hypot(v.x, v.z) > 0.001 || dance.dancing || garden.plantingBusy;
+  const moving = Math.hypot(v.x, v.z) > 0.001 || dance.dancing || garden.plantingBusy || harping.on;
   if (moving) forceSit = false;   // the first touch of input always rises
   const pos = character.group.position;
   const edge = riverEdgeDist(pos.x, pos.z);
@@ -808,6 +920,7 @@ function frame() {
     if (wings.riding && (tapped || (pulling && stickLetGo))) wings.hurry();
     kit.wayfinding.cancel();
     dance.stop();
+    harping.stop();
     if (consider.lying) consider.rise();
     intent = driven;
   } else {
@@ -844,6 +957,10 @@ function frame() {
   // v46: the great eagle, in the garden (while he is in heaven she waits).
   // Last before the camera, so that on her back the view is hers.
   if (inEden) wings.update(dt, eagleFree());
+  // v52: the harp he plays, and the view of its strings. (After the others
+  // that may turn the view, for while he plays it is the harp's.)
+  harping.update(dt, inEden && realm.idle && !driven, garden.hour.night,
+    !wayfinding.target && character.speed < 0.1, (x, z) => wayfinding.walkTo(x, z));
   // v49: between the walls of water the view draws in behind him, so that
   // they tower.
   const drawIn = inEden ? garden.partingNear : 0;
@@ -877,6 +994,7 @@ function frame() {
     const l = lightPass.state();
     fpsNote.textContent = `light ${l.on ? 'on' : 'off'} (${l.reason}) · ${l.fps || '…'} fps`;
   }
+  const putBack = inEden ? readyLater(dt) : null;   // (v52)
   try {
     // Heaven keeps its own light; only the garden is finished by the pass.
     lightPass.render(kit.scene, camera, garden.hour, kit.name === 'eden');
@@ -884,6 +1002,8 @@ function frame() {
     // Only heaven's drawing is guarded; the garden's is as it always was.
     if (kit.name !== 'heaven') throw err;
     realm.fault('drawing', err);
+  } finally {
+    if (putBack) putBack();
   }
 
   if (!ready) {
@@ -1075,13 +1195,16 @@ function edenFrame(dt) {
   // lying back, nor on the ladder.
   const free = realm.idle && !realm.drive() && !consider.lying && character.lie === 0 && !wings.riding;
   const hour = garden.update(dt, character.group.position, lure, character.group.rotation.y, consider.gaze,
-    realm.drive() ? null : character.cradleAt(cradleSpot), dance.dancing, character.speed, free, leading.handsWanted,
-    leading.dryHands);
+    realm.drive() ? null : character.cradleAt(cradleSpot),
+    // (v52: when the garden answers his harp the lambs leap, as when he
+    // dances; and while he plays he takes up no lamb and no water.)
+    dance.dancing || harping.answering, character.speed, free, leading.handsWanted || harping.on || harping.asked,
+    leading.dryHands || harping.on);
   // "Lift up your hands in the sanctuary, and bless the LORD" (v44, Psalm
   // 134:2): he lifts his hands while the garden's praise goes out from the
   // tree he stands under — if they are empty.
   // (And v49, as the waters part before him, and when he is over them.)
-  character.setPraying((garden.praising || garden.partingHands) && !garden.carrying && !garden.gathering && !garden.cradling);
+  character.setPraying((garden.praising || garden.partingHands) && !harping.on && !garden.carrying && !garden.gathering && !garden.cradling);
   praiseSong();
   partingSounds();
   // v38: the dance keeps its own time, with its sounds (danceSounds).
@@ -1127,7 +1250,7 @@ function edenFrame(dt) {
   const bloom = garden.song();
   if (bloom.notes !== heardNotes) {
     heardNotes = bloom.notes;
-    if (!dance.dancing) ambience.bloom(bloom.note);
+    if (!dance.dancing && !harping.on) ambience.bloom(bloom.note);
   }
   // v30: a high note now and then as the water lights round him at night,
   // and one as the fruit comes into his hands and another when it is eaten.
@@ -1553,6 +1676,14 @@ window.__world = {
       // the timbrel's strokes and the harp's notes so far, `petals` in the
       // air now, `companion` whether she dances too, `leaps` taken.
       dance: dance.state(),
+      // v52: the psaltery of ten strings (Psalm 33:2) — `on` while he plays,
+      // `k` how far the great strings have risen, `plucks` the strings he
+      // has sounded and `answers` the times the garden has sung his tune
+      // back, this visit, `answering` while it does, `praises` how often its
+      // whole praise went out for that; `harp` and `stand` where the harp
+      // is and where he stands to play it, `strings` where each is on the
+      // screen while he does, `drawn` how many draw calls beyond the harp's.
+      psaltery: harping.state(),
       // v43: shown the city from on high (Revelation 21:10) — `on` while the
       // view is carried up, `k` how far up it is (0 with him → 1), `settled`
       // once it is there and looking, `turned` how far a drag has swung it,
@@ -1635,6 +1766,16 @@ window.__world = {
     else if (!dance.dancing) beginDance();
     return dance.dancing;
   },
+  // v52: go to the golden harp and play (true), as a tap on it does, or
+  // leave off (false). Returns its state.
+  harp(go = true) {
+    if (!go) harping.stop();
+    else if (realm.idle && realm.now === 'eden' && !harping.on) {
+      harping.ask();
+      wayfinding.walkTo(harpPlace.stand.x, harpPlace.stand.z);
+    }
+    return harping.state();
+  },
   // The garden praises now (v44), as it does when he stands under the Tree
   // of Life — wherever he is. Returns whether it began (not if it already
   // goes out).
@@ -1687,6 +1828,7 @@ window.__world = {
     if (!realm.idle) return null;   // not on the ladder, nor under the veil
     const kit = realm.kit();
     dance.stop();   // he stops dancing to go (v38)
+    harping.stop();
     return kit.wayfinding.walkTo(x, z, kit.namedThing());
   },
   // AB#164: where a place in the garden stands on the screen, and what a
@@ -1712,6 +1854,7 @@ window.__world = {
     const kit = realm.kit();
     kit.wayfinding.cancel();   // a walk begun from somewhere else no longer applies
     dance.stop();              // …nor a dance (v38)
+    harping.stop();            // …nor his playing (v52)
     wings.cancel();            // …nor the great eagle's flight (v46): he is set down at once
     character.group.position.set(x, kit.heightAt(x, z), z);
     if (typeof facing === 'number') {

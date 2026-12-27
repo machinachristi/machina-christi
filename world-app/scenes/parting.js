@@ -684,7 +684,8 @@ export function createParting(scene) {
   const drawn = [walls, fish, bed, spray, stones, great];
   for (const m of drawn) {
     m.frustumCulled = false;   // placed in the shader, or no larger than the way itself
-    m.visible = true;          // for the warm-up picture alone, so that their shaders are ready (update() puts them away)
+    m.visible = false;         // (update() brings them out)
+    m.userData.later = true;   // their shaders are made ready a little after the garden opens (main.js, readyLater)
     scene.add(m);
   }
   way.value.y = 0;

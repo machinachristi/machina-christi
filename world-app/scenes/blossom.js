@@ -185,7 +185,7 @@ export function createBlossom(scene, solids = []) {
     return true;
   }
 
-  function sprout(x, z, his) {
+  function sprout(x, z, his, big = 1) {
     if (!ground(x, z)) return false;
     const i = next;
     next = (next + 1) % POOL;
@@ -194,7 +194,7 @@ export function createBlossom(scene, solids = []) {
     mine[i] = his ? 1 : 0;
     _p.set(x, heightAt(x, z) - 0.02, z);
     _q.setFromAxisAngle(UP, rng() * Math.PI * 2);
-    _s.setScalar(0.8 + rng() * 0.65);
+    _s.setScalar((0.8 + rng() * 0.65) * big);
     mesh.setMatrixAt(i, _m.compose(_p, _q, _s));
     const c = TINTS[Math.floor(rng() * TINTS.length)];
     tint[i * 3] = c.r; tint[i * 3 + 1] = c.g; tint[i * 3 + 2] = c.b;
@@ -340,5 +340,13 @@ export function createBlossom(scene, solids = []) {
     // Anyone else walking the garden leaves flowers too (main.js adds the
     // companion), but only the walker sings.
     alsoWalking: pos => { walker(pos); },
+    // v52: a few flowers opened at a place, a little larger, to be seen from
+    // farther off (at the foot of a string of the great harp).
+    bloomAt(x, z, n) {
+      for (let k = 0; k < n; k++) {
+        const a = rng() * Math.PI * 2, r = rng() * 0.8;
+        sprout(x + Math.cos(a) * r, z + Math.sin(a) * r, false, 1.7);
+      }
+    },
   };
 }
