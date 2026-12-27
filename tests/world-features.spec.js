@@ -1656,6 +1656,79 @@ test.describe('the garden\'s features', () => {
     expect(errors).toEqual([]);
   });
 
+  test('a psaltery of ten strings: a tap on the golden harp takes him to it, ten strings of light rise before him, a finger drawn across them sounds every one, the garden sings his tune back, and a tap below them ends it (v52, Psalm 33:2; Psalm 65:13)', async ({ page }) => {
+    test.setTimeout(240000);
+    const errors = watchPageErrors(page);
+    await gotoWorldReady(page);
+    const frame = appFrame(page);
+    const box = await page.locator('iframe').boundingBox();
+    const harp = async () => (await getState(page)).psaltery;
+    expect(await harp()).toMatchObject({ on: false, k: 0, plucks: 0, answers: 0, drawn: 0, strings: null });
+
+    // The first touch only skips the opening shot. Then, with the harp in
+    // sight before him, a tap on it (again, if the camera was still coming
+    // round) and he goes to it and plays.
+    await page.mouse.click(12, page.viewportSize().height - 12);
+    await frame.evaluate(() => window.__world.teleport(4, -12, 1.1));
+    await expect.poll(async () => (await getState(page)).camDist, { timeout: 45000 }).toBeLessThan(11.5);
+    await expect.poll(async () => {
+      const h = await harp();
+      if (h.on || h.asked) return true;
+      const at = await frame.evaluate(p => window.__world.screenOf(p.x, p.z, 0.9), h.harp);
+      if (at) await page.mouse.click(box.x + at.x, box.y + at.y);
+      return false;
+    }, { timeout: 45000, intervals: [1500] }).toBe(true);
+    await expect.poll(async () => (await harp()).k, { timeout: 90000 }).toBe(1);
+
+    // Ten strings across the screen, low to high from left to right, each a
+    // finger's width from the next, all of them within the picture; and once
+    // the view has come to rest, a finger drawn across sounds them all, and
+    // he does not walk for it.
+    let strings = [];
+    await expect.poll(async () => {
+      const now = (await harp()).strings;
+      const still = strings.length === 10 && now.every((s, i) => Math.abs(s.x - strings[i].x) < 0.5);
+      strings = now;
+      return still;
+    }, { timeout: 45000, intervals: [700] }).toBe(true);
+    for (let i = 1; i < 10; i++) expect(strings[i].x - strings[i - 1].x).toBeGreaterThan(24);
+    expect(strings[0].x).toBeGreaterThan(8);
+    expect(strings[9].x).toBeLessThan(box.width - 8);
+    const before = await getState(page);
+    const y = box.y + strings[9].y;
+    await page.mouse.move(box.x + strings[0].x - 10, y);
+    await page.mouse.down();
+    await page.mouse.move(box.x + strings[9].x + 10, y, { steps: 12 });
+    await page.mouse.up();
+    const swept = await getState(page);
+    expect(swept.psaltery.plucks).toBe(10);   // each once
+    expect(swept.psaltery.on).toBe(true);
+    expect(dist2d(swept.pos, before.pos)).toBeLessThan(0.1);
+    // Flowers open at the strings' feet.
+    expect(swept.blossom.spawned).toBeGreaterThan(before.blossom.spawned);
+
+    // Left alone a moment, the garden gives him his tune again, within the
+    // budget; and that is one of the things he can do.
+    let most = { calls: 0, triangles: 0 };
+    await expect.poll(async () => {
+      const s = await getState(page);
+      most = { calls: Math.max(most.calls, s.render.calls), triangles: Math.max(most.triangles, s.render.triangles) };
+      return s.psaltery.answers === 1 && !s.psaltery.answering;
+    }, { timeout: 90000 }).toBe(true);
+    expectInBudget({ render: most }, 'while the harp is played');
+    await expect.poll(async () => (await getState(page)).works.found, { timeout: 20000 }).toContain('psaltery');
+
+    // A tap below the strings — even on the golden harp itself — and he
+    // leaves off: they sink away, and nothing of them is drawn.
+    const foot = await frame.evaluate(p => window.__world.screenOf(p.x, p.z, 0.2), (await harp()).harp);
+    expect(foot.y).toBeGreaterThan(Math.max(...strings.map(s => s.foot)) + 20);
+    await page.mouse.click(box.x + foot.x, box.y + foot.y);
+    await expect.poll(async () => (await harp()).on, { timeout: 20000 }).toBe(false);
+    await expect.poll(async () => { const h = await harp(); return h.k + h.drawn; }, { timeout: 60000 }).toBe(0);
+    expect((await harp()).asked).toBe(false);
+    expect(errors).toEqual([]);
+  });
+
   test('waters to swim in: in heaven the river deepens as he walks up it toward the glory, past four lines of gold — to the ankles, the knees, the loins — until he swims and heaven answers; under the Tree of Life it is a ford again (v51, Ezekiel 47:3-5)', async ({ page }) => {
     test.setTimeout(300000);
     const errors = watchPageErrors(page);

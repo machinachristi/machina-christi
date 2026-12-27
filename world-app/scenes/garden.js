@@ -8,6 +8,7 @@ import { createTerrain, heightAt, riverZ, riverEdgeDist, GARDEN_RADIUS, CROSSING
 import { createWater } from './water.js';
 import { createParting, ROAD_X } from './parting.js';
 import { createMemorial } from './memorial.js';
+import { createPsaltery } from './psaltery.js';
 import { createVegetation, TREE_OF_LIFE_POS, TREE_OF_KNOWLEDGE_POS } from './vegetation.js';
 import { createCreatures } from './creatures.js';
 import { createStones } from './stones.js';
@@ -415,6 +416,13 @@ export async function createGarden(scene, rng) {
   // …and the twelve stones set up on the far bank the first time he does
   // (Joshua 4:7), named like any living thing once they stand.
   const memorial = createMemorial(scene, { onStand: spot => namables.push(spot) });
+  // v52 (Psalm 33:2; 144:9): the golden harp in the meadow, and the ten
+  // strings of light that spring up when he plays it (harping.js). Built
+  // after everything placed by the rock and the named things, and only then
+  // added to them, so nothing already planted shifts. Its own seeded stream.
+  const psaltery = createPsaltery(scene);
+  namables.push(psaltery.spot);
+  solids.push(psaltery.solid);
   const onTheWay = [];   // whoever may be on the bed, for whom the waters wait
 
   for (const p of flock.places) onTheWay.push(p);
@@ -569,7 +577,7 @@ export async function createGarden(scene, rng) {
   // the small ones (a lily, an ant, a coney) she will not land on, but may
   // fly low over.
   const LOW_KINDS = new Set(['lily', 'hyssop', 'mandrake', 'spice', 'ant', 'honey', 'manna', 'sheaf',
-    'eggs', 'spring', 'deep', 'flag', 'coney', 'fox', 'dove', 'sparrow', 'swallow', 'spider', 'stump', 'rock', 'stones']);
+    'eggs', 'spring', 'deep', 'flag', 'coney', 'fox', 'dove', 'sparrow', 'swallow', 'spider', 'stump', 'rock', 'stones', 'psaltery']);
   const tall = [
     ...vegetation.treeSpots.map(t => ({ p: t, r: 3.6 })),
     ...cedars.spots.map(c => ({ p: c, r: 3.6 })),
@@ -782,6 +790,8 @@ export async function createGarden(scene, rng) {
     get plantingBusy() { return planting.busy; },
     murmuration: murmuration.state,
     blossom: blossom.state,
+    bloomAt: blossom.bloomAt,
+    psaltery,
     song: blossom.song,
     // v34: the host of the night sky — `host` its state, `signNamed` the
     // sign whose name is given as a lying watcher's eyes come to it, and

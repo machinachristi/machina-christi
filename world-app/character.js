@@ -166,6 +166,10 @@ export function createCharacter({ eve = false } = {}) {
   let poseT = 0;            // the moment of the dance his pose is drawn from (held once it stops)
   let whirl = 0;            // the inner body's turn about itself, radians
   let whirlFrom = 0;        // …and where it stood as this dance began
+  let harping = false;      // v52: his hands on the strings of the harp
+  let harpK = 0;            // …eased in and out
+  let harpTo = 0.5;         // which string his hand is at, 0 the lowest → 1
+  let harpHand = 0.5;       // …eased
 
   // Water held in his cupped hands (v27, Genesis 2:6) — shown only while he
   // carries it from the still pool (v50) to the ground he is going to water.
@@ -462,6 +466,17 @@ export function createCharacter({ eve = false } = {}) {
       armR.rotation.z = armR.rotation.z * (1 - o) + 0.5 * o;
       torso.rotation.x = torso.rotation.x * (1 - o) - 0.08 * o;
     }
+    // Playing the harp (v52, Psalm 33:2): both hands lifted before him to the
+    // strings, the near one going to whichever sounds.
+    harpK = damp(harpK, harping ? 1 : 0, 6, dt);
+    if (harpK > 0.001) {
+      harpHand = damp(harpHand, harpTo, 12, dt);
+      const h = harpK;
+      armL.rotation.x = armL.rotation.x * (1 - h) + (-1.2 - 0.45 * harpHand) * h;
+      armR.rotation.x = armR.rotation.x * (1 - h) - 1.15 * h;
+      armL.rotation.z = armL.rotation.z * (1 - h) + (0.12 - 0.75 * harpHand) * h;
+      armR.rotation.z = armR.rotation.z * (1 - h) - 0.38 * h;
+    }
     // On the ladder (AB#106): both hands up on the rungs, reaching higher in
     // turn; each knee lifted as the other hand goes up, the body close in to
     // the ladder. Blended over whatever else he was doing, like the seat.
@@ -596,6 +611,8 @@ export function createCharacter({ eve = false } = {}) {
   function setSeed(b) { seeded = !!b; }
   function setBend(b) { bend = clamp(b || 0, 0, 1); }
   function setPraying(b) { praying = !!b; }
+  // v52: whether he plays the harp, and how far along its strings (0..1).
+  function setHarping(b, at = harpTo) { harping = !!b; harpTo = clamp(at, 0, 1); }
   // v36: a lamb held in his arms, and how far he is bent down to it (0..1).
   // up: 0 at his breast → 1 across his shoulders.
   function setCradling(b, bend = 0, up = 0) {
@@ -622,7 +639,7 @@ export function createCharacter({ eve = false } = {}) {
 
   return {
     group, update, setSitting, setCarrying, setHolding, setClimbing, setPraying, setLying,
-    setCradling, cradleAt, setDance, setSeed, setBend, setDeepWater,
+    setCradling, cradleAt, setDance, setSeed, setBend, setDeepWater, setHarping,
     get climbing() { return climbing; },
     get lie() { return lie; },
     get speed() { return speed; },

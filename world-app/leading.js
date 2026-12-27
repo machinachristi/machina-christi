@@ -10,6 +10,7 @@ import { Vector3 } from 'three';
 import { riverZ, riverEdgeDist, poolBrink, poolEdgeDist } from './scenes/terrain.js';
 import { TREE_OF_LIFE_POS, TREE_OF_KNOWLEDGE_POS } from './scenes/vegetation.js';
 import { LADDER_FOOT } from './scenes/ladder.js';
+import { HARP_AT, HARP_STAND } from './scenes/psaltery.js';
 import { clamp, shortestAngle } from './util.js';
 
 const HALF_RIVER = 2.6;       // m: from the river's middle to its edge (terrain.js), west of where it divides
@@ -186,6 +187,11 @@ export function createLeading({ garden, character, camera, wings, stations, wayf
 
   const LEADS = {
     dance: () => (may.dance() ? { at: over(me, 2.75), act: act.dance } : handsFull() ? HANDS : LATER),
+    // v52: to the near side of the golden harp; there he begins of himself.
+    psaltery: () => (handsFull() ? HANDS : {
+      at: over(HARP_AT, 2.3), still: apart(HARP_STAND, me) < 0.6,
+      act: () => go([HARP_STAND], { after: act.play }),
+    }),
     fruit: toFruit,
     praise: () => {
       const t = TREE_OF_LIFE_POS;

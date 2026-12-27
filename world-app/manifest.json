@@ -1,5 +1,5 @@
 {
-  "version": 51,
+  "version": 52,
   "threeVersion": "0.185.1",
   "log": [
     {
@@ -680,13 +680,29 @@
         { "text": "Swimming he does not pray, dance or take a leaf (his arms are in the water), and in the river above his ankles he does not dance; praying while he wades, his incense rises from his hands where they are.", "source": null },
         { "text": "The deepening and the lines are painted by the sea of glass itself and his footing simply sinks under its surface: no draw call is added in either realm, and the garden is untouched.", "source": null }
       ]
+    },
+    {
+      "version": 52,
+      "date": "2026-12-27",
+      "focus": "a psaltery of ten strings",
+      "realm": "eden",
+      "changes": [
+        { "text": "A golden harp stands on a stone in the meadow, a few strides to the side of where he begins: Nevel asor, a psaltery of ten strings. Pass by it and the wind is heard in its strings. Stand by it, or tap it, and he goes to play.", "source": "Psalm 144:9" },
+        { "text": "Ten strings of light spring up out of the grass before him in a harp as tall as the sky, each string its own colour. Draw a finger across them, or touch them one by one, and each sounds its own note, shivers, sends a bead of light running up it, and flowers open at its foot. No two of them can sound ill together. (On a keyboard, the ten digits are the ten strings.)", "source": "Psalm 33:2" },
+        { "text": "Leave off a moment and the garden answers: his own tune comes back to him, sung as by birds in the day and by the stars at night, the light running down the strings out of the sky: Yitro'a'u af yashiru, they shout for joy, they also sing.", "source": "Psalm 65:13" },
+        { "text": "His companion comes to listen as he plays, and dances when the garden answers, and the lambs near him leap.", "source": "Psalm 149:3" },
+        { "text": "When it has answered him three times, the whole garden's praise goes out from the Tree of Life, as when he stands under it.", "source": "Psalm 150:3" },
+        { "text": "Walk on, or tap below the strings, and they sink back into the grass; left alone a long while they go down of themselves. There is no right tune and nothing to finish. 'Play the harp' joins the page of pictures of what he can do, and its verse waits until he has left off playing.", "source": null },
+        { "text": "The harp is one draw call, and the strings and the motes that fly from them two more, drawn only while he plays, their shivering and flight worked out on the graphics chip: the garden's opening view is 138 draws of the 200 allowed, one more than before. Heaven is untouched.", "source": null },
+        { "text": "The garden opens sooner on a slow phone: what is not seen until something is done (the walls of the parted waters, the dance's petals, the harp's strings) is made ready a moment after it opens, out of sight, instead of while the visitor waits at the gate.", "source": null }
+      ]
     }
   ],
   "next": [
-    "A psaltery of ten strings: a harp hung in a tree by the river that he may take down and play — draw a finger across its strings and the garden answers each note, the lilies opening, the birds joining in, the stars by night (Psalm 33:2; Psalm 144:9)",
     "The ninety and nine: now and then the lamb strays off alone toward the hills, and when he goes after it and finds it he carries it home on his shoulders, and the flock comes running to meet them (Luke 15:4-6)",
     "Very many trees on the bank: along heaven's river, where the waters go, trees for meat on this side and on that whose leaf shall not fade, bearing new fruit every month — he may swim to them and climb out under them (Ezekiel 47:7, 12)",
     "Under his own fig tree: sit in the shade of a tree he planted once it is grown, and his companion comes and sits with him there, and the birds come to sing among its branches (Micah 4:4; Psalm 104:12)",
-    "A leaf carried home: take a leaf of heaven's Tree of Life down the ladder and lay it at the foot of Eden's own, and the garden's praise goes out from it at once, brighter than ever (Revelation 22:2; Psalm 150:6)"
+    "A leaf carried home: take a leaf of heaven's Tree of Life down the ladder and lay it at the foot of Eden's own, and the garden's praise goes out from it at once, brighter than ever (Revelation 22:2; Psalm 150:6)",
+    "Harpers harping with their harps: his tune on the ten strings remembered, and when he next climbs to heaven the multitude takes it up and sings it back in many voices, the glass kindling in the strings' ten colours (Revelation 14:2-3)"
   ]
 }

@@ -149,10 +149,10 @@ export function createDance({ scene, camera, canvas, character, seed = 20260865 
   });
   const petals = new THREE.Points(geo, mat);
   petals.frustumCulled = false;   // every petal's place is the shader's
-  // Left showing (every petal down, so nothing is drawn) for main.js's
-  // warm-up frame, so the shader is compiled then and not at the first
-  // dance; the first update hides it.
-  petals.visible = true;
+  // Its shader is made ready a little after the garden opens (main.js,
+  // readyLater), so that it is not first compiled as he begins to dance.
+  petals.visible = false;
+  petals.userData.later = true;
   petals.renderOrder = 2;
   scene.add(petals);
 

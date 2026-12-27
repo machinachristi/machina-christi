@@ -650,10 +650,16 @@ export function createAmbience() {
   // has its own decay and the brightness closes down under a low-pass.
   const HARP_STEPS = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
   let lastHarp = 0;
-  function harp(step = 4) {
+  let harpsNow = 0;         // notes still ringing
+  // `gap`: the least time since the last note (v52: under a finger drawn
+  // across the strings they come thick and fast, but never more than
+  // sixteen ringing at once, for the phone's sake). `k`: how loud.
+  function harp(step = 4, gap = 0.11, k = 1) {
     if (!ctx || ctx.state !== 'running' || muted || !master || !refs) return;
-    if (ctx.currentTime - lastHarp < 0.11) return;   // never a clatter
+    if (ctx.currentTime - lastHarp < gap) return;   // never a clatter
+    if (gap < 0.11 && harpsNow >= 16) return;
     lastHarp = ctx.currentTime;
+    harpsNow++;
     const semis = HARP_STEPS[Math.max(0, Math.min(HARP_STEPS.length - 1, step | 0))];
     const f = 329.63 * Math.pow(2, semis / 12);
     const t0 = ctx.currentTime + 0.015;
@@ -665,7 +671,7 @@ export function createAmbience() {
     tone.connect(master);
     const nodes = [tone];
     let longest = null;
-    for (const [mul, amp, decay] of [[1, 0.02, 3.2], [2, 0.008, 1.7], [3, 0.0035, 0.9], [4.02, 0.0015, 0.5]]) {
+    for (const [mul, amp, decay] of [[1, 0.02 * k, 3.2], [2, 0.008 * k, 1.7], [3, 0.0035 * k, 0.9], [4.02, 0.0015 * k, 0.5]]) {
       const osc = ctx.createOscillator();
       osc.type = 'sine';
       osc.frequency.value = f * mul;
@@ -693,7 +699,39 @@ export function createAmbience() {
     tick.start(t0, Math.random() * 1.5);
     tick.stop(t0 + 0.06);
     nodes.push(tick, bp, tg);
-    longest.onended = () => { for (const n of nodes) n.disconnect(); };
+    longest.onended = () => { harpsNow--; for (const n of nodes) n.disconnect(); };
+  }
+
+  // v52 (Psalm 65:13; Job 38:7): the garden's answer to his tune on the
+  // harp — the same notes, two octaves up. By day a bird's: a clear whistle
+  // that slips up onto its note and trembles a little; by night a star's: a
+  // small glass bell that rings on.
+  function answer(step = 4, skyNight = 0) {
+    if (!ctx || ctx.state !== 'running' || muted || !master) return;
+    const semis = HARP_STEPS[Math.max(0, Math.min(HARP_STEPS.length - 1, step | 0))];
+    const f = 659.25 * Math.pow(2, semis / 12);
+    const t0 = ctx.currentTime + 0.02;
+    const bell = skyNight > 0.5;
+    for (const [mul, amp, len] of bell ? [[1, 0.014, 2.6], [2.76, 0.004, 1.1]] : [[1, 0.016, 0.42], [2, 0.003, 0.3]]) {
+      const osc = ctx.createOscillator();
+      osc.type = 'sine';
+      const g = ctx.createGain();
+      if (bell) osc.frequency.value = f * mul;
+      else {
+        osc.frequency.setValueAtTime(f * mul * 0.86, t0);
+        osc.frequency.exponentialRampToValueAtTime(f * mul, t0 + 0.07);
+        osc.frequency.setValueAtTime(f * mul, t0 + 0.16);
+        osc.frequency.linearRampToValueAtTime(f * mul * 1.018, t0 + 0.22);
+        osc.frequency.linearRampToValueAtTime(f * mul, t0 + 0.29);
+      }
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(amp, t0 + (bell ? 0.01 : 0.05));
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + len);
+      osc.connect(g).connect(master);
+      osc.start(t0);
+      osc.stop(t0 + len + 0.05);
+      osc.onended = () => { osc.disconnect(); g.disconnect(); };
+    }
   }
 
   // "Let them praise his name in the dance: let them sing praises unto him
@@ -1236,5 +1274,5 @@ export function createAmbience() {
     };
   }
 
-  return { update, setMuted, rest, chime, thunder, call, cry, bloom, star, pipe, bleat, harp, timbrel, alleluia, praise, waters, leviathan, hush, voice, state };
+  return { update, setMuted, rest, chime, thunder, call, cry, bloom, star, pipe, bleat, harp, answer, timbrel, alleluia, praise, waters, leviathan, hush, voice, state };
 }

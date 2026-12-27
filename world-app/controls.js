@@ -49,7 +49,7 @@ const HEAD_LAMBDA = 10; // how eagerly the drag's heading follows the thumb
 export const FEET_FROM = 0.55;   // new scheme: touches below this share of the height are his feet
 export const LOOK_SWEEP = Math.PI; // new scheme: a drag the whole width of the screen turns the view half round
 
-export function createControls(el, onFirstInput, { scheme = 'old' } = {}) {
+export function createControls(el, onFirstInput, { scheme = 'old', claim = null } = {}) {
   const fresh = scheme === 'new';
   const { DEADZONE, QUICK_ON, QUICK_OFF, TRAIL, TAP_MS } = fresh ? NEW : OLD;
   const drag = { id: null, ox: 0, oy: 0, dx: 0, dy: 0, quick: false, angle: 0, live: false, t0: 0, far: false, opening: false };
@@ -88,6 +88,9 @@ export function createControls(el, onFirstInput, { scheme = 'old' } = {}) {
 
   el.addEventListener('pointerdown', e => {
     e.preventDefault();
+    // v52: a finger set down on the strings of the great harp is theirs
+    // until it is lifted (harping.js), and neither walks nor looks.
+    if (claim && claim(e)) { notifyFirst(); return; }
     if (fresh) {
       const r = el.getBoundingClientRect();
       if (e.clientY - r.top < r.height * FEET_FROM) {
