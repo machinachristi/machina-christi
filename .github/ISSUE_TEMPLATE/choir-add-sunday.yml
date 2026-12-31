@@ -32,9 +32,10 @@ body:
       description: |
         As the director sent it: each song's moment, title, number and link.
         Whole links are fine; only the video's ID is kept. No links? Leave them
-        out, and the right recordings are looked up from the songbook numbers. The Responsorial
-        Psalm, the Gospel Alleluia, the Our Father and keyboard-book numbers are
-        left out anyway.
+        out, and the right recordings are looked up from the songbook numbers.
+        Songs not chosen yet? Leave them blank. For the Responsorial Psalm, give
+        the response and its page in the Mass book, never the verses. The Gospel
+        Alleluia and the Our Father are left out anyway.
       placeholder: |
         Entrance: O Come, O Come, Emmanuel #30 https://www.youtube.com/watch?v=...
         Offertory: ...

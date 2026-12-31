@@ -1,6 +1,7 @@
 {
-  "_about": "Choir practice (/choir/): the songs for each Mass. Updates, one for each new sheet, touch only this file; choir/UPDATING.md says how. Titles, composers or tune names, songbook and keyboard-book numbers and YouTube video IDs only: no lyrics, no names of people or places.",
+  "_about": "Choir practice (/choir/): the songs for each Mass. Updates, one for each new sheet, touch only this file; choir/UPDATING.md says how. Titles, composers or tune names, songbook and keyboard-book numbers and YouTube video IDs only, and the psalm’s response: no lyrics, no names of people or places.",
   "songbook": "English Missal Songbook 2021–2023",
+  "psalmCredit": "Lectionary for Mass © 1969, 1981, 1997, ICEL",
   "songs": [
     { "id": "heritage-kyrie", "title": "Lord, Have Mercy (Kyrie)", "credit": "Owen Alstott (Heritage Mass)", "songbookNo": 461, "keyboardNo": 443, "videoIds": ["YX6cZ8uEP6A"], "source": "director" },
     { "id": "heritage-gloria", "title": "Glory to God", "credit": "Owen Alstott (Heritage Mass)", "songbookNo": 462, "keyboardNo": 444, "videoIds": ["lLnBHqogu-4"], "source": "found" },
@@ -83,6 +84,22 @@
       "season": "Christmas",
       "from": "2026-12-24",
       "to": "2027-01-10",
+      "setting": "Mass of a Joyful Heart",
+      "credit": "Steve Angrisano & Tom Tomaszek",
+      "note": "The Kyrie and the Gloria may be from this Mass or the Heritage Mass, so both are here.",
+      "parts": [
+        { "moment": "Kyrie", "songIds": ["joyful-heart-kyrie", "heritage-kyrie"], "join": "or" },
+        { "moment": "Gloria", "songIds": ["joyful-heart-gloria", "heritage-gloria"], "join": "or" },
+        { "moment": "Holy", "songIds": ["joyful-heart-holy"] },
+        { "moment": "Memorial Acclamation", "songIds": ["joyful-heart-we-proclaim"] },
+        { "moment": "Amen", "songIds": ["joyful-heart-amen"] },
+        { "moment": "Lamb of God", "songIds": ["joyful-heart-lamb-of-god"] }
+      ]
+    },
+    {
+      "season": "Ordinary Time",
+      "from": "2027-01-11",
+      "to": "2027-01-31",
       "setting": "Mass of a Joyful Heart",
       "credit": "Steve Angrisano & Tom Tomaszek",
       "note": "The Kyrie and the Gloria may be from this Mass or the Heritage Mass, so both are here.",
@@ -196,6 +213,7 @@
     {
       "date": "2027-01-03",
       "name": "The Epiphany of the Lord",
+      "psalm": { "response": "Lord, every nation on earth will adore you.", "from": "Psalm 72", "page": 81 },
       "parts": [
         { "moment": "Entrance", "songIds": ["we-three-kings"] },
         { "moment": "Offertory", "songIds": ["the-first-nowell"] },
@@ -206,11 +224,48 @@
     {
       "date": "2027-01-10",
       "name": "The Baptism of the Lord",
+      "psalm": { "response": "The Lord will bless his people with peace.", "from": "Psalm 29", "page": 84 },
       "parts": [
         { "moment": "Entrance", "songIds": ["jesus-to-jordans-waters-came"] },
         { "moment": "Offertory", "songIds": ["flow-river-flow"] },
         { "moment": "Communion", "songIds": ["spirit-and-grace", "the-face-of-god"], "join": "and" },
         { "moment": "Final", "songIds": ["o-breathe-on-me-o-breath-of-god"] }
+      ]
+    },
+    {
+      "date": "2027-01-17",
+      "name": "2nd Sunday in Ordinary Time",
+      "psalm": { "response": "Here am I, Lord; I come to do your will.", "from": "Psalm 40", "page": 181 },
+      "parts": [
+        { "moment": "Entrance", "songIds": [] },
+        { "moment": "Offertory", "songIds": [] },
+        { "moment": "Communion", "songIds": [] },
+        { "moment": "Final", "songIds": [] }
+      ]
+    },
+    {
+      "date": "2027-01-24",
+      "name": "3rd Sunday in Ordinary Time",
+      "psalm": { "response": "Teach me your ways, O Lord.", "from": "Psalm 25", "page": 183 },
+      "parts": [
+        { "moment": "Entrance", "songIds": [] },
+        { "moment": "Offertory", "songIds": [] },
+        { "moment": "Communion", "songIds": [] },
+        { "moment": "Final", "songIds": [] }
+      ]
+    },
+    {
+      "date": "2027-01-31",
+      "name": "4th Sunday in Ordinary Time",
+      "psalm": { "response": "If today you hear his voice, harden not your hearts.", "from": "Psalm 95" },
+      "parts": [
+        { "moment": "Entrance", "songIds": [] },
+        { "moment": "Offertory", "songIds": [] },
+        { "moment": "Communion", "songIds": [] },
+        { "moment": "Final", "songIds": [] }
+      ],
+      "flags": [
+        "The psalm’s page: the sheet repeats January 17’s (181). Which page is it in the Mass book?"
       ]
     }
   ]

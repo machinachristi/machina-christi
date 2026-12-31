@@ -142,6 +142,14 @@ points at the saint cards it celebrates). A plain file has one too.
 *Here:* Cantate's `songs.json` said every Mass was on a Sunday, until Christmas
 brought holy days in the week and the schema had to change.
 
+**Empty state (what shows when there's nothing yet).** Every list has a day
+when it's empty or half full. If nobody plans for that day, the page looks
+broken, or worse, looks finished. An empty state is what you put there on
+purpose, like a name card on an empty chair, or "Reserved" on a table. It
+should say what will go there, and clear itself away when the thing arrives.
+*Here:* Cantate's "Song to come" (AB#195) holds the place of a song the
+January sheet hadn't chosen yet.
+
 **Namespace (which book a number belongs to).** The same name or number can
 mean different things in different places: hymn 62 in one book is not hymn
 62 in another. A namespace is the "which book" that goes with it, like a
