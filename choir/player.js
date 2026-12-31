@@ -8,10 +8,11 @@
 // and the video, from the privacy-enhanced address (youtube-nocookie.com).
 // One player at a time: opening another closes the one before.
 //
-// Under the video: speed (0.5×, 0.75×, 1×), an A–B loop for drilling one
-// phrase, and restart. If YouTube won't play the video inside the page
-// (errors 101/150: the owner turned embedding off; 100: gone or private;
-// 153: no referrer), the player gives way to an "Open in YouTube" button.
+// Under the video: restart, and an A–B loop for drilling one phrase. (No
+// speeds: slowed down, a song is too distorted to learn from.) If YouTube
+// won't play the video inside the page (errors 101/150: the owner turned
+// embedding off; 100: gone or private; 153: no referrer), the player gives
+// way to an "Open in YouTube" button.
 //
 // Why the page makes the <iframe> itself: the site's front door (Cloudflare)
 // tells browsers to keep the referrer (the page a visit came from) within
@@ -24,7 +25,6 @@
   const API = 'https://www.youtube.com/iframe_api';
   const EMBED = 'https://www.youtube-nocookie.com/embed/';
   const watchUrl = id => `https://www.youtube.com/watch?v=${encodeURIComponent(id)}`;
-  const SPEEDS = [0.5, 0.75, 1];
   const ERRORS = {
     100: 'This video is gone or private.',
     101: 'This video can only be played on YouTube.',
@@ -87,7 +87,7 @@
     close();
     const c = {
       host, id, player: null, timer: null, ready: false,
-      a: null, b: null, loop: false, rate: 1,
+      a: null, b: null, loop: false,
       restore: host.innerHTML,
     };
     current = c;
@@ -95,11 +95,8 @@
     host.innerHTML = `
       <div class="pl-frame"><div class="pl-wait" role="status">Loading the video&hellip;</div></div>
       <div class="pl-controls" hidden>
-        <div class="pl-row" role="group" aria-label="Speed">
-          ${SPEEDS.map(r => `<button type="button" class="chip" data-pl="rate" data-rate="${r}" aria-pressed="${r === 1}">${r}&times;</button>`).join('')}
+        <div class="pl-row" role="group" aria-label="Restart and A–B loop">
           <button type="button" class="chip" data-pl="restart">Restart</button>
-        </div>
-        <div class="pl-row" role="group" aria-label="A–B loop">
           <button type="button" class="chip" data-pl="a">Set A</button>
           <button type="button" class="chip" data-pl="b">Set B</button>
           <button type="button" class="chip" data-pl="loop" aria-pressed="false" disabled>Loop</button>
@@ -172,11 +169,6 @@
     const p = c.player;
     const now = () => { try { return p.getCurrentTime() || 0; } catch (err) { return 0; } };
     switch (btn.dataset.pl) {
-      case 'rate':
-        c.rate = Number(btn.dataset.rate);
-        p.setPlaybackRate(c.rate);
-        for (const b of c.host.querySelectorAll('[data-pl="rate"]')) b.setAttribute('aria-pressed', String(b === btn));
-        break;
       case 'restart':
         p.seekTo(c.loop ? c.a : 0, true);
         p.playVideo();

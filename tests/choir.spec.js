@@ -16,7 +16,7 @@
 //  - two tabs (Mass · Songs) keep it short; the address remembers the tab
 //    (old addresses still work), and a song opens in place;
 //  - nothing is asked of YouTube until a video is tapped; then the player
-//    gets speed, an A–B loop and restart, and gives way to "Open in YouTube"
+//    gets restart and an A–B loop, and gives way to "Open in YouTube"
 //    when a video can't play here; a video put away with its tab or its song
 //    stops;
 //  - under the live site's own rules (its security policy, and Cloudflare's
@@ -47,13 +47,11 @@ const FAKE_YT = `
   window.__yt = [];
   window.YT = { Player: function (el, opts) {
     const p = this;
-    p.el = el; p.opts = opts; p.t = 0; p.rate = 1; p.state = -1; p.seeks = []; p.destroyed = false;
+    p.el = el; p.opts = opts; p.t = 0; p.state = -1; p.seeks = []; p.destroyed = false;
     p.playVideo = () => { p.state = 1; };
     p.pauseVideo = () => { p.state = 2; };
     p.seekTo = t => { p.t = t; p.seeks.push(t); };
     p.getCurrentTime = () => p.t;
-    p.setPlaybackRate = r => { p.rate = r; };
-    p.getPlaybackRate = () => p.rate;
     p.getPlayerState = () => p.state;
     p.destroy = () => { p.destroyed = true; };
     p.fail = code => opts.events.onError({ data: code, target: p });
@@ -738,17 +736,22 @@ test.describe('videos', () => {
     expect(await page.evaluate(() => window.__yt.length === 1 && window.__yt[0].el.tagName)).toBe('IFRAME');
   });
 
-  test('speed, the A–B loop and restart drive the player', async ({ page }) => {
+  test('the A–B loop and restart drive the player, and there are no speeds', async ({ page }) => {
     await standInYouTube(page);
     await openOn(page, TUESDAY);
     const song = await openSong(page, 'o-come-o-come-emmanuel');
     await song.locator('[data-play]').click();
     await expect(song.locator('.pl-controls')).toBeVisible();
-    const yt = () => page.evaluate(() => { const p = window.__yt[window.__yt.length - 1]; return { t: p.t, rate: p.rate, seeks: p.seeks }; });
+    const yt = () => page.evaluate(() => { const p = window.__yt[window.__yt.length - 1]; return { t: p.t, seeks: p.seeks }; });
 
-    await song.getByRole('button', { name: '0.5×' }).click();
-    expect((await yt()).rate).toBe(0.5);
-    await expect(song.getByRole('button', { name: '0.5×' })).toHaveAttribute('aria-pressed', 'true');
+    // Slowed down, a song is too distorted to learn from: no speed buttons.
+    await expect(song.locator('.pl-controls button')).toHaveText(['Restart', 'Set A', 'Set B', 'Loop']);
+    // All four stay on one line, down to the narrowest phone.
+    const size = page.viewportSize();
+    await page.setViewportSize({ width: 320, height: size.height });
+    const tops = await song.locator('.pl-controls button').evaluateAll(bs => bs.map(b => Math.round(b.getBoundingClientRect().top)));
+    expect(new Set(tops).size).toBe(1);
+    await page.setViewportSize(size);
 
     await expect(song.getByRole('button', { name: 'Loop' })).toBeDisabled();
     await page.evaluate(() => { window.__yt[0].t = 12; });
