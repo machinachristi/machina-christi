@@ -2186,6 +2186,10 @@ test.describe('what Adam can do: the verse, the leaf, the pictures and the light
   });
 
   test('the leaf opens a page of pictures; a picture says what it is, and "Show me" puts the light over it, for the visitor to go to', async ({ page }) => {
+    // Every tap on the page waits for the garden to be drawn, so on a slow
+    // machine it is most of a minute before he sets off; the usual 45 s would
+    // stop the test in the middle of his first steps.
+    test.setTimeout(180000);
     const errors = watchPageErrors(page);
     await remember(page, ['dance', 'lamb']);
     await gotoWorldReady(page);
