@@ -1296,6 +1296,17 @@ arrives" check ran out of time. The Eden feature tests now wait for the core
 tests to finish, while the rest of the site's tests keep the second worker
 busy (`projects` in `tests/playwright.config.js`).
 
+**Time limit (timeout).** How long a test may take before the robot stops it
+and calls it failed, so that a stuck test can't hold everyone up for ever, like
+an exam that ends when the bell goes. Limits can sit one inside another, and
+the shortest one wins: an hour allowed for one question means nothing if the
+whole exam ends in forty-five minutes. When the bell stops a test, whatever it
+saw last is reported as if it were the answer, so look for "timeout" before
+believing the number.
+*Here:* one Eden test let Adam walk for 60 seconds but was itself stopped at 45.
+On slow test computers it ended seven pictures into his walk and seemed to say
+he was stuck (AB#197).
+
 **Required check.** A check GitHub must see pass before it lets a pull request
 merge, like a signature a bank needs before releasing money. Other checks still
 run and report, but don't block on their own.

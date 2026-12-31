@@ -116,6 +116,7 @@ test.describe('the garden\'s features', () => {
   });
 
   test('weather: rain answers the call, and the signs wheel with the year', async ({ page }) => {
+    test.setTimeout(120000);
     await gotoWorldReady(page);
     const frame = appFrame(page);
 
@@ -123,8 +124,10 @@ test.describe('the garden\'s features', () => {
     expect((await getState(page)).weather.rain).toBeLessThan(0.05);
 
     // Call the rain and watch it arrive (eased, so poll — never sample once).
+    // It comes and goes on the garden's own clock, which runs slow when a slow
+    // computer draws it: on CI, ten seconds wasn't quite enough for either.
     await frame.evaluate(() => window.__world.setRain(1));
-    await expect.poll(async () => (await getState(page)).weather.rain)
+    await expect.poll(async () => (await getState(page)).weather.rain, { timeout: 30000 })
       .toBeGreaterThan(0.8);
 
     // Raining, the world still renders inside its budget.
@@ -143,7 +146,7 @@ test.describe('the garden\'s features', () => {
 
     // Send it away again: the shower passes.
     await frame.evaluate(() => window.__world.setRain(0));
-    await expect.poll(async () => (await getState(page)).weather.rain)
+    await expect.poll(async () => (await getState(page)).weather.rain, { timeout: 30000 })
       .toBeLessThan(0.1);
 
     // The firmament wheels through the long year — slowly, but measurably:
@@ -2254,6 +2257,10 @@ test.describe('what Adam can do: the verse, the leaf, the pictures and the light
   });
 
   test('the leaf opens a page of pictures; a picture says what it is, and "Show me" puts the light over it, for the visitor to go to', async ({ page }) => {
+    // Every tap on the page waits for the garden to be drawn, so on a slow
+    // machine it is most of a minute before he sets off; the usual 45 s would
+    // stop the test in the middle of his first steps.
+    test.setTimeout(180000);
     const errors = watchPageErrors(page);
     await remember(page, ['dance', 'lamb']);
     await gotoWorldReady(page);
