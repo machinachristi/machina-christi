@@ -247,7 +247,7 @@
     .pl-fallback { padding: 16px; border: 1px solid var(--found); border-radius: 12px; }
     .pl-fallback p { margin-bottom: 10px; font-size: 16px; }
     .pl-controls { margin-top: 2px; }
-    .pl-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .pl-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .pl-ab { font-size: 15px; color: var(--muted); margin-top: 8px; }
     .yt { display: inline-flex; align-items: center; min-height: 44px; font-size: 16px; text-decoration: none; }
 
@@ -258,6 +258,7 @@
     }
     .chip[aria-pressed="true"] { background: var(--press); border-color: var(--gold); color: var(--gold); }
     .chip:disabled { opacity: 0.45; cursor: default; }
+    .pl-row .chip { flex: 1 1 auto; max-width: 120px; padding: 0 4px; } /* all four on one line, even at 320px */
     .btn {
       flex: 1;
       min-height: 52px; padding: 0 18px;
@@ -339,7 +340,7 @@
   <script src="/assets/telemetry.js" async></script>
   <script src="/assets/season.js?v=2" defer></script>
   <script src="/assets/back.js?v=1" defer></script>
-  <script src="/choir/player.js?v=2" defer></script>
+  <script src="/choir/player.js?v=3" defer></script>
   <script src="/choir/tools.js?v=3" defer></script>
 </head>
 <body>

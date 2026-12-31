@@ -9,8 +9,8 @@ same month (AB#186); pared down to just the songs and a metronome
 
 A page at `/choir/` for learning the songs sung at Mass: it opens on the
 coming Sunday and shows its songs in the order they're sung, each with its
-songbook number, plays each song's video slower or round and round on one
-hard phrase, and has a metronome.
+songbook number, plays each song's video, round and round on one hard phrase
+if you like, and has a metronome.
 
 ## Its name
 
@@ -87,9 +87,9 @@ site, so on a preview or a test copy the page stays gold.
 **Videos that load only when you tap.** Each video is a plain "Play the
 video" button until it's tapped (**load on tap**). Only then does the page
 fetch YouTube's player and show the video in a frame (**embedding**), from
-YouTube's privacy-enhanced address. Under it: 0.5×, 0.75× and 1× speed;
-**Set A** and **Set B** around a hard phrase, and **Loop** to sing it again
-and again; and Restart. If a video's owner doesn't allow it to play on other
+YouTube's privacy-enhanced address. Under it: **Restart**;
+and **Set A** and **Set B** around a hard phrase, then **Loop** to sing it
+again and again. If a video's owner doesn't allow it to play on other
 sites, the player gives way to an "Open in YouTube" button, and that link is
 always there under every video too.
 
@@ -163,7 +163,7 @@ on no other page's (**rules for one path**).
 ## A sooner play button (December 2026, AB#190)
 
 Tapping "Play the video" set off two downloads from YouTube: a small helper
-script (the IFrame API, which lets the page work the speed and loop buttons)
+script (the IFrame API, which lets the page work the restart and loop buttons)
 and the video's frame (the heavy part: YouTube's own player, about 1 MB). The
 page waited for the first to arrive before starting the second, like waiting
 for the kettle to boil before getting the cups out. Now both start at the tap
@@ -198,7 +198,7 @@ reaches either. It checks that:
 - a song opens in place and folds again; an address naming a song opens it;
 - the Songs tab's search finds a song by title, composer or number;
 - the page works when the phone refuses storage;
-- nothing is asked of YouTube before a tap, and then speed, the loop, restart
+- nothing is asked of YouTube before a tap, and then the loop, restart
   and "Open in YouTube" all work; a video stops when its tab or its song is
   put away;
 - under the live site's own rules, the video frame breaks no rule and tells
@@ -268,8 +268,8 @@ notebook, and kept what anyone learning the songs of Mass can use:
   "to confirm" questions and marks; ticks and "My notes"; and every mention
   of a choir or a rehearsal, on the page, its About page and its home-screen
   description.
-- **Kept:** the Mass and Songs tabs, the videos with their speed and loop
-  buttons, and the metronome bar.
+- **Kept:** the Mass and Songs tabs, the videos with their loop buttons (and
+  their speeds, until AB#198, below), and the metronome bar.
 - **Still in the song list, just not shown:** a Mass's open questions
   (`flags`), so each update can keep noting them for the owner.
 - **Still on phones that used them:** old ticks and notes stay in that
@@ -342,6 +342,22 @@ One slip was caught before it shipped. In the first rough mock-up, tapping a
 "Song to come" line would have caused an error, because every line was treated
 as something that opens. Now only a real button opens, and a test taps the
 empty line to prove it.
+
+## No more slowing down (December 2026, AB#198)
+
+Under each video there were three speeds: 0.5×, 0.75× and 1×. They sounded
+like a good idea when the page was planned. In real use nobody wanted them: a
+song slowed down is stretched, like a tape dragged by hand, and too distorted
+to learn from. Restart and the loop were the ones that got used, so they
+stayed, and now all four buttons sit on one line.
+
+Taking something out touches more than its button. The speed was also in the
+About page's words, the Workshop's map, these notes and a test, and each had
+to change in the same pull request, or the site would describe something that
+isn't there. The test now checks there is no speed button.
+
+(YouTube's own player has a speed setting behind its gear. That menu belongs
+to YouTube, so it stays.)
 
 ## What it shows about software
 

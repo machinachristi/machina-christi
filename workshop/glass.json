@@ -35,7 +35,7 @@
       "touches": ["swa", "aispeech"] },
     { "id": "youtube", "tier": "hands", "name": "YouTube player", "status": "live",
       "what": "YouTube's video player, shown inside a page.",
-      "here": "On Cantate, for learning the songs of the coming Mass, plays each Mass's songs from YouTube's privacy-enhanced address, and only once a video is tapped: nothing is asked of YouTube before. Under each video: slower speeds, and a loop for drilling one hard phrase.",
+      "here": "On Cantate, for learning the songs of the coming Mass, plays each Mass's songs from YouTube's privacy-enhanced address, and only once a video is tapped: nothing is asked of YouTube before. Under each video: restart, and a loop for drilling one hard phrase.",
       "touches": ["swa", "headers", "cloudflare"] },
 
     { "id": "cloudflare", "tier": "door", "name": "Cloudflare", "status": "live",
