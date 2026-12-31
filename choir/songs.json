@@ -53,15 +53,28 @@
     { "id": "go-tell-it-on-the-mountain", "title": "Go, Tell It on the Mountain", "credit": "Tune: Go Tell It (spiritual)", "songbookNo": 52, "keyboardNo": 137, "videoIds": ["xWqH6ik9pok"], "source": "found" },
     { "id": "on-this-day-o-beautiful-mother", "title": "On This Day, O Beautiful Mother", "credit": "Tune: Beautiful Mother", "songbookNo": 377, "keyboardNo": 266, "videoIds": ["SkCFhJIaBmY"], "source": "found" },
     { "id": "hail-mary-gentle-woman", "title": "Hail Mary: Gentle Woman", "credit": "Carey Landry", "songbookNo": 371, "keyboardNo": 148, "videoIds": ["1JXBiadKKcw"], "source": "found" },
-    { "id": "one-love-released", "title": "One Love Released", "credit": "Bob Frenzel & Kevin Keil", "songbookNo": 184, "keyboardNo": 270, "videoIds": ["iEUZZtxbtRQ"], "source": "found" },
+    { "id": "one-love-released", "title": "One Love Released", "credit": "Bob Frenzel & Kevin Keil", "songbookNo": 184, "keyboardNo": 270, "videoIds": ["iEUZZtxbtRQ", "-D7gKjk_bGw"], "source": "found" },
     { "id": "ave-maria-norbet", "title": "Ave Maria", "credit": "Gregory Norbet", "songbookNo": 380, "keyboardNo": 52, "videoIds": ["sI670wUNcts"], "source": "found" },
 
-    { "id": "we-three-kings", "title": "We Three Kings", "credit": "Tune: Kings of Orient", "songbookNo": 69, "keyboardNo": 403, "videoIds": ["0vkSGAXlyT0"], "source": "director" },
+    { "id": "we-three-kings", "title": "We Three Kings", "credit": "Tune: Kings of Orient", "songbookNo": 69, "keyboardNo": 413, "videoIds": ["0vkSGAXlyT0"], "source": "director" },
     { "id": "the-first-nowell", "title": "The First Nowell", "credit": "Tune: The First Nowell", "songbookNo": 72, "keyboardNo": 371, "videoIds": ["Wy4g5uk2nxo"], "source": "director", "note": "On January 3: verses 3–6." },
     { "id": "child-of-the-poor", "title": "Child of the Poor", "credit": "Scott Soper", "songbookNo": 71, "keyboardNo": 80, "videoIds": ["LqdhjlTrkMw"], "source": "director" },
     { "id": "jesus-to-jordans-waters-came", "title": "Jesus to Jordan’s Waters Came", "credit": "Tune: Brother James’ Air", "songbookNo": 73, "keyboardNo": 199, "videoIds": ["TxfkAOQO5cg"], "source": "director" },
     { "id": "flow-river-flow", "title": "Flow River Flow", "credit": "Bob Hurd", "songbookNo": 359, "keyboardNo": 118, "videoIds": ["BXDIPhtmSCE"], "source": "director" },
-    { "id": "o-breathe-on-me-o-breath-of-god", "title": "O Breathe on Me, O Breath of God", "credit": "Tune: St. Columba", "songbookNo": 360, "keyboardNo": 251, "videoIds": ["Kca5vzHWFKg"], "source": "director" }
+    { "id": "o-breathe-on-me-o-breath-of-god", "title": "O Breathe on Me, O Breath of God", "credit": "Tune: St. Columba", "songbookNo": 360, "keyboardNo": 251, "videoIds": ["Kca5vzHWFKg"], "source": "director" },
+    { "id": "table-of-plenty", "title": "Table of Plenty", "credit": "Dan Schutte", "songbookNo": 153, "keyboardNo": 291, "videoIds": ["bwfKYpymoRI"], "source": "director" },
+    { "id": "lord-you-have-come", "title": "Lord, You Have Come", "credit": "Cesáreo Gabaráin", "songbookNo": 295, "keyboardNo": 287, "videoIds": ["nGpM9m3hNSo"], "source": "director" },
+    { "id": "in-this-place", "title": "In This Place", "credit": "Trevor Thomson", "songbookNo": 166, "keyboardNo": 190, "videoIds": ["kMcroYiXb7E"], "source": "director" },
+    { "id": "bless-the-lord", "title": "Bless the Lord", "credit": "Jacques Berthier (Taizé)", "songbookNo": 319, "keyboardNo": 68, "videoIds": ["g0bB8_YPJ8Y"], "source": "director" },
+    { "id": "here-i-am-lord", "title": "Here I Am, Lord", "credit": "Dan Schutte", "songbookNo": 219, "keyboardNo": 158, "videoIds": ["cDdniihKBzI"], "source": "director" },
+    { "id": "the-god-of-all-grace", "title": "The God of All Grace", "credit": "Ricky Manalo, CSP", "songbookNo": 320, "keyboardNo": 373, "videoIds": ["tXvRQRnDh5M"], "source": "director" },
+    { "id": "prayer-of-st-francis", "title": "Prayer of St. Francis", "credit": "Sebastian Temple", "songbookNo": 305, "keyboardNo": 292, "videoIds": ["OE44Et-FyRg"], "source": "director" },
+    { "id": "love-one-another", "title": "Love One Another", "credit": "Bob Dufford, SJ", "songbookNo": 282, "keyboardNo": 229, "videoIds": ["1dIeXVcYpH4"], "source": "director" },
+    { "id": "many-and-great", "title": "Many and Great", "credit": "Ricky Manalo, CSP", "songbookNo": 321, "keyboardNo": 235, "videoIds": ["koAXmgtbmUw"], "source": "director" },
+    { "id": "great-is-our-god", "title": "Great Is Our God", "credit": "Noel Miranda", "songbookNo": 313, "keyboardNo": 147, "videoIds": ["n01L2Er1EUo"], "source": "director" },
+    { "id": "ad-maiorem-dei-gloriam", "title": "Ad Maiorem Dei Gloriam", "credit": "Dan Schutte", "songbookNo": 318, "keyboardNo": 27, "videoIds": ["rlpESef_OKw"], "source": "director" },
+    { "id": "ubi-caritas", "title": "Ubi Caritas", "credit": "Bob Hurd", "songbookNo": 188, "keyboardNo": 403, "videoIds": ["7FA7vW5yo0M"], "source": "director" },
+    { "id": "word-of-our-god", "title": "Word of Our God", "credit": "Dan Schutte", "songbookNo": 330, "keyboardNo": 424, "videoIds": ["xbMJsLIXGN0"], "source": "director" }
   ],
   "massParts": [
     {
@@ -237,10 +250,10 @@
       "name": "2nd Sunday in Ordinary Time",
       "psalm": { "response": "Here am I, Lord; I come to do your will.", "from": "Psalm 40", "page": 181 },
       "parts": [
-        { "moment": "Entrance", "songIds": [] },
-        { "moment": "Offertory", "songIds": [] },
-        { "moment": "Communion", "songIds": [] },
-        { "moment": "Final", "songIds": [] }
+        { "moment": "Entrance", "songIds": ["table-of-plenty"] },
+        { "moment": "Offertory", "songIds": ["lord-you-have-come"] },
+        { "moment": "Communion", "songIds": ["in-this-place", "bless-the-lord"], "join": "and" },
+        { "moment": "Final", "songIds": ["here-i-am-lord"] }
       ]
     },
     {
@@ -248,10 +261,10 @@
       "name": "3rd Sunday in Ordinary Time",
       "psalm": { "response": "Teach me your ways, O Lord.", "from": "Psalm 25", "page": 183 },
       "parts": [
-        { "moment": "Entrance", "songIds": [] },
-        { "moment": "Offertory", "songIds": [] },
-        { "moment": "Communion", "songIds": [] },
-        { "moment": "Final", "songIds": [] }
+        { "moment": "Entrance", "songIds": ["the-god-of-all-grace"] },
+        { "moment": "Offertory", "songIds": ["prayer-of-st-francis"] },
+        { "moment": "Communion", "songIds": ["one-love-released", "love-one-another"], "join": "and" },
+        { "moment": "Final", "songIds": ["many-and-great"] }
       ]
     },
     {
@@ -259,10 +272,10 @@
       "name": "4th Sunday in Ordinary Time",
       "psalm": { "response": "If today you hear his voice, harden not your hearts.", "from": "Psalm 95" },
       "parts": [
-        { "moment": "Entrance", "songIds": [] },
-        { "moment": "Offertory", "songIds": [] },
-        { "moment": "Communion", "songIds": [] },
-        { "moment": "Final", "songIds": [] }
+        { "moment": "Entrance", "songIds": ["great-is-our-god"] },
+        { "moment": "Offertory", "songIds": ["ad-maiorem-dei-gloriam"] },
+        { "moment": "Communion", "songIds": ["ubi-caritas", "the-face-of-god"], "join": "and" },
+        { "moment": "Final", "songIds": ["word-of-our-god"] }
       ],
       "flags": [
         "The psalm’s page: the sheet repeats January 17’s (181). Which page is it in the Mass book?"
