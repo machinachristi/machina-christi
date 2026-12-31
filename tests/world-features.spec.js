@@ -116,6 +116,7 @@ test.describe('the garden\'s features', () => {
   });
 
   test('weather: rain answers the call, and the signs wheel with the year', async ({ page }) => {
+    test.setTimeout(120000);
     await gotoWorldReady(page);
     const frame = appFrame(page);
 
@@ -123,8 +124,10 @@ test.describe('the garden\'s features', () => {
     expect((await getState(page)).weather.rain).toBeLessThan(0.05);
 
     // Call the rain and watch it arrive (eased, so poll — never sample once).
+    // It comes and goes on the garden's own clock, which runs slow when a slow
+    // computer draws it: on CI, ten seconds wasn't quite enough for either.
     await frame.evaluate(() => window.__world.setRain(1));
-    await expect.poll(async () => (await getState(page)).weather.rain)
+    await expect.poll(async () => (await getState(page)).weather.rain, { timeout: 30000 })
       .toBeGreaterThan(0.8);
 
     // Raining, the world still renders inside its budget.
@@ -143,7 +146,7 @@ test.describe('the garden\'s features', () => {
 
     // Send it away again: the shower passes.
     await frame.evaluate(() => window.__world.setRain(0));
-    await expect.poll(async () => (await getState(page)).weather.rain)
+    await expect.poll(async () => (await getState(page)).weather.rain, { timeout: 30000 })
       .toBeLessThan(0.1);
 
     // The firmament wheels through the long year — slowly, but measurably:
