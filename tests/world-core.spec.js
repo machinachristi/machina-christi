@@ -56,6 +56,7 @@ test.describe('the garden loads', () => {
   });
 
   test('stays inside the budget at every hour, and in rain', async ({ page }) => {
+    test.setTimeout(90000);
     // The busiest moments (night skies, evening gusts, showers) must fit too —
     // whatever new things a future garden fills them with.
     await gotoWorldReady(page);
@@ -72,7 +73,9 @@ test.describe('the garden loads', () => {
       await expect.poll(async () => {
         const w = (await getState(page)).weather;
         return w ? w.rain : 1;
-      }).toBeGreaterThan(0.8);
+        // The rain gathers on the garden's own clock, which runs slow when a
+        // slow computer draws it: on CI, ten seconds wasn't quite enough.
+      }, { timeout: 30000 }).toBeGreaterThan(0.8);
       expectInBudget(await getState(page), 'in rain at night');
     }
   });
