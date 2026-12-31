@@ -295,6 +295,10 @@ test.describe('the coming Mass', () => {
   });
 
   test('after the last Mass with songs, it says none are in yet, and shows the last', async ({ page }) => {
+    // The list as it stood on New Year's Day, so later sheets don't change the answer.
+    const data = JSON.parse(JSON.stringify(DATA));
+    data.masses = data.masses.filter(s => s.date <= '2027-01-01');
+    await page.route('**/choir/songs.json', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(data) }));
     await openOn(page, '2027-01-05T09:00:00');
     await expect(page.locator('#heads-up')).toHaveText(/songs for Sun, Jan 10 aren’t in yet/);
     await expect(page.locator('#sunday-name')).toHaveText('Mary, the Holy Mother of God');
