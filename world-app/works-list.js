@@ -17,7 +17,7 @@
 // understood without its name. `by: 'night'` means it can only be done then.
 // The golden fish is a secret, and never goes on this list.
 
-export const KEPT_FOR = 52;
+export const KEPT_FOR = 53;
 
 export const WORKS = [
   {
@@ -29,6 +29,11 @@ export const WORKS = [
     id: 'psaltery', name: 'Play the harp',
     verse: 'Praise the LORD with harp: sing unto him with the psaltery and an instrument of ten strings.', source: 'Psalm 33:2',
     pic: '<path d="M13 41C8 30 8 18 12 8c5-3 9 0 13 4s8 4 13 1c1 12-9 24-25 28z"/><path d="M17.5 12v25.5M22 12.5v21.5M26.5 15.5v15M31 17.5v9"/>',
+  },
+  {
+    id: 'beginning', name: 'See creation',
+    verse: 'In the beginning God created the heaven and the earth.', source: 'Genesis 1:1',
+    pic: '<path d="M5 31.5c4-3 7-3 11 0s7 3 11 0 7-3 11 0c2 1.5 3.5 2 5 2M9 39.5c4-2.5 7-2.5 10.5 0s7 2.5 10.5 0 6-2.5 9-.5"/><path d="M14.5 26a9.5 9.5 0 0 1 19 0"/><path d="M24 5v6M9.5 11.5l4 4.200M38.5 11.5l-4 4.200M4.5 24.5h4.5M39 24.5h4.5"/>',
   },
   {
     id: 'fruit', name: 'Eat some fruit',

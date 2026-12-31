@@ -781,6 +781,9 @@ export function createSky(scene) {
   apply();
   return {
     update, setTime, setRain, setDay, setGaze, state, celestial, signs, greatLight,
+    // v53: its own parts, for the days before each of them was (beginning.js).
+    parts: { dome, celestial, clouds, rain, greatLight, hemi, sunGlow, pole: POLE,
+      bodies: [sun, sunGlow, moon, moonGlow, eveningStar], shades: cloudShadows.map(s => s.mesh) },
     constellations: CONSTELLATIONS.map(c => c.name),
   };
 }

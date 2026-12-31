@@ -105,6 +105,18 @@
     .realm-heaven .naming {
       text-shadow: 0 1px 10px rgba(58, 40, 14, 0.9), 0 0 3px rgba(58, 40, 14, 0.75), 0 0 22px rgba(58, 40, 14, 0.45);
     }
+    /* The first days (v53, beginning.js): the words stand over dark water, a
+       bright sky and the grass by turns, so a soft shade is laid behind them. */
+    .first-days .naming { text-shadow: 0 1px 6px rgba(8, 8, 6, 0.9); }
+    .first-days .naming::before {
+      content: '';
+      position: absolute;
+      inset: -34px -56px;
+      z-index: -1;
+      background: radial-gradient(closest-side, rgba(10, 12, 10, 0.55), rgba(10, 12, 10, 0.4) 45%, rgba(10, 12, 10, 0.14) 76%, transparent);
+    }
+    .first-days .naming__name { color: #fbeec6; }
+    .first-days .naming__label { font-size: 14px; letter-spacing: 0.16em; text-indent: 0.16em; color: #f3e6c0; }
     .naming__name,
     .naming__label {
       max-width: 100%;
@@ -402,7 +414,7 @@
     .works-shade { position: fixed; inset: 0; z-index: 12; background: rgba(11, 10, 8, 0.3); }
     .works {
       --tile: 62px;
-      --tile: clamp(50px, calc((100dvh - 366px) / 4), 68px);
+      --tile: min(clamp(50px, calc((100dvh - 366px) / 4), 66px), calc((100vw - 88px) / 5));
       position: fixed;
       left: 50%;
       bottom: max(74px, calc(env(safe-area-inset-bottom) + 70px));
@@ -440,7 +452,9 @@
     }
     .works__title { margin: 8px 32px 20px; text-align: center; font-size: min(22px, 5.7vw); font-weight: 500; line-height: 1.2; color: #f6e7bb; }
     .works__title b { font-weight: 500; color: #ffd766; }
-    .works__grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 8px; justify-items: center; }
+    /* Five to a row, on the narrowest phone a little smaller; what is left
+       over stands in the middle of the last (v53). */
+    .works__grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 8px; }
     .work {
       width: var(--tile);
       height: var(--tile);
@@ -484,7 +498,7 @@
     @media (max-height: 500px) and (min-width: 540px) {
       .works { --tile: 50px; bottom: 12px; width: min(600px, calc(100vw - 24px)); max-height: calc(100% - 24px); padding: 10px 14px; }
       .works__title { margin: 6px 40px 12px; font-size: 22px; }
-      .works__grid { grid-template-columns: repeat(8, 1fr); gap: 10px 6px; }
+      .works__grid { gap: 10px 4px; }
       .works__foot { margin-top: 8px; }
       .works-given { top: 14px; }
       .works-given__pic { width: 60px; height: 60px; }
@@ -641,7 +655,10 @@
   <link rel="modulepreload" href="consider.js" />
   <link rel="modulepreload" href="dance.js" />
   <link rel="modulepreload" href="harping.js" />
+  <link rel="modulepreload" href="beginning.js" />
   <link rel="modulepreload" href="scenes/psaltery.js" />
+  <link rel="modulepreload" href="scenes/beginning.js" />
+  <link rel="modulepreload" href="scenes/rising.js" />
   <link rel="modulepreload" href="behold.js" />
   <link rel="modulepreload" href="wings.js" />
   <link rel="modulepreload" href="works.js" />

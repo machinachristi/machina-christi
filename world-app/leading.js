@@ -11,6 +11,7 @@ import { riverZ, riverEdgeDist, poolBrink, poolEdgeDist } from './scenes/terrain
 import { TREE_OF_LIFE_POS, TREE_OF_KNOWLEDGE_POS } from './scenes/vegetation.js';
 import { LADDER_FOOT } from './scenes/ladder.js';
 import { HARP_AT, HARP_STAND } from './scenes/psaltery.js';
+import { STONE, STAND } from './scenes/beginning.js';
 import { clamp, shortestAngle } from './util.js';
 
 const HALF_RIVER = 2.6;       // m: from the river's middle to its edge (terrain.js), west of where it divides
@@ -26,7 +27,8 @@ const FOLLOW_FOR = 30;        // s: how long he goes on after a beast that wande
 const apart = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
 // garden, wings, stations, wayfinding: the garden's own. may.dance(),
-// may.fly(): whether he may just now. act.ready(): he gets up and leaves off
+// may.fly(): whether he may just now; may.begin(): whether his standing by
+// the corner stone is enough (v53). act.ready(): he gets up and leaves off
 // whatever he was at; act.dance(), act.lie(): he does it, and says whether he
 // could.
 export function createLeading({ garden, character, camera, wings, stations, wayfinding, may, act }) {
@@ -191,6 +193,13 @@ export function createLeading({ garden, character, camera, wings, stations, wayf
     psaltery: () => (handsFull() ? HANDS : {
       at: over(HARP_AT, 2.3), still: apart(HARP_STAND, me) < 0.6,
       act: () => go([HARP_STAND], { after: act.play }),
+    }),
+    // v53: to the corner stone, the garden before him; there it begins of itself.
+    beginning: () => (handsFull() ? HANDS : {
+      // (Only just come back from it, his standing there is not enough: the
+      // tap on the light is.)
+      at: over(STONE, 2.1), still: may.begin() && apart(STAND, me) < 0.8,
+      act: () => go([STAND], { after: act.begin }),
     }),
     fruit: toFruit,
     praise: () => {
