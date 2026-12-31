@@ -308,6 +308,41 @@ every song's boxes had to learn the new one, or it would have rejected the
 list: a small **schema** change, made in the data, the page, the test and
 the update guide together.
 
+## The psalm, and songs still to come (January 2027, AB#195)
+
+**In plain words:** the January sheet came with two complete Masses and three
+half-empty ones. Cantate only knew how to show a song it had, so a half-empty
+Mass would have looked finished, with its four main songs simply missing. Now
+an empty place on the board says so: a quiet *Song to come*, where the song
+will go. It's a name card on an empty chair: you can see someone is expected.
+
+- **Blank, not missing.** In the song list, a moment with no songs yet is
+  written down as empty. That's different from not writing it at all: some
+  Masses really have no Offertory song, and the page shouldn't promise one.
+- **It clears itself.** When the song goes in, the line becomes a song. If the
+  day passes first, the line goes away: nothing is "to come" any more.
+- **A song without its link** says *Recording to come* when it's opened. The
+  title and its numbers are useful before the video is.
+
+**The psalm** used to be left out, because there was no number or video to
+give for it. It turned out there was plenty: the response the people sing,
+which psalm it is, and its page in the Mass book. So it has its own line after
+the Gloria. A tap gives the verses, on the day's page at USCCB.
+
+- **Linked, not copied.** The verses stay where their owners publish them, so
+  they're always right and always complete. The page builds the address from
+  the Mass's date, the way the front door's Gospel button does.
+- **The sheet music stays off the site.** It belongs to its publisher, and
+  this site and its files are open to everyone (**copyright and credit**).
+- **When two books disagree, someone has to decide.** For the Baptism of the
+  Lord, the Mass book and the music book print different psalms. The director
+  chose the Mass book, and the update guide now says so.
+
+One slip was caught before it shipped. In the first rough mock-up, tapping a
+"Song to come" line would have caused an error, because every line was treated
+as something that opens. Now only a real button opens, and a test taps the
+empty line to prove it.
+
 ## What it shows about software
 
 - **When the content changes shape, the page has to change too.** Most

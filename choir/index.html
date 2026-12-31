@@ -200,6 +200,11 @@
     .chev { width: 10px; height: 10px; margin: 0 8px 0 4px; border-right: 2px solid var(--gold); border-bottom: 2px solid var(--gold); transform: translateY(-3px) rotate(45deg); }
     .item.open > .song-row .chev { transform: translateY(3px) rotate(-135deg); }
     .item > .inner { padding: 2px 14px 14px; }
+    /* The psalm has a page in the Mass book, not a number in the songbook. */
+    .psalm .acc { padding-top: 2px; }
+    /* A song not chosen yet: its moment holds the place. Nothing to open. */
+    .to-come .line { cursor: default; }
+    .to-come .title { color: var(--muted); font-style: italic; }
     .board-note { margin-top: 12px; font-size: 15px; color: var(--muted); }
     #mass-note .yt { font-size: 15px; }
 
@@ -496,7 +501,7 @@
         if (!open && p && item.contains(p.host)) window.mcChoirPlayer.close();
       }
       document.addEventListener('click', e => {
-        const b = e.target.closest('.line');
+        const b = e.target.closest('button.line');
         if (b) setOpen(b.closest('.item'), b.getAttribute('aria-expanded') !== 'true');
       });
 
@@ -535,7 +540,9 @@
       // doesn't know keeps its place after the one written before it. When a
       // Mass names its own song for a moment the season fills too ("or Angels
       // We Have Heard on High" for the Gloria), the season's come first.
-      const ORDER = ['pre-entrance', 'entrance', 'kyrie', 'gloria', 'offertory', 'holy', 'memorial acclamation', 'amen', 'lamb of god', 'communion', 'final'];
+      // The psalm isn't a song from the list: a Mass gives it in a box of its
+      // own ("psalm"), and it takes its place here, after the Gloria.
+      const ORDER = ['pre-entrance', 'entrance', 'kyrie', 'gloria', 'psalm', 'offertory', 'holy', 'memorial acclamation', 'amen', 'lamb of god', 'communion', 'final'];
       const ALIAS = {
         prelude: 'pre-entrance', 'before mass': 'pre-entrance', gathering: 'entrance', opening: 'entrance', processional: 'entrance', introit: 'entrance',
         'lord, have mercy': 'kyrie', 'lord have mercy': 'kyrie', 'glory to god': 'gloria',
@@ -554,12 +561,20 @@
       }
       function boardItems(sunday) {
         const season = seasonFor(sunday.date);
-        const all = [...ranked(sunday.parts, 0), ...ranked(season ? season.parts : [], 1)]
-          .sort((a, b) => a.rank - b.rank || b.from - a.from || a.i - b.i);
+        const all = [...ranked(sunday.parts, 0), ...ranked(season ? season.parts : [], 1)];
+        if (sunday.psalm) all.push({ psalm: sunday.psalm, rank: ORDER.indexOf('psalm'), from: 0, i: -1 });
+        all.sort((a, b) => a.rank - b.rank || b.from - a.from || a.i - b.i);
         const seen = new Set();
         const items = [];
         let lastRank = null;
-        for (const { p, from, rank } of all) {
+        for (const { p, psalm, from, rank } of all) {
+          if (psalm) { items.push({ psalm, date: sunday.date }); continue; }
+          // A moment whose song isn't chosen yet keeps its place, until the
+          // day has passed: then there's nothing left to come.
+          if (!p.songIds.length) {
+            if (sunday.date >= today) items.push({ toCome: p.moment });
+            continue;
+          }
           const after = rank === lastRank && items.length > 0;  // a second list for the same moment
           lastRank = rank;
           p.songIds.forEach((id, k) => {
@@ -613,13 +628,48 @@
             </div>
             <div class="inner" id="${panel}" hidden>
               ${s.note ? `<p class="note">${esc(s.note)}</p>` : ''}
-              <div class="videos">${videos}</div>
+              ${videos ? `<div class="videos">${videos}</div>` : '<p class="note">Recording to come.</p>'}
             </div>
           </li>`;
       }
+      // The psalm, as a line on a Mass's board: its page in the Mass book, the
+      // response, and which psalm. Opened: the verses, on the day's page at
+      // USCCB (the address the Gospel button and Ordo build too).
+      function psalmLine({ psalm: p, date }) {
+        const panel = `in-${++uid}`;
+        const [y, m, d] = date.split('-');
+        return `
+          <li class="item psalm">
+            <div class="song-row">
+              <button type="button" class="line" aria-expanded="false" aria-controls="${panel}">
+                <span class="num none">${p.page ? `<span class="acc">p. ${esc(p.page)}</span>` : '&ndash;'}</span>
+                <span class="txt"><span class="title">${esc(p.response)}</span><span class="meta">Responsorial Psalm &middot; ${esc(p.from)}</span></span>
+                <span class="chev" aria-hidden="true"></span>
+              </button>
+            </div>
+            <div class="inner" id="${panel}" hidden>
+              ${p.page ? `<p class="note">Page ${esc(p.page)} in the Mass book.</p>` : ''}
+              <a class="yt" href="https://bible.usccb.org/bible/readings/${m}${d}${y.slice(2)}.cfm" target="_blank" rel="noopener">Read the verses at USCCB &rsaquo;</a>
+            </div>
+          </li>`;
+      }
+      // A moment whose song isn't chosen yet: a line that holds its place.
+      const toComeLine = moment => `
+          <li class="item to-come">
+            <div class="song-row">
+              <div class="line">
+                <span class="num none" aria-hidden="true">&ndash;</span>
+                <span class="txt"><span class="title">${esc(moment)}</span><span class="meta">Song to come</span></span>
+              </div>
+            </div>
+          </li>`;
       function boardHtml(sunday, { anchor = false } = {}) {
         const { items, season } = boardItems(sunday);
-        return items.map(it => line(it.id, { meta: metaOf(it, season), anchor })).join('');
+        return items.map(it => {
+          if (it.psalm) return psalmLine(it);
+          if (it.toCome) return toComeLine(it.toCome);
+          return line(it.id, { meta: metaOf(it, season), anchor });
+        }).join('');
       }
 
       // ── Which Mass ────────────────────────────────────────────────
@@ -638,7 +688,10 @@
       function render() {
         const picked = pickSunday();
         main = picked.sunday;
-        $('songbook-credit').textContent = data.songbook ? `Numbers are from the ${data.songbook}.` : '';
+        $('songbook-credit').textContent = [
+          data.songbook && `Numbers are from the ${data.songbook}.`,
+          data.psalmCredit && `Psalm responses: ${data.psalmCredit}.`,
+        ].filter(Boolean).join(' ');
         renderLibrary();
         if (!main) {
           $('sunday-name').textContent = 'No Masses yet';

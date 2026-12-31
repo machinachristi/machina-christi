@@ -38,18 +38,20 @@ name, the list).
 ## What goes in `songs.json`, and what never does
 
 Kept: titles, the composer or the tune's name, songbook numbers (the English
-Missal Songbook 2021–2023), keyboard book numbers, and YouTube **video IDs**.
+Missal Songbook 2021–2023), keyboard book numbers, YouTube **video IDs**, and
+for the Responsorial Psalm its **response**, which psalm it is, and its page in
+the Mass book.
 
-Photos of songbook pages the owner sends are for finding the right recording
-only. They are never added to the repository or the site.
+Photos and scans the owner sends (songbook pages, the psalm's sheet music) are
+for finding the right recording or response only. They are never added to the
+repository or the site.
 
 Never kept:
 
-- words of songs (lyrics), or photos or scans of songbook pages;
+- words of songs (lyrics), the psalm's verses, or photos or scans of music;
 - names of people in the choir (the owner, the director, members), the parish,
   or the city: on the page, in the data, in commits, PRs or comments;
-- the Responsorial Psalm, the Gospel Alleluia (or Lenten acclamation), or the
-  Our Father;
+- the Gospel Alleluia (or Lenten acclamation), or the Our Father;
 - Mass times;
 - whole links: only the 11-character ID. Strip `&list=`, `&index=`, `?si=`
   and any stray spaces (`https://www.youtube.com/watch?v=7xtpJ4Q_Q-4&list=…`
@@ -74,6 +76,9 @@ Never kept:
      It Came upon the Midnight Clear as 183; the songbook prints Acc #193).
      A song already in `songs` without one gets it the first time a list
      gives it. The page shows it small, under the songbook number.
+     On the January 2027 sheet, the Acclamation (464) and the Amen (468) were
+     slips for 465 and 467, and Good Christian Friends, Rejoice repeated the
+     numbers of another song: check a list's numbers against `songs`.
    - `source` is `"director"` when the video came with the list, `"found"`
      when it was looked up. It's a record for us; the page doesn't show it.
      The song list is a working list: when a link turns out wrong, fix it.
@@ -96,6 +101,26 @@ Never kept:
    said the evening before its day (Christmas, Mass during the Night, on the
    24th) adds `"colourOf"`: the next day's date, so the page wears that day's
    colour (white, not Advent violet).
+   **Songs not chosen yet?** Put the Mass in anyway, with its moments and no
+   songs: `{ "moment": "Entrance", "songIds": [] }`. The page shows "Song to
+   come" in that place, and the Mass parts and psalm are ready to practise.
+   When the song is chosen, fill in its id. A song chosen before its link
+   comes goes in `songs` with `"videoIds": []`: opened, it says "Recording to
+   come". The director usually sends links one or two weeks before the Mass,
+   so don't look for recordings of later Masses unless the owner asks.
+
+   **The psalm** has a box of its own, not a moment:
+   ```json
+   "psalm": { "response": "Lord, every nation on earth will adore you.", "from": "Psalm 72", "page": 81 }
+   ```
+   - `response` is the one line the people sing, exactly as the Mass book has
+     it; never the verses. The page links to those at USCCB by the date.
+   - `page` is the list's "Pg." beside the response. Leave it out if it isn't
+     known. (The other "Pg.", beside the Mass's name, is where the Mass starts.)
+   - If the Mass book and the Respond & Acclaim book give different psalms,
+     the Mass book wins (10 January 2027: Psalm 29, not Isaiah 12).
+   - Check a response that repeats another week's: on the January 2027 sheet
+     the 31st had the 17th's.
 4. **Mass parts.** These are per season, in `massParts`, not per Sunday. When a
    new season's setting starts (Christmas, Ordinary Time, Lent, Easter), add a
    season with `from` and `to` dates that don't overlap the one before. The
@@ -160,8 +185,9 @@ Never kept:
 
 ## The current open questions
 
-Kept on the page as flags until the director confirms:
+Kept in `flags` until the director confirms:
 
+- The psalm's page for 31 January 2027: the sheet repeats the 17th's (181).
 - Memorial Acclamation for Advent: "When We Eat This Bread" (#465) on the
   Advent list, or "We Proclaim Your Death" (#464) on the 13 and 20 December
   sheets?

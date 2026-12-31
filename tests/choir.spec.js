@@ -9,6 +9,10 @@
 //    in the order they're sung, each with its songbook number, and nothing
 //    else: no "New" tags, no "to confirm" questions, nothing that names the
 //    choir (AB#190: it's a public page);
+//  - the psalm takes its place after the Gloria: its response, which psalm,
+//    its page in the Mass book, and a link to the verses; a Mass can go in
+//    before its songs are chosen, with "Song to come" holding each place
+//    (AB#195);
 //  - two tabs (Mass · Songs) keep it short; the address remembers the tab
 //    (old addresses still work), and a song opens in place;
 //  - nothing is asked of YouTube until a video is tapped; then the player
@@ -196,7 +200,7 @@ test.describe('the song data', () => {
   });
 
   test('every Mass has a real date, in order, and names only songs that exist', () => {
-    const KEYS = ['date', 'name', 'colourOf', 'parts', 'flags'];
+    const KEYS = ['date', 'name', 'colourOf', 'psalm', 'parts', 'flags'];
     const dates = DATA.masses.map(s => s.date);
     expect([...dates].sort()).toEqual(dates);
     expect(new Set(dates).size).toBe(dates.length);
@@ -215,13 +219,28 @@ test.describe('the song data', () => {
       }
       for (const p of s.parts) {
         expect(p.moment).toBeTruthy();
-        // Left out on purpose: the psalm, the Gospel acclamation, the Our Father.
+        // Not songs from the list: the psalm (it has a box of its own, below),
+        // the Gospel acclamation, the Our Father.
         expect(p.moment).not.toMatch(/psalm|alleluia|gospel|our father/i);
-        expect(p.songIds.length).toBeGreaterThan(0);
+        // No songs yet is fine ("Song to come"), but the box must be there.
+        expect(Array.isArray(p.songIds), `${s.date} ${p.moment}: songIds`).toBe(true);
         for (const id of p.songIds) expect(songIds.has(id), `${s.date}: unknown song ${id}`).toBe(true);
         if (p.songIds.length > 1) expect(['and', 'or'], `${s.date} ${p.moment}: two songs need "and" or "or"`).toContain(p.join);
       }
       for (const f of s.flags || []) expect(typeof f).toBe('string');
+    }
+  });
+
+  test('every psalm gives its one response, which psalm it is, and a page if known (AB#195)', () => {
+    const withPsalm = DATA.masses.filter(s => 'psalm' in s);
+    expect(withPsalm.length).toBeGreaterThan(0);
+    expect(DATA.psalmCredit, 'the responses are credited').toBeTruthy();
+    for (const { date, psalm } of withPsalm) {
+      expect(Object.keys(psalm).filter(k => !['response', 'from', 'page'].includes(k)), `${date}: unknown psalm fields`).toEqual([]);
+      // The response alone, a sentence: never the verses.
+      expect(psalm.response, `${date}: the response`).toMatch(/^[A-Z].{5,118}[.!?]$/);
+      expect(psalm.from, `${date}: which psalm`).toMatch(/^(\d )?[A-Z][a-z]+ \d+$/);   // "Psalm 72", "Isaiah 12"
+      if ('page' in psalm) expect(Number.isInteger(psalm.page) && psalm.page > 0, `${date}: Mass book page`).toBe(true);
     }
   });
 
@@ -245,7 +264,7 @@ test.describe('the song data', () => {
     const words = [
       ...DATA.songs.flatMap(s => [s.title, s.credit, s.note]),
       ...DATA.massParts.flatMap(m => [m.season, m.setting, m.credit, m.note, ...m.parts.map(p => p.moment)]),
-      ...DATA.masses.flatMap(s => [s.name, ...s.parts.map(p => p.moment), ...(s.flags || [])]),
+      ...DATA.masses.flatMap(s => [s.name, s.psalm && s.psalm.response, ...s.parts.map(p => p.moment), ...(s.flags || [])]),
     ].filter(Boolean).join('\n');
     expect(words).not.toMatch(/[\w.+-]+@[\w-]+\.[\w.]+/);
     expect(words).not.toMatch(/\+?\d[\d\s().-]{7,}\d/);
@@ -295,6 +314,10 @@ test.describe('the coming Mass', () => {
   });
 
   test('after the last Mass with songs, it says none are in yet, and shows the last', async ({ page }) => {
+    // The list as it stood on New Year's Day, so later sheets don't change the answer.
+    const data = JSON.parse(JSON.stringify(DATA));
+    data.masses = data.masses.filter(s => s.date <= '2027-01-01');
+    await page.route('**/choir/songs.json', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(data) }));
     await openOn(page, '2027-01-05T09:00:00');
     await expect(page.locator('#heads-up')).toHaveText(/songs for Sun, Jan 10 aren’t in yet/);
     await expect(page.locator('#sunday-name')).toHaveText('Mary, the Holy Mother of God');
@@ -410,6 +433,105 @@ test.describe('the coming Mass', () => {
     await expect(page.locator('#song-stay-awake .meta')).toHaveText('Lighting the wreath · Christopher Walker');
   });
 
+  // The January 2027 list, with one Mass set by hand, so later sheets don't
+  // change what these tests see.
+  async function serveMass(page, date, change) {
+    const data = JSON.parse(JSON.stringify(DATA));
+    const mass = data.masses.find(s => s.date === date);
+    change(mass, data);
+    await page.route('**/choir/songs.json', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(data) }));
+  }
+  const title = (page, sel) => page.locator(`${sel} > .item .title`).allTextContents();
+
+  test('the psalm: after the Gloria, with its page, and the verses one tap away (AB#195)', async ({ page }) => {
+    await openOn(page, '2027-01-02T09:00:00');
+    await expect(page.locator('#sunday-name')).toHaveText('The Epiphany of the Lord');
+    const titles = await title(page, '#board');
+    const at = titles.indexOf('Lord, every nation on earth will adore you.');
+    expect(titles.slice(at - 1, at + 2)).toEqual(['Glory to God', 'Lord, every nation on earth will adore you.', 'The First Nowell']);
+
+    const psalm = page.locator('#board > .psalm');
+    await expect(psalm).toHaveCount(1);
+    await expect(psalm.locator('.num')).toHaveText('p. 81');
+    await expect(psalm.locator('.meta')).toHaveText('Responsorial Psalm · Psalm 72');
+    await expect(psalm.locator('.inner')).toBeHidden();
+    await psalm.locator('.line').click();
+    await expect(psalm.locator('.inner')).toBeVisible();
+    await expect(psalm.locator('.note')).toHaveText('Page 81 in the Mass book.');
+    const verses = psalm.locator('a');
+    await expect(verses).toHaveAttribute('href', 'https://bible.usccb.org/bible/readings/010327.cfm');
+    await expect(verses).toHaveAttribute('target', '_blank');
+    await expect(verses).toHaveAttribute('rel', 'noopener');
+    await expect(page.locator('#songbook-credit')).toContainText('Psalm responses: Lectionary for Mass');
+    // It isn't a song, so it isn't on the Songs tab.
+    await tab(page, 'Songs').click();
+    await expect(page.locator('#library')).not.toContainText('every nation on earth');
+  });
+
+  test('a psalm without a page still shows; a Mass without a psalm has no row for one (AB#195)', async ({ page }) => {
+    await serveMass(page, '2027-01-03', m => { delete m.psalm.page; });
+    await openOn(page, '2027-01-02T09:00:00');
+    const psalm = page.locator('#board > .psalm');
+    await expect(psalm.locator('.num')).toHaveText('–');
+    await psalm.locator('.line').click();
+    await expect(psalm.locator('.inner a')).toBeVisible();
+    await expect(psalm.locator('.note')).toHaveCount(0);
+    await page.clock.setFixedTime(new Date(TUESDAY));
+    await page.reload();
+    await expect(page.locator('#sunday-name')).toHaveText('3rd Sunday of Advent');
+    await expect(page.locator('#board > .item').first()).toBeVisible();
+    await expect(page.locator('#board > .psalm')).toHaveCount(0);
+  });
+
+  test('songs not chosen yet: "Song to come" holds each place, until the day has passed (AB#195)', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await serveMass(page, '2027-01-17', m => {
+      m.parts = [
+        { moment: 'Entrance', songIds: [] },
+        { moment: 'Offertory', songIds: ['flow-river-flow'] },
+        { moment: 'Communion', songIds: [] },
+        { moment: 'Final', songIds: [] },
+      ];
+    });
+    await openOn(page, '2027-01-12T09:00:00');
+    await expect(page.locator('#sunday-name')).toHaveText('2nd Sunday in Ordinary Time');
+    await expect(page.locator('#heads-up')).toBeHidden();
+    expect(await title(page, '#board')).toEqual([
+      'Entrance', 'Lord, Have Mercy (Kyrie)', 'Lord, Have Mercy (Kyrie)', 'Glory to God', 'Glory to God',
+      'Here am I, Lord; I come to do your will.', 'Flow River Flow', 'Holy, Holy, Holy', 'We Proclaim Your Death', 'Amen', 'Lamb of God',
+      'Communion', 'Final',
+    ]);
+    const blank = page.locator('#board > .to-come').first();
+    await expect(blank.locator('.meta')).toHaveText('Song to come');
+    // It looks like a line, but there's nothing to open: a tap does nothing.
+    await expect(blank.locator('button')).toHaveCount(0);
+    await blank.locator('.line').click();
+    expect(errors).toEqual([]);
+    expect(await page.evaluate(TINY)).toEqual([]);
+    expect(await page.evaluate(FAINT)).toEqual([]);
+    // On the day itself they still show; once it's past, nothing is "to come".
+    await page.clock.setFixedTime(new Date('2027-01-17T07:00:00'));
+    await page.reload();
+    await expect(page.locator('#board > .to-come')).toHaveCount(3);
+    await page.clock.setFixedTime(new Date('2027-01-18T07:00:00'));
+    await page.reload();
+    await page.locator('#others > details.past > summary').click();
+    await page.locator('#others details[data-date="2027-01-17"] > summary').click();
+    const past = page.locator('[data-board="2027-01-17"]');
+    await expect(past.getByText('Flow River Flow')).toBeVisible();
+    await expect(past.locator('.to-come')).toHaveCount(0);
+  });
+
+  test('a song chosen before its link comes says "Recording to come" (AB#195)', async ({ page }) => {
+    await serveMass(page, '2027-01-10', (m, data) => { data.songs.find(s => s.id === 'flow-river-flow').videoIds = []; });
+    await openOn(page, '2027-01-05T09:00:00');
+    const song = await openSong(page, 'flow-river-flow');
+    await expect(song.locator('.num')).toContainText('359');
+    await expect(song.locator('.note')).toHaveText('Recording to come.');
+    await expect(song.locator('.play-video, a.yt')).toHaveCount(0);
+  });
+
   test("other Masses fold away: the next one, then the past ones, drawn when opened", async ({ page }) => {
     await openOn(page, TUESDAY);
     const next = page.locator('#others > details.sunday').first();
@@ -503,9 +625,10 @@ test.describe('tabs and folds', () => {
     await expect(page.locator('#lib-count')).toHaveText(`0 of ${total} songs`);
     await page.locator('#search').fill('');
     await expect(shown).toHaveCount(total);
-    await expect(page.locator('#library [data-song="behold-the-lamb"] .meta')).toHaveText('Martin Willett · Sung: Dec 6, Dec 20');
-    await expect(page.locator('#library [data-song="heritage-amen"] .meta')).toHaveText('Owen Alstott (Heritage Mass) · Mass part in Advent');
-    await expect(page.locator('#library [data-song="heritage-kyrie"] .meta')).toHaveText('Owen Alstott (Heritage Mass) · Mass part in Advent, Christmas');
+    // (How each line begins: a later sheet or season may add to its end.)
+    await expect(page.locator('#library [data-song="behold-the-lamb"] .meta')).toHaveText(/^Martin Willett · Sung: Dec 6, Dec 20\b/);
+    await expect(page.locator('#library [data-song="heritage-amen"] .meta')).toHaveText(/^Owen Alstott \(Heritage Mass\) · Mass part in Advent\b/);
+    await expect(page.locator('#library [data-song="heritage-kyrie"] .meta')).toHaveText(/^Owen Alstott \(Heritage Mass\) · Mass part in Advent, Christmas\b/);
   });
 
   test('the keyboard book number sits under the songbook number, and search finds it (AB#194)', async ({ page }) => {
