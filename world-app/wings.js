@@ -687,7 +687,9 @@ export function createWings({ scene, character, rig, garden, others, eve = false
 
   // free: whether she may come to him, or he go up with her, just now — in
   // the garden, on his own feet, his hands empty, nothing else under way.
-  function update(dt, free) {
+  // v53: `stirring`, that his standing where he is now is no waiting for her
+  // (he is seeing the first days, beginning.js).
+  function update(dt, free, stirring = false) {
     clock += dt;
     t += dt;
     if (captionLeft > 0 && (captionLeft -= dt) <= 0) caption = null;
@@ -700,7 +702,7 @@ export function createWings({ scene, character, rig, garden, others, eve = false
     if (moved > 3) { still = 0; pace = 0; }   // a teleport is not a walk
     else {
       pace += (moved / Math.max(dt, 1e-4) - pace) * Math.min(1, dt * 10);
-      still = pace < STILL_SPEED ? still + dt : 0;
+      still = pace < STILL_SPEED && !stirring ? still + dt : 0;
     }
 
     if (mode === 'soar') {

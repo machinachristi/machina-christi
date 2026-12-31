@@ -1732,6 +1732,74 @@ test.describe('the garden\'s features', () => {
     expect(errors).toEqual([]);
   });
 
+  test('in the beginning: standing by the corner stone shows him the first days, darkness to the sixth, within the budget; two taps bring him back to the hour he left; seen to the end, the two of them stand there in the morning and the garden praises (v53, Genesis 1; Job 38:4-7)', async ({ page }) => {
+    test.setTimeout(300000);
+    const errors = watchPageErrors(page);
+    await gotoWorldReady(page);
+    const frame = appFrame(page);
+    const first = async () => (await getState(page)).beginning;
+    const box = await page.locator('iframe').boundingBox();
+    expect(await first()).toMatchObject({ on: false, times: 0, whole: 0, armed: true, drawn: 0 });
+
+    // The first touch only skips the opening shot. Set down by the stone, in
+    // the evening, and stood there a moment, it begins of itself.
+    await page.mouse.click(12, page.viewportSize().height - 12);
+    const { stand, stone } = await first();
+    await frame.evaluate(() => window.__world.setTime(0.5));
+    await frame.evaluate(s => window.__world.teleport(s.x + 0.3, s.z, s.facing), stand);
+    await expect.poll(async () => (await first()).on, { timeout: 60000 }).toBe(true);
+    const she = (await getState(page)).companion.pos;
+
+    // The deep: two draw calls of its own, and hardly anything else.
+    await expect.poll(async () => (await first()).t, { timeout: 60000 }).toBeGreaterThan(1.9);
+    expect(await first()).toMatchObject({ day: 0, drawn: 2 });
+
+    // On to the third day. One tap only says how to come back; the second
+    // brings him, to the hour and with his companion where they were.
+    await frame.evaluate(() => window.__world.beginning(21.5));
+    await expect.poll(async () => (await first()).day, { timeout: 30000 }).toBe(3);
+    const mid = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    await page.mouse.click(mid.x, mid.y);
+    await expect(frame.locator('.howto', { hasText: 'Tap again to come back.' })).toBeVisible({ timeout: 20000 });
+    expect((await first()).on).toBe(true);
+    await page.mouse.click(mid.x, mid.y);
+    await expect.poll(async () => (await first()).on, { timeout: 45000 }).toBe(false);
+    let s = await getState(page);
+    expect(s.beginning).toMatchObject({ times: 1, whole: 0, drawn: 0, armed: false });
+    expect(Math.abs(s.time.t - 0.5)).toBeLessThan(0.05);
+    expect(dist2d(s.companion.pos, she)).toBeLessThan(6);
+    expect(s.works.found).not.toContain('beginning');
+
+    // Again, through every day of it: each gives its word, and each keeps to
+    // the budget.
+    await expect.poll(async () => {
+      await frame.evaluate(() => window.__world.beginning(true));
+      return (await first()).on;
+    }, { timeout: 45000, intervals: [500] }).toBe(true);
+    for (const [t, day, word] of [[3, 0, 'Bereshit'], [10, 1, 'Yehi or'], [15, 2, 'Yehi raqia'], [22, 3, "Tadshe ha'aretz"],
+      [32, 4, "Yehi me'orot"], [38, 5, 'Yishretzu hamayim'], [40, 5, "Ve'of ye'ofef"], [44, 6, "Totze ha'aretz"]]) {
+      await frame.evaluate(at => window.__world.beginning(at), t);
+      await expect.poll(async () => (await first()).t, { timeout: 30000 }).toBeGreaterThan(t);
+      s = await getState(page);
+      expect(s.beginning.day, `the day at ${t} s`).toBe(day);
+      expect(s.caption && s.caption.name, `the word at ${t} s`).toBe(word);
+      expectInBudget(s, `at ${t} s of the first days`);
+    }
+
+    // The sixth day, and the end of it: he and she stand by the stone in the
+    // morning, the garden praises, and it is one of the things he can do.
+    await frame.evaluate(() => window.__world.beginning(49));
+    await expect.poll(async () => (await first()).whole, { timeout: 90000 }).toBe(1);
+    s = await getState(page);
+    expect(s.beginning).toMatchObject({ on: false, drawn: 0 });
+    expect(s.time.phase).toBe('morning');
+    expect(dist2d(s.pos, stone)).toBeLessThan(3);
+    expect(dist2d(s.companion.pos, stone)).toBeLessThan(6);
+    expect(s.praise.times).toBeGreaterThanOrEqual(1);
+    await expect.poll(async () => (await getState(page)).works.found, { timeout: 30000 }).toContain('beginning');
+    expect(errors).toEqual([]);
+  });
+
   test('waters to swim in: in heaven the river deepens as he walks up it toward the glory, past four lines of gold — to the ankles, the knees, the loins — until he swims and heaven answers; under the Tree of Life it is a ford again (v51, Ezekiel 47:3-5)', async ({ page }) => {
     test.setTimeout(300000);
     const errors = watchPageErrors(page);

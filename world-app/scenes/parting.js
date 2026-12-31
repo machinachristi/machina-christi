@@ -561,7 +561,7 @@ function pebbles(rng) {
 
 // The great one, nose toward +z, a little over four metres long: a body in
 // rings, dark over the back and pale beneath, its flukes and its flippers.
-function greatGeometry() {
+export function greatGeometry() {
   // [z, half its width, half its height, how far up its middle is]
   const RINGS = [
     [2.05, 0.30, 0.22, -0.04], [1.80, 0.58, 0.46, -0.02], [1.25, 0.78, 0.68, 0], [0.5, 0.84, 0.76, 0],

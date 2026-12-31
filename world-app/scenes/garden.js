@@ -3,12 +3,14 @@
 // version — refinement passes deepen what is already here.
 
 import * as THREE from 'three';
+import './rising.js';   // (first: before any material is drawn)
 import { createSky, HORIZON } from './sky.js';
 import { createTerrain, heightAt, riverZ, riverEdgeDist, GARDEN_RADIUS, CROSSING, POOL, POOL_MOST, poolReach } from './terrain.js';
 import { createWater } from './water.js';
 import { createParting, ROAD_X } from './parting.js';
 import { createMemorial } from './memorial.js';
 import { createPsaltery } from './psaltery.js';
+import { createBeginning } from './beginning.js';
 import { createVegetation, TREE_OF_LIFE_POS, TREE_OF_KNOWLEDGE_POS } from './vegetation.js';
 import { createCreatures } from './creatures.js';
 import { createStones } from './stones.js';
@@ -104,6 +106,20 @@ export async function createGarden(scene, rng) {
   // light rather than ending — no walls, no visible boundary.
   scene.fog = new THREE.Fog(HORIZON.getHex(), 55, 115);
 
+  // v53 (Genesis 1:20-25): which of the garden's things are beasts and which
+  // are of the water and the air, noted as each is built, so that when the
+  // first days are shown (beginning.js) none is seen before its own. `part`
+  // picks the living part, where it was built along with its tree or its rock.
+  const beasts = [], fowl = [], weather = [];
+  const noting = (list, build, part = made => made) => {
+    const n = scene.children.length;
+    const made = build();
+    list.push(...part(scene.children.slice(n)));
+    return made;
+  };
+  const last = made => made.slice(-1);
+  const lastOf = made => made[0].children.slice(-1);
+
   const sky = createSky(scene);
   await breathe();
   const terrain = createTerrain(scene, rng);
@@ -126,26 +142,26 @@ export async function createGarden(scene, rng) {
   const waterTree = createWaterTree(scene);
   // v13 (Psalm 104:17): the stork's own nest, high in her own fir tree,
   // joins the same list — built here so her spot is ready for it.
-  const storks = createStorks(scene);
+  const storks = noting(fowl, () => createStorks(scene), lastOf);
   // v15: the sacred trees' nests are built before the creatures now, not
   // after, so their keepers (Psalm 84:3) and the spiders at their webs
   // (Proverbs 30:28) can join that one naming list too. Both carry their own
   // seeded streams, so building them earlier shifts nothing already planted.
-  const nests = createNests(scene);
-  const web = createWeb(scene);
+  const nests = noting(fowl, () => createNests(scene), made => made.slice(1));
+  const web = noting(beasts, () => createWeb(scene), last);
   // v16: the willows of the brook (Leviticus 23:40) and the ants' own road
   // (Proverbs 6:6-8) are built here too, before the creatures, so their
   // spots fold into the one naming list. Both carry their own seeded
   // streams, so building them here shifts nothing already planted.
   const willows = createWillows(scene);
-  const ants = createAnts(scene);
+  const ants = noting(beasts, () => createAnts(scene));
   // v17: the vine (Micah 4:4) climbs one of vegetation's own planted trees,
   // and the conies (Proverbs 30:26) keep the goats' own rocky rim — both
   // built here too, before the creatures, so their spots fold into the one
   // naming list. Both carry their own seeded streams, so building them here
   // shifts nothing already planted.
   const vine = createVine(scene, vegetation.treeSpots);
-  const conies = createConies(scene);
+  const conies = noting(beasts, () => createConies(scene));
   // v18: the almond (Jeremiah 1:11) and frankincense (Song of Solomon 4:14)
   // stands, and the hyssop tucked among the rocky rim (1 Kings 4:33, the
   // freshly-generated idea this run) — built here too, before the
@@ -175,7 +191,7 @@ export async function createGarden(scene, rng) {
   // them here shifts nothing already planted.
   const myrtle = createMyrtle(scene, lilies.spots);
   const sheaves = createSheaves(scene);
-  const foxes = createFoxes(scene, vine.spot.pos);
+  const foxes = noting(beasts, () => createFoxes(scene, vine.spot.pos));
   // v21: the olive one dove goes to for a leaf (Genesis 8:11), the springs
   // broken out of the rim (Psalm 104:10), the mandrakes keeping the ground
   // under the vine (Song of Solomon 7:13 — so they come after it), and
@@ -186,7 +202,7 @@ export async function createGarden(scene, rng) {
   const olive = createOlive(scene);
   const springs = createSprings(scene);
   const mandrakes = createMandrakes(scene, vine.spot.pos);
-  const behemoth = createBehemoth(scene, willows.spots);
+  const behemoth = noting(beasts, () => createBehemoth(scene, willows.spots));
   // v22: where the one rill that finds the great river runs into it, deep
   // calls to deep (Psalm 42:7 — so it comes after the springs); the ram held
   // by his horns on the eastern rim (Genesis 22:13); and the poplar, hazel
@@ -194,7 +210,7 @@ export async function createGarden(scene, rng) {
   // fold their spots into the one naming list, and each carries its own
   // seeded stream, so building them here shifts nothing already planted.
   const deeps = createDeeps(scene, springs.mouths);
-  const ram = createRam(scene);
+  const ram = noting(beasts, () => createRam(scene));
   const rods = createRods(scene);
   // v23: the wild vine that ran out along open meadow with no one to plant
   // it (Psalm 80:8-9); the conies' own houses in the rock, worn pale at the
@@ -217,15 +233,15 @@ export async function createGarden(scene, rng) {
   // (Job 39:13-16). All three fold their spots into the one naming list,
   // and each carries its own seeded stream, so building them here shifts
   // nothing already planted.
-  const cleft = createCleft(scene);
+  const cleft = noting(fowl, () => createCleft(scene), lastOf);
   const honey = createHoney(scene, cleft.honey);
-  const ostrich = createOstrich(scene);
+  const ostrich = noting(beasts, () => createOstrich(scene));
   // v25: the mustard grown into a tree with the birds of the air lodging
   // in it (Matthew 13:31-32), and the manna found lying on the meadow as the
   // dew goes up (Exodus 16:14) — both built here, before the creatures, so
   // their spots fold into the one naming list. Each carries its own seeded
   // stream, so building them here shifts nothing already planted.
-  const mustard = createMustard(scene);
+  const mustard = noting(fowl, () => createMustard(scene), last);
   const manna = createManna(scene);
   // v26: the hind keeping the stair of ledges under the eagle's crag
   // (Habakkuk 3:19), and the shittah trees on the dry southern rim (Isaiah
@@ -233,13 +249,13 @@ export async function createGarden(scene, rng) {
   // vegetation's own tree spots, so they come after the planting). Both
   // fold their spots into the one naming list, and each carries its own
   // seeded stream, so building them here shifts nothing already planted.
-  const hind = createHind(scene);
+  const hind = noting(beasts, () => createHind(scene), made => made.slice(1));
   const acacia = createAcacia(scene, vegetation.treeSpots);
   // The cedars move up here from further down (v22): the owl keeps her night
   // watch on their boughs, so the stand has to stand before she does. Their
   // own seeded stream means building them earlier shifts nothing planted.
   const cedars = createCedars(scene);
-  const owl = createOwl(scene, cedars.spots);
+  const owl = noting(fowl, () => createOwl(scene, cedars.spots));
   // v27: the flags standing up out of the mire in the shallows (Job 8:11),
   // built here, before the creatures, so their spots fold into the one
   // naming list; their own seeded stream shifts nothing already planted.
@@ -247,7 +263,7 @@ export async function createGarden(scene, rng) {
   // v36 (Song of Solomon 5:12): doves washing in a shallow of the slow
   // reach — built before the creatures so they can be named, on their own
   // seeded stream, so nothing already planted shifts.
-  const doves = createDoves(scene);
+  const doves = noting(fowl, () => createDoves(scene));
   const namables = [
     ...fruit.spots, vegetation.lifeFruitSpot, waterTree.spot, storks.spot,
     ...nests.spots, ...web.spots, ...willows.spots, ...ants.spots,
@@ -267,18 +283,21 @@ export async function createGarden(scene, rng) {
   // drawn by a few troupes instead of one draw call apiece (troupe.js).
   // They still move exactly as before; only the drawing is gathered.
   const troupe = gatherTroupes(scene, scene.children.slice(creaturesFrom));
+  beasts.push(...scene.children.slice(creaturesFrom));
   // v27: the fry swarming in the shallows of the slow reach (Genesis 1:20),
   // and the first of Adam's own work — the dry patches of ground he waters
   // (Genesis 2:5-6, 2:15), since v50 round the still pool and with its
   // water, laid clear of every tree and every named thing. Each on its own
   // seeded stream, after everything above.
-  const fry = createFry(scene);
+  const fry = noting(fowl, () => createFry(scene));
   const watering = createWatering(scene, vegetation.treeSpots, namables);
   // Jacob's ladder on the far bank (Genesis 28:12, AB#106): the way up to
   // heaven, with the angels going up and down it and Jacob's stone at its
   // foot. Built here, before the solids, because the stone is one of them;
   // its own seeded stream, so nothing already planted shifts.
+  const ladderFrom = scene.children.length;
   const ladder = createLadder(scene);
+  const ladderParts = scene.children.slice(ladderFrom);
   // The garden's solid rock, as circles on the ground (v27, footing.js):
   // the eagle's crag with the hind's stair against it, the dove's stepped
   // rock, the conies' houses, and Jacob's stone. The walker goes round
@@ -301,12 +320,12 @@ export async function createGarden(scene, rng) {
   // round him when he stands. It grazes round the trees rather than through
   // them, so it takes vegetation's tree spots. Its own seeded stream, drawn
   // only here.
-  const flock = createFlock(scene, solids, vegetation.treeSpots);
+  const flock = noting(beasts, () => createFlock(scene, solids, vegetation.treeSpots));
   // v25 (Deuteronomy 32:11): the crag under the eagle's nest, and her two
   // young in it. Built after the creatures because it answers to her — it
   // is told each frame whether she is stirring them up — and on its own
   // seeded stream, so nothing already planted shifts.
-  const eyrie = createEyrie(scene);
+  const eyrie = noting(fowl, () => createEyrie(scene), last);
   const stones = createStones(scene);
   const mist = createMist(scene);
   await breathe();
@@ -339,14 +358,14 @@ export async function createGarden(scene, rng) {
   const grain = createGrain(scene);
   // v13 (Proverbs 30:27): locust bands drift the open meadow, no king over
   // any of them.
-  const locusts = createLocusts(scene);
+  const locusts = noting(beasts, () => createLocusts(scene));
   // v14: low puddles glisten after a shower (Psalm 65:10), wildflowers dot
   // the meadow (Genesis 1:11 — no per-frame update at all, a fixed
   // dressing), and a rainbow eases in with the same clearing glow the sky
   // already carries once the rain has passed (Genesis 9:13).
   const puddles = createPuddles(scene);
   const wildflowers = createWildflowers(scene);
-  const rainbow = createRainbow(scene);
+  const rainbow = noting(weather, () => createRainbow(scene));
   // v16 (Psalm 102:11): every tree's own shadow, drawn out long toward
   // evening and swinging round with the sun. Needs vegetation's tree spots,
   // so it comes after the planting.
@@ -357,7 +376,7 @@ export async function createGarden(scene, rng) {
   // above, so they build here too. (Palms now build earlier, alongside
   // v18's own fixed plantings — see above.)
   const leaves = createLeaves(scene);
-  const cranes = createCranes(scene);
+  const cranes = noting(fowl, () => createCranes(scene));
   // v19 (Psalm 135:7, the freshly-generated idea this run): vapours ascend
   // off the water and the warm ground through the heat of the middle day —
   // the mist's own opposite number, and no dependency on anything above it.
@@ -379,15 +398,15 @@ export async function createGarden(scene, rng) {
   // v23 (Psalm 84:3): at evening the swallows come down onto the river and
   // work it end to end, touching the water at the bottom of every beat. They
   // ride the course itself, so they need nothing built above them.
-  const swallows = createSwallows(scene);
+  const swallows = noting(fowl, () => createSwallows(scene));
   // v24 (Job 38:25): lightning kindled far off in the heaviest of a shower,
   // and the thunder a while after it. It reads only the sky's own rain.
-  const lightning = createLightning(scene);
+  const lightning = noting(weather, () => createLightning(scene));
   // v29 (Matthew 6:26; Genesis 1:20): the great flock keeping the garden's
   // sky, wheeling as one body, that comes to wheel before him when he stands
   // still to look. Its own seeded stream, drawn only here; it needs nothing
   // built above it.
-  const murmuration = createMurmuration(scene);
+  const murmuration = noting(fowl, () => createMurmuration(scene));
   // v30: the river alive with light — the sun's glittering path on it by
   // day, the moon's by night, and the water's own soft light where he wades
   // (Revelation 22:1). Its own seeded stream, drawn only here.
@@ -423,6 +442,13 @@ export async function createGarden(scene, rng) {
   const psaltery = createPsaltery(scene);
   namables.push(psaltery.spot);
   solids.push(psaltery.solid);
+  // v53 (Genesis 1; Job 38:4-7): the corner stone in the eastern meadow, and
+  // the garden's first days, shown to him who stands by it (../beginning.js).
+  // Added to the rock and the named things last, like the harp, and with its
+  // own seeded stream, so nothing already planted shifts.
+  const beginning = createBeginning(scene);
+  namables.push(beginning.spot);
+  solids.push(beginning.solid);
   const onTheWay = [];   // whoever may be on the bed, for whom the waters wait
 
   for (const p of flock.places) onTheWay.push(p);
@@ -577,7 +603,7 @@ export async function createGarden(scene, rng) {
   // the small ones (a lily, an ant, a coney) she will not land on, but may
   // fly low over.
   const LOW_KINDS = new Set(['lily', 'hyssop', 'mandrake', 'spice', 'ant', 'honey', 'manna', 'sheaf',
-    'eggs', 'spring', 'deep', 'flag', 'coney', 'fox', 'dove', 'sparrow', 'swallow', 'spider', 'stump', 'rock', 'stones', 'psaltery']);
+    'eggs', 'spring', 'deep', 'flag', 'coney', 'fox', 'dove', 'sparrow', 'swallow', 'spider', 'stump', 'rock', 'stones', 'psaltery', 'cornerstone']);
   const tall = [
     ...vegetation.treeSpots.map(t => ({ p: t, r: 3.6 })),
     ...cedars.spots.map(c => ({ p: c, r: 3.6 })),
@@ -792,6 +818,13 @@ export async function createGarden(scene, rng) {
     blossom: blossom.state,
     bloomAt: blossom.bloomAt,
     psaltery,
+    // v53: the first days. `others`: what the garden did not build itself —
+    // the people, the great eagle — and so cannot give (main.js).
+    beginning,
+    castBeginning({ people, eagle }) {
+      beginning.cast({ sky: sky.parts, ground: [terrain.mesh.material, water.mesh.material], beasts,
+        fowl: [...fowl, ...eagle], people, last: ladderParts, never: weather });
+    },
     song: blossom.song,
     // v34: the host of the night sky — `host` its state, `signNamed` the
     // sign whose name is given as a lying watcher's eyes come to it, and
