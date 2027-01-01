@@ -1,5 +1,5 @@
 {
-  "version": 53,
+  "version": 54,
   "threeVersion": "0.185.1",
   "log": [
     {
@@ -715,12 +715,30 @@
         { "text": "It lasts less than a minute. Tap once and a few words say how to come back; tap again and he is back in the garden at the hour he left. For whoever asks their device for less motion, the view stays in one place through most of it and the stars do not wheel. 'See creation' joins the page of pictures of what he can do, which now stands five to a row.", "source": null },
         { "text": "The land and trees and beasts that rise are the garden's own, raised by the graphics chip with one rule given to every shape. What is drawn only for this is five draw calls at most, never all at once, and none at any other time; the stone is one. The garden's opening view is 139 draws of the 200 allowed, and the first days never pass 160.", "source": null }
       ]
+    },
+    {
+      "version": 54,
+      "date": "2027-01-01",
+      "focus": "my cup runneth over",
+      "realm": "heaven",
+      "changes": [
+        { "text": "In heaven a little table stands a few steps before the head of the ladder, set for one — a stool, a white cloth, a lamp, a loaf and a golden cup — between two tall banners: Lekhu lachamu velachmi, come, eat of my bread. Walk up to it, or tap it, and he sits down.", "source": "Proverbs 9:5" },
+        { "text": "And it is laid on before him: a bolt of white linen rolls out from his place up the middle of all heaven, over the river, between the saints and under the Tree of Life, to the light itself, its lamps kindling one by one to the harp, with bread, fruit and grapes, and a cup for everyone who is coming. Ta'arokh lefanai shulchan, thou preparest a table before me.", "source": "Psalm 23:5" },
+        { "text": "Banners of silk spring up with it all the way, two and two, their colours going round from rose through gold and green to violet, and they stir in the wind: Vediglo alai ahavah, and his banner over me was love.", "source": "Song of Solomon 2:4" },
+        { "text": "He is given a white robe as he sits down, in a line of light that passes over him from head to foot, and he wears it wherever he goes in heaven — walking, dancing, swimming — until he goes back down the ladder.", "source": "Isaiah 61:10" },
+        { "text": "Then the guests come. Out of all twelve gates at once lights stream in over the glass, each to its own place, and as each sits down it is seen to be someone: men and women of every nation, in robes of every colour, down both sides of the table as far as can be seen.", "source": "Luke 13:29" },
+        { "text": "His cup fills with light and runs over — Kosi revayah, my cup runneth over — and the gold of it runs up the middle of the table like a river, every lamp flaring and every guest rising as it goes by. The view goes with it, low between the lamps and under the Tree of Life, out before the glory; the multitude answers, and the view draws back to him high over the whole feast.", "source": "Psalm 23:5" },
+        { "text": "He may sit there as long as he likes. Tap, and he lifts up his cup, and the joy goes up the table again. Drag to walk, or tap the glass this side of the table, and he gets up: the guests go home as lights to the multitude, and the table is taken up and the river runs open as before.", "source": "Psalm 116:13" },
+        { "text": "He sits at the lowest place. No one is shown at the head of the table: there is only the light.", "source": "Luke 14:10" },
+        { "text": "In the garden, when he sits down by the river he sits on the grass, his hands in his lap. He had been sitting a little above it, with his legs behind him.", "source": null },
+        { "text": "For whoever asks their device for less motion, the view stays with him at the table. The feast is seven draw calls with everything laid (eight while the cloth is running out), and five while only his place stands: heaven is 39 of the 200 allowed as he arrives and 42 at the fullest of the feast. The garden's opening view costs what it did.", "source": null }
+      ]
     }
   ],
   "next": [
     "The ninety and nine: now and then the lamb strays off alone toward the hills, and when he goes after it and finds it he carries it home on his shoulders, and the flock comes running to meet them (Luke 15:4-6)",
-    "Very many trees on the bank: along heaven's river, where the waters go, trees for meat on this side and on that whose leaf shall not fade, bearing new fruit every month — he may swim to them and climb out under them (Ezekiel 47:7, 12)",
     "Under his own fig tree: sit in the shade of a tree he planted once it is grown, and his companion comes and sits with him there, and the birds come to sing among its branches (Micah 4:4; Psalm 104:12)",
+    "Her place beside his: his companion climbs the ladder after him, is given her own white robe, and sits down next to him at the table, and the two of them lift their cups together (Ecclesiastes 4:9; Revelation 22:17)",
     "Harpers harping with their harps: his tune on the ten strings remembered, and when he next climbs to heaven the multitude takes it up and sings it back in many voices, the glass kindling in the strings' ten colours (Revelation 14:2-3)",
     "Behold, I make all things new: the corner stone's answer in heaven — stand at the foundations of the city's wall and its twelve courses light one by one, each in its own jewel's colour, up to the top (Revelation 21:5, 19-20)"
   ]

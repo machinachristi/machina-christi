@@ -19,12 +19,14 @@ import { createDance } from './dance.js';
 import { createHarping } from './harping.js';
 import { createBeginning } from './beginning.js';
 import { createBehold } from './behold.js';
+import { createSupper } from './supper.js';
 import { createWings } from './wings.js';
 import { createWorks } from './works.js';
 import { createLeading } from './leading.js';
 import { riverEdgeDist, poolBrink } from './scenes/terrain.js';
 import { TREE_OF_LIFE_POS, TREE_OF_KNOWLEDGE_POS } from './scenes/vegetation.js';
 import { LADDER_FOOT } from './scenes/ladder.js';
+import { HIS_PLACE } from './heaven/layout.js';
 import { mulberry32, breathe, shortestAngle } from './util.js';
 import { DANCE_LEN } from './character.js';
 
@@ -207,6 +209,36 @@ function beholding(fn, fallback = null) {
     realm.fault('beholding', err);
     return fallback;
   }
+}
+
+// In heaven a table stands set for him (v54, Psalm 23:5): he sits down at it
+// and it is laid before him up to the light, and his cup runs over — see
+// supper.js, which like behold.js runs out here beyond heaven's own guard.
+const supper = createSupper({
+  character, rig, camera, canvas: renderer.domElement,
+  table: cmd => realm.table(cmd),
+  walk: (x, z) => realm.kit().wayfinding.walkTo(x, z, realm.kit().namedThing()),
+});
+function supping(fn, fallback = null) {
+  try {
+    return fn();
+  } catch (err) {
+    try { supper.reset(); } catch (_) { /* nothing more to do */ }
+    realm.fault('supper', err);
+    return fallback;
+  }
+}
+let atTable = false;
+function markTable() {
+  if (supper.on === atTable) return;
+  atTable = supper.on;
+  document.body.classList.toggle('at-table', atTable);   // (the words, over a bright table: index.html)
+}
+// Whether he may sit down to it just now: nothing else under way, and his
+// hands free (a leaf of the tree in them, he gives first).
+function mayFeast() {
+  const sung = realm.song();
+  return !behold.on && behold.k === 0 && !dance.dancing && !(sung && (sung.leaf || sung.leafComing || sung.deep > 0.3));
 }
 
 // Stations (AB#165): a landmark he walks into opens a game laid over the
@@ -656,6 +688,10 @@ let heardFishNotes = 0;
 let heardFishRounds = 0;
 let heardWatersNotes = 0;      // v51: the lines of the measuring walked over
 let heardWatersAnswers = 0;
+let heardFeastNotes = 0;       // v54: the feast — lamps, guests, his cup, heaven's answer
+let heardFeastBells = 0;
+let heardFeastOvers = 0;
+let heardFeastAnswers = 0;
 // v43: the harp as the golden reed passes each gate, and the city measured.
 let heardReed = 0;
 let heardMeasured = 0;
@@ -703,9 +739,17 @@ function readIntent(dt, kit) {
     leading.letGo();
     const played = harping.on;
     harping.stop();   // (v52: a tap below the strings: he leaves off playing)
+    // v54: a tap on the table set for him in heaven, clear of himself, takes
+    // him to it. (On him, he dances, as ever.)
+    const toTable = !behold.on && realm.now === 'heaven' && realm.idle && tableTap(tap.x, tap.y);
+    if (!toTable) supper.unask();
     if (behold.on) behold.end();
     else if (consider.lying) consider.rise();
-    else if (realm.idle && dance.onHim(tap.x, tap.y) && (dance.dancing || mayDance(true))) {
+    else if (toTable) {
+      dance.stop();
+      supper.ask();
+      kit.wayfinding.walkTo(HIS_PLACE.x, HIS_PLACE.standZ, kit.namedThing());
+    } else if (realm.idle && dance.onHim(tap.x, tap.y) && (dance.dancing || mayDance(true))) {
       // v50: water in his hands is let fall first: it is never in the way.
       if (!dance.dancing) { garden.spill(); beginDance(); }
     } else {
@@ -742,6 +786,7 @@ function readIntent(dt, kit) {
     leading.letGo();
     harping.stop();
     wings.ask(false);
+    supper.unask();
     dance.stop();
     behold.end();
     if (consider.lying) consider.rise();
@@ -750,7 +795,7 @@ function readIntent(dt, kit) {
   // (Sent to the eagle, or by the gold light to some place, he goes on to it:
   // a creature named as he passes does not stop him beside it, as it would
   // on a walk elsewhere.)
-  const step = kit.wayfinding.intent(character.group.position, wings.asked || harping.asked || beginning.asked || leading.sent ? null : kit.namedThing(), dt);
+  const step = kit.wayfinding.intent(character.group.position, wings.asked || harping.asked || beginning.asked || leading.sent || supper.asked ? null : kit.namedThing(), dt);
   return step ? { move: step, world: true } : { move: v, world: false };
 }
 
@@ -827,6 +872,14 @@ function stoneTap(tx, ty) {
   return { x: stone.x + (dx / d) * off, z: stone.z + (dz / d) * off, what: 'cornerstone' };
 }
 
+// v54: whether a tap fell on the table set for him in heaven — and not on
+// himself, where he stands between it and the eye.
+function tableTap(tx, ty) {
+  if (!mayFeast() || !supping(() => supper.tapped(tx, ty), false)) return false;
+  const at = window.__world.whereIsHe();
+  return Math.abs(at.x - tx) > 17 || !dance.onHim(tx, ty);
+}
+
 // v46: whether the great eagle may come down to him, or take him up, now:
 // in the garden, on his own feet, his hands empty, nothing else under way.
 function eagleFree() {
@@ -879,7 +932,8 @@ function liePutDown() {
 // Carried up to be shown the city (v43): only in heaven, and only while the
 // realm does not have him; any walk he was on is let go.
 function beginBeholding() {
-  if (realm.now !== 'heaven' || !realm.idle) return false;
+  // (v54: nor while he sits at the table, or the view is still leaving it.)
+  if (realm.now !== 'heaven' || !realm.idle || supper.on || supper.k > 0) return false;
   if (!beholding(() => behold.begin(), false)) return false;
   realm.kit().wayfinding.cancel();
   return true;
@@ -898,7 +952,7 @@ function mayDance(water = false) {
   if (realm.now === 'heaven') {
     const sung = realm.song();
     // v51: nor in the river much above his ankles.
-    return realm.idle && !behold.on && !(sung && (sung.leaf || sung.leafComing || sung.deep > 0.3));
+    return realm.idle && !behold.on && !supper.drive() && !(sung && (sung.leaf || sung.leafComing || sung.deep > 0.3));
   }
   const p = character.group.position;
   const inWater = garden.heightAt(p.x, p.z) < -0.6 && riverEdgeDist(p.x, p.z) < 0.01;
@@ -959,7 +1013,7 @@ function updateStillness(dt, v) {
   if (moving || (!byWater && !forceSit)) stillFor = 0;
   else stillFor += dt;
   seated = forceSit || (byWater && stillFor >= SIT_AFTER);
-  character.setSitting(seated);
+  character.setSitting(seated, 'ground');
 }
 
 function frame() {
@@ -974,6 +1028,7 @@ function frame() {
   // (Shown the city from on high, the same drag swings that view instead.)
   if (turn && realm.idle && !consider.lying && !wings.riding && !beginning.on) {
     if (behold.on) beholding(() => behold.turn(-turn));
+    else if (supper.on) supper.turn(-turn);   // (v54: looking about from his place at the table)
     else rig.look(-turn);
   }
   // On the ladder, or under the veil between the realms, the realm has him
@@ -983,9 +1038,10 @@ function frame() {
   // asks her to turn for home.
   // …and (v53) while the first days are shown he stands and sees: a tap or a
   // drag then, and another, and he is back.
-  const driven = realm.drive() || stations.drive() || wings.drive() || beginning.drive();
+  // …and (v54) at the table in heaven he sits, until he is asked to go on.
+  const driven = realm.drive() || stations.drive() || wings.drive() || beginning.drive() || supper.drive();
   if (!wings.riding) stickLetGo = false;
-  if (!beginning.on) pulled = true;
+  if (!beginning.on && !supper.on) pulled = true;
   let intent;
   if (driven) {
     const tapped = controls.takeTap();
@@ -997,6 +1053,13 @@ function frame() {
       pulled = pulling;
     }
     if (wings.riding && (tapped || (pulling && stickLetGo))) wings.hurry();
+    // (v54: at the table, a tap lifts up his cup or sends him on; and a pull
+    // made since he sat down gets him up.)
+    if (supper.on && realm.idle) {
+      if (tapped) supping(() => supper.tap(tapped.x, tapped.y));
+      if (pulling && !pulled) supping(() => supper.rise());
+      pulled = pulling;
+    }
     kit.wayfinding.cancel();
     dance.stop();
     harping.stop();
@@ -1016,7 +1079,9 @@ function frame() {
   // the end of the dry way; and between the walls he keeps to it.
   if (kit.name === 'eden' && !driven) intent = towardDry(intent);
   character.setDeepWater(kit.name === 'heaven');
-  character.update(dt, intent.move, intent.world ? null : rig.getYaw(), kit.heightAt, kit.radius, kit.footing.keepOut);
+  // (v54: while the view is still coming back to him from the table, which may
+  // be from far up it, his steps are read against the view it comes back to.)
+  character.update(dt, intent.move, intent.world ? null : supper.k > 0 ? rig.yaw : rig.getYaw(), kit.heightAt, kit.radius, kit.footing.keepOut);
   if (kit.name === 'eden' && !driven) garden.keepDry(character.group.position, dt);
   kit.wayfinding.update(dt);
   // The ladder: may carry him up out of the garden, or back down into it.
@@ -1032,6 +1097,17 @@ function frame() {
   // is told how far up it is (the air clears, the reed measures).
   beholding(() => behold.update(dt, !inEden && realm.idle));
   if (!inEden) realm.behold(behold.k, behold.settled);
+  // v54: the table in heaven, and the view of it, which is its own while he
+  // sits there.
+  supping(() => supper.update(dt, !inEden && realm.idle, !inEden && realm.idle && mayFeast(),
+    !kit.wayfinding.target && character.speed < 0.1 && !driven,
+    !driven && !intent.world && character.gait !== 'still' && Math.cos(character.group.rotation.y) > 0.8));
+  markTable();
+  // The white robe given him at the table stays heaven's: he goes back down
+  // the ladder as he came ("and they were both naked, the man and his wife,
+  // and were not ashamed", Genesis 2:25).
+  if (inEden && character.robed) character.setRobed(false);
+  if (!inEden && !realm.idle) character.readyRobe();   // (ready for him behind the veil)
   heavenHowTo(!inEden);
   // v46: the great eagle, in the garden (while he is in heaven she waits).
   // Last before the camera, so that on her back the view is hers.
@@ -1142,9 +1218,14 @@ try { beheldBefore = localStorage.getItem('camino_beheld') === '1'; } catch (_) 
 let heavenNoted = false;
 let heavenNote = null;
 function heavenHowTo(inHeaven) {
-  if (inHeaven && realm.idle && !heavenNoted && !beheldBefore && !behold.on && !works.busy) {
+  // (v54: not while he sits at the table, where a tap is for his cup; if the
+  // words were up as he sat down, they come again once he has got up.)
+  if (heavenNote && supper.on) { heavenNote(); heavenNote = null; heavenNoted = false; }
+  if (inHeaven && realm.idle && !heavenNoted && !beheldBefore && !behold.on && !works.busy && !supper.drive()) {
     heavenNoted = true;
     heavenNote = showNote('Tap the sky to be shown the whole city.', 16000);
+    const mine = heavenNote;
+    setTimeout(() => { if (heavenNote === mine) heavenNote = null; }, 16000);   // (read, and gone of itself)
   }
   if (heavenNote && (!inHeaven || behold.on)) {
     heavenNote();
@@ -1215,6 +1296,27 @@ function heavenSong() {
   }
   if (song.watersAnswers !== heardWatersAnswers) {
     heardWatersAnswers = song.watersAnswers;
+    if (!ambience.alleluia()) ambience.chime();
+  }
+  // v54 (Psalm 23:5; Revelation 19:6-9): the harp as the table's lamps kindle
+  // and as the gold and the joy go up it, a bell now and then as its guests
+  // sit down, a chime and a small stir in the phone as his cup runs over, and
+  // heaven's alleluia when the gold comes to the light.
+  if (song.feastNotes !== heardFeastNotes) {
+    heardFeastNotes = song.feastNotes;
+    ambience.harp(song.feastNote);
+  }
+  if (song.feastBells !== heardFeastBells) {
+    heardFeastBells = song.feastBells;
+    ambience.answer(song.feastBell, 1);
+  }
+  if (song.feastOvers !== heardFeastOvers) {
+    heardFeastOvers = song.feastOvers;
+    ambience.chime();
+    try { if (navigator.vibrate) navigator.vibrate([12, 50, 20]); } catch (_) { /* not every phone */ }
+  }
+  if (song.feastAnswers !== heardFeastAnswers) {
+    heardFeastAnswers = song.feastAnswers;
     if (!ambience.alleluia()) ambience.chime();
   }
 }
@@ -1788,6 +1890,16 @@ window.__world = {
       // height's word while it is given, `times` this visit. What heaven
       // does meanwhile rides on `heaven.reed`.
       behold: behold.state(),
+      // v54: his place at the table in heaven (Psalm 23:5) — `stage` none |
+      // down (sitting down) | sat | up (getting up), `k` how far the view is
+      // the table's, `asked` whether he is on his way to it by a tap, `flown`
+      // how many metres the view has gone up the table with the gold and
+      // `gone` whether it has made that journey this sitting, `lifts` of his
+      // cup, `cupInHand` while he holds it up. The feast itself rides on
+      // `heaven.feast`.
+      // (`robed`: in the white robe given him there, which he keeps until he
+      // goes back down the ladder.)
+      supper: { ...supper.state(), robed: character.robed },
       // v44: every thing that hath breath (Psalm 150:6) — `stage` idle |
       // kindling (the Tree of Life's fruit lighting one by one) | going (the
       // ring out over the garden) | settling; `t` seconds into it, `radius`
@@ -1921,6 +2033,21 @@ window.__world = {
     if (cmd === 'wander') works.wander();
     return works.state();
   },
+  // v54: the table in heaven. true: he sits down at it, from wherever he
+  // stands there; a number: on to that second of the feast; 'lift': he lifts
+  // up his cup; false: he gets up; 'where': where the table is on the screen
+  // (client px), for tapping it. Otherwise gives back how his place at it
+  // stands (getState's `supper`).
+  supper(cmd) {
+    if (cmd === 'where') return realm.now === 'heaven' ? supper.where() : null;
+    if (realm.now === 'heaven' && realm.idle) {
+      if (cmd === true && mayFeast()) { realm.kit().wayfinding.cancel(); dance.stop(); supping(() => supper.begin()); }
+      else if (typeof cmd === 'number') supping(() => supper.seek(cmd));
+      else if (cmd === 'lift') supping(() => supper.lift());
+      else if (cmd === false) supping(() => supper.rise());
+    }
+    return supper.state();
+  },
   whereIsHe() {
     const p = character.group.position;
     const v = new THREE.Vector3(p.x, p.y + 1.0, p.z).project(camera);
@@ -1932,6 +2059,10 @@ window.__world = {
   // the garden's rim).
   walkTo(x, z) {
     if (!realm.idle) return null;   // not on the ladder, nor under the veil
+    if (supper.on || supper.drive()) {   // (v54: he gets up from the table first)
+      supping(() => supper.rise(x, z));
+      return { x, z };
+    }
     const kit = realm.kit();
     dance.stop();   // he stops dancing to go (v38)
     harping.stop();
@@ -1962,6 +2093,7 @@ window.__world = {
     dance.stop();              // …nor a dance (v38)
     harping.stop();            // …nor his playing (v52)
     wings.cancel();            // …nor the great eagle's flight (v46): he is set down at once
+    supping(() => supper.reset());   // …nor his place at the table (v54)
     character.group.position.set(x, kit.heightAt(x, z), z);
     if (typeof facing === 'number') {
       character.group.rotation.y = facing;

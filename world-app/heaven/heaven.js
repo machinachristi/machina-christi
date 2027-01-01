@@ -38,6 +38,11 @@
 // v51, waters to swim in: waters.js (the river deepening up toward the glory
 // past four lines of gold — to the ankles, the knees, the loins — until he
 // swims, Ezekiel 47:3-5; his footing sinks into it through heightAt here).
+// v54, the feast: feast.js (a little table before the head of the ladder, set
+// for one; when he sits down the whole table is laid before him up to the
+// light, its guests come, and his cup runs over), with table.js (the cloth and
+// all that stands on it), banners.js and guests.js. Sitting him down, and the
+// view of it, are supper.js's, at the world's root.
 
 import * as THREE from 'three';
 import { breathe } from '../util.js';
@@ -57,6 +62,7 @@ import { createReed } from './reed.js';
 import { createChorus } from './chorus.js';
 import { createFish } from './fish.js';
 import { createWaters, depthAt } from './waters.js';
+import { createFeast } from './feast.js';
 
 // Near the head of the ladder the line under the screen names the way down
 // (realm.js), so the new song keeps its words for the rest of heaven.
@@ -105,6 +111,8 @@ export async function createHeaven(scene, saintsData) {
   await breathe();
   const fish = createFish(scene, sea);
   const waters = createWaters(sea, glory);
+  await breathe();
+  const feast = createFeast(scene, { glory, gates: city.gateSpots, fish });
 
   // v45: how far into his dance he is (seconds, or −1), which way he turns,
   // the timbrel's strokes so far, and how many dances he has danced right
@@ -142,12 +150,24 @@ export async function createHeaven(scene, saintsData) {
 
   let time = 0;
   let lastWalker = null;
+  // v54: set down somewhere new in one frame (come up the ladder again, or a
+  // test's set-down), the table stands as it always does, set for one.
+  const SET_DOWN = 3;
+  const STEP = 1 / 30;      // (supper.js's `seek`, for the tests: on through the feast, this much at a time)
+  let wasX = 0, wasZ = 1e6;
   // walker: his position, read for drawing near the saints, for his steps on
   // the glass and his stillness; pace and facing: how fast he is walking (or
   // trying to — against the rim he strides on the spot) and which way he faces.
   function update(dt, walker, pace = 0, facing = 0) {
     time += dt;
     lastWalker = walker || null;
+    if (walker) {
+      if (Math.hypot(walker.x - wasX, walker.z - wasZ) > SET_DOWN) feast.clear();
+      wasX = walker.x;
+      wasZ = walker.z;
+    }
+    // v54: the feast. While he sits at it he does not lift his hands to pray.
+    feast.update(dt, time, walker);
     // v45: the dance first, so that while he dances he neither prays nor
     // has a leaf come down to him (his arms are flung up and wide).
     if (chorus.update(dt, time, walker, danceT, danceDir, danceBeats, danceBows)) glory.answer(time);
@@ -161,7 +181,7 @@ export async function createHeaven(scene, saintsData) {
     // v48: the river's fish come to him standing by it, unless he dances or
     // a leaf of the tree is his; while they come and leap he does not pray.
     fish.update(dt, time, walker, dancing ? DANCER_PACE : pace, dancing || healing.busy());
-    song.update(dt, time, walker, pace, facing, healing.busy() || dancing || fish.busy() || swimming);
+    song.update(dt, time, walker, pace, facing, healing.busy() || dancing || fish.busy() || swimming || feast.busy());
     sea.update(time);
     head.update(time);
     glory.update(time);
@@ -191,6 +211,10 @@ export async function createHeaven(scene, saintsData) {
     // Dancing (v45), the dance's own word.
     const danced = chorus.caption();
     if (danced) return danced;
+    // At the table (v54), its own words in their turn, and between them none:
+    // a saint's name, given under him as he sits there robed in white, would
+    // be read as his.
+    if (feast.busy()) return feast.caption();
     const answer = byHead ? null : song.answerWord();
     if (answer) return answer;
     // A line of the measuring he has just walked over (v51): his own doing,
@@ -204,7 +228,8 @@ export async function createHeaven(scene, saintsData) {
     // The river's fish, come to him and leaping over him (v48).
     const fished = fish.caption();
     if (fished) return fished;
-    return city.caption() || song.prayerWord() || (leaves.near(w) ? LEAF_WORD : null);
+    // Passing by the table set for him (v54), he is bidden to it.
+    return city.caption() || feast.bidding() || song.prayerWord() || (leaves.near(w) ? LEAF_WORD : null);
   }
 
   return {
@@ -216,7 +241,28 @@ export async function createHeaven(scene, saintsData) {
     // …and the surface itself, flat everywhere, for the camera and for taps.
     surfaceAt: () => 0,
     radius: RADIUS,
-    solids: tree.solids,
+    solids: [...tree.solids, feast.solid],
+    // v54: the long table, while it is laid: he goes round it, not through.
+    keepOut: feast.keepOut,
+    // v54: supper.js's way to the feast — he sits down at it ('sit'), gets up
+    // ('rise'), lifts up his cup ('lift': whether he could), or is taken from
+    // it all at once ('clear'); 'step' goes on a thirtieth of a second in it
+    // (for the tests); and with no command, how it stands.
+    table(cmd) {
+      if (cmd === 'sit') {
+        // (He is here now, however he came: that is not a setting down.)
+        if (lastWalker) { wasX = lastWalker.x; wasZ = lastWalker.z; }
+        feast.sit();
+      } else if (cmd === 'rise') feast.rise();
+      else if (cmd === 'clear') feast.clear();
+      else if (cmd === 'lift') return feast.lift();
+      else if (cmd === 'step') {
+        time += STEP;
+        feast.update(STEP, time, lastWalker);
+        if (lastWalker) { wasX = lastWalker.x; wasZ = lastWalker.z; }
+      }
+      return feast.tell();
+    },
     arrival: ARRIVAL,
     ladderHead: LADDER_HEAD,
     // Where the arriving camera first looks: the glory.
@@ -261,6 +307,15 @@ export async function createHeaven(scene, saintsData) {
       sung.watersNote = waters.note();
       sung.watersAnswers = waters.answers();
       sung.deep = waters.depth();
+      // v54: a harp note as each lamp of the table kindles, and as the gold
+      // and the joy go by it; a bell as the guests sit down; his cup running
+      // over; and heaven's answer.
+      sung.feastNotes = feast.notes();
+      sung.feastNote = feast.note();
+      sung.feastBells = feast.bells();
+      sung.feastBell = feast.bell();
+      sung.feastOvers = feast.overs();
+      sung.feastAnswers = feast.answers();
       return sung;
     },
     state() {
@@ -328,6 +383,16 @@ export async function createHeaven(scene, saintsData) {
         // (all told), the harp `notes` they struck, heaven's `answers` to his
         // first swim of a visit, and the `strokes` he has swum.
         waters: waters.state(),
+        // v54, the feast (Psalm 23:5): its `stage` (set: a table for one |
+        // laying | coming: the guests | filling: his cup | running: the gold
+        // up the table | joy: at rest | taking: taken up again), whether he is
+        // `sitting` at it and for how long (`t`), how much is `laid` (0..1),
+        // the `lamps` kindled, the `banners` up, the `guests` seated (`of` all
+        // there are), how full his `cup` is (past 1, running over), how far
+        // the gold `ran` (0..1); `feasts` he has sat down to, `lifts` of his
+        // cup, heaven's `answers`, harp `notes` and `bells`; his `place`; and
+        // `drawn`, how many draw calls it all costs just now.
+        feast: feast.state(),
       };
     },
   };

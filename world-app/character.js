@@ -6,7 +6,7 @@
 // model files — every future change to the figure stays a readable diff.
 
 import * as THREE from 'three';
-import { clamp, damp, shortestAngle, smoothstep, mergeGeos } from './util.js';
+import { clamp, damp, shortestAngle, smoothstep, mergeColored, mergeGeos } from './util.js';
 import { riverEdgeDist, poolEdgeDist, POOL_Y } from './scenes/terrain.js';
 
 // Two gaits, not a continuous speed (v25, Psalm 37:23): any input is the
@@ -58,6 +58,15 @@ const SWIM_DEPTH = 1.25;
 const SWIM_PACE = 0.7;       // of his walking pace
 const STROKE_FREQ = 1.15;    // arm-over-arm cycles per second at full speed
 const WADE_DEEP = 0.3;       // in heaven's river, deeper than this he wades
+// How he sits (v54): `hip` the height his hips come down to, `legs` and
+// `arms` how far each is swung before him, `lean` how his back leans. On the
+// ground by the river, his legs out before him and his hands in his lap; at
+// the table in heaven, on its stool, his hands on the cloth. (On the great
+// eagle's back, v46, he keeps the seat he was first given there.)
+const SEATS = {
+  ground: { hip: 0.15, legs: -1.46, arms: -0.6, lean: -0.1 },
+  table: { hip: 0.58, legs: -0.98, arms: -0.94, lean: 0.04 },
+};
 export const DANCE_LEN = 5.6;        // seconds, from the first step to the bow
 export const DANCE_STEP = 1 / 3.8;   // seconds a skipping step takes: left, right, left…
 export const LEAP = [4.15, 4.8];     // the leap, from leaving the ground to landing
@@ -131,6 +140,8 @@ export function createCharacter({ eve = false } = {}) {
   let idle = Math.random() * Math.PI * 2;
   let sitting = false;
   let seat = 0;             // 0 standing → 1 fully settled; damped, never a snap
+  let seatAs = null;        // which of SEATS he sits in, or null for the eagle's back
+  let toast = 0;            // v54: 0 his hand at rest → 1 his cup lifted up
 
   let gait = 'still';       // still | walk | quick — what the input asks for
   let align = 1;            // how nearly he faces the way he is asked to go
@@ -247,6 +258,77 @@ export function createCharacter({ eve = false } = {}) {
   shoulderPoint.position.set(0, 0.66, -0.22);
   torso.add(shoulderPoint);
 
+  // A white robe (v54): "for he hath clothed me with the garments of
+  // salvation, he hath covered me with the robe of righteousness" (Isaiah
+  // 61:10). It is given him in heaven when he sits down at the table set for
+  // him, and he wears it there until he goes back down the ladder (main.js).
+  // A piece on each part of him that moves — the body of it on his torso, a
+  // sleeve on each arm, a fall of cloth on each leg — so that it goes with him
+  // whatever he does; made only when it is first put on.
+  let robe = null;
+  let robed = false;
+  let robeK = 0;            // 0 not yet → 1 on; it comes down over him in a line of light
+  function sewRobe() {
+    const WHITE = new THREE.Color(0xFFFDF7), GOLD = new THREE.Color(0xDDB04A);
+    const turned = (outline, sides) => new THREE.LatheGeometry(outline.map(([r, y]) => new THREE.Vector2(r, y)), sides).toNonIndexed();
+    const band = (r0, r1, y0, y1, sides) => new THREE.CylinderGeometry(r1, r0, y1 - y0, sides, 1, true).toNonIndexed().translate(0, (y0 + y1) / 2, 0);
+    const material = new THREE.MeshLambertMaterial({ vertexColors: true, emissive: 0xB4AFA4, side: THREE.DoubleSide });
+    // (Lit from within in its own colours, as the saints' robes are; and there
+    // only above `uEdge`, a height over the ground, which is a line of light.)
+    const edge = { value: 3 };
+    material.onBeforeCompile = (shader) => {
+      shader.uniforms.uEdge = edge;
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying float vUp;')
+        .replace('#include <project_vertex>', '#include <project_vertex>\n  vUp = (modelMatrix * vec4(transformed, 1.0)).y;');
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nuniform float uEdge;\nvarying float vUp;')
+        .replace('vec3 totalEmissiveRadiance = emissive;', `
+          if (vUp < uEdge) discard;
+          vec3 totalEmissiveRadiance = emissive * vColor.rgb + vec3(1.0, 0.85, 0.5) * 1.5 * exp(-(vUp - uEdge) * 9.0) * step(-2.5, uEdge);`);
+    };
+    material.customProgramCacheKey = () => 'robe';
+    const piece = (parent, parts) => {
+      const mesh = new THREE.Mesh(mergeColored(parts), material);
+      mesh.visible = false;
+      parent.add(mesh);
+      return mesh;
+    };
+    const long = [
+      { geo: turned([[0.215, -0.8], [0.17, -0.42], [0.135, -0.04]], 9), color: WHITE },
+      { geo: band(0.222, 0.212, -0.805, -0.75, 9), color: GOLD },
+    ];
+    const sleeve = [
+      { geo: turned([[0.13, -0.47], [0.1, -0.2], [0.095, 0.02], [0.06, 0.085], [0.001, 0.1]], 8), color: WHITE },
+      { geo: band(0.136, 0.128, -0.475, -0.435, 8), color: GOLD },
+    ];
+    return {
+      edge,
+      pieces: [
+        piece(torso, [
+          { geo: turned([[0.3, -0.34], [0.262, -0.06], [0.232, 0.14], [0.238, 0.42], [0.236, 0.6], [0.17, 0.7], [0.088, 0.76]], 11), color: WHITE },
+          { geo: band(0.246, 0.24, 0.07, 0.13, 11), color: GOLD },
+          { geo: band(0.1, 0.085, 0.735, 0.775, 9), color: GOLD },
+        ]),
+        piece(armL, sleeve), piece(armR, sleeve), piece(legL, long), piece(legR, long),
+      ],
+    };
+  }
+  let robeReady = false;    // it is to be drawn once, all unseen, to be ready
+  function wearRobe(dt) {
+    if ((robed || robeReady) && !robe) robe = sewRobe();
+    if (!robe) return;
+    if (robeReady) {
+      robeReady = false;
+      for (const p of robe.pieces) p.visible = true;
+      robe.edge.value = 1e4;   // (nothing of it is above this: not a mark is made)
+      return;
+    }
+    robeK = robed ? Math.min(1, robeK + dt / 1.2) : 0;
+    for (const p of robe.pieces) p.visible = robeK > 0;
+    robe.edge.value = robeK < 1 ? group.position.y + 1.75 - 1.95 * robeK : -3;
+  }
+
   // move: camera-space input { x: right, z: forward, |v| ≤ 1, quick? }.
   // camYaw: yaw of the camera's view line, from the rig — or null when
   // `move` is already a world-space direction (the companion's own walks).
@@ -362,12 +444,28 @@ export function createCharacter({ eve = false } = {}) {
     armL.rotation.z = 0.10 - 0.42 * wade + Math.sin(idle * 1.7) * 0.015 * Math.max(0, 1 - stride);
     armR.rotation.z = -0.10 + 0.42 * wade - Math.sin(idle * 1.7) * 0.015 * Math.max(0, 1 - stride);
 
-    // Sitting down by the water: hips fold so the legs reach forward along the
-    // ground, the torso settles and leans back a touch, and the hands come
-    // back to prop. Blended in and out of the walk pose so it reads as a slow,
-    // natural settling — not a snap between two stances.
-    seat = damp(seat, sitting ? 1 : 0, 6, dt);
-    if (seat > 0.001) {
+    // Sitting down: the legs swing out before him, the hands come to rest,
+    // and the whole of him is let down (at the foot of this function) until
+    // he is on the ground, or on his stool. Blended in and out of the walk
+    // pose so it reads as a slow, natural settling — not a snap between two
+    // stances.
+    // (Lying back from where he sat, he keeps his seat until he is down.)
+    const lowered = lie > 0.001 ? smoothstep(0, 0.5, lie) : 0;
+    seat = damp(seat, sitting || (lying && seatAs && seat > 0.01 && lowered < 1) ? 1 : 0, 6, dt);
+    if (seat > 0.001 && seatAs) {
+      const mix = (from, to) => from * (1 - seat) + to * seat;
+      legL.rotation.x = mix(legL.rotation.x, seatAs.legs);
+      legR.rotation.x = mix(legR.rotation.x, seatAs.legs);
+      armL.rotation.x = mix(armL.rotation.x, seatAs.arms);
+      armR.rotation.x = mix(armR.rotation.x, seatAs.arms);
+      torso.rotation.x = mix(torso.rotation.x, seatAs.lean);
+      // His cup lifted up (v54, Psalm 116:13), his face lifted with it.
+      if (toast > 0.001) {
+        armR.rotation.x = armR.rotation.x * (1 - toast) - 2.55 * toast;
+        armR.rotation.z = armR.rotation.z * (1 - toast) + 0.16 * toast;
+        torso.rotation.x -= 0.12 * toast;
+      }
+    } else if (seat > 0.001) {
       const rest = 0.5 + Math.sin(idle * 1.1) * 0.03;   // faint breathing at rest
       legL.rotation.x = legL.rotation.x * (1 - seat) + 1.5 * seat;
       legR.rotation.x = legR.rotation.x * (1 - seat) + 1.5 * seat;
@@ -580,13 +678,30 @@ export function createCharacter({ eve = false } = {}) {
       }
     }
 
+    // Let down onto his seat (v54), last of all, whatever the rest has done
+    // with his height.
+    if (seat > 0.001 && seatAs && !swum) body.position.y -= (HIP - seatAs.hip) * seat * (1 - lowered);
+
+    wearRobe(dt);
     held.visible = carry > 0.6 && carrying && !holding && climb < 0.5;
     fruitHeld.visible = !!holding && !holding.leaf && !holding.seed && climb < 0.5;
     seedHeld.visible = seeded && climb < 0.5;
     leafHeld.visible = !!holding && !!holding.leaf && climb < 0.5;
   }
 
-  function setSitting(b) { sitting = !!b; }
+  // as: 'ground' or 'table' (SEATS), or nothing for the eagle's back. Getting
+  // up, he gets up from whatever he was sitting on.
+  function setSitting(b, as = null) {
+    sitting = !!b;
+    if (sitting) seatAs = SEATS[as] || null;
+  }
+  // v54: whether he wears the white robe given him in heaven.
+  function setRobed(b) { robed = !!b; }
+  // …and made ready ahead of time (main.js, behind the veil), so that putting
+  // it on never makes the picture wait.
+  function readyRobe() { if (!robe) robeReady = true; }
+  // v54: how far his cup is lifted (0..1), sitting at the table in heaven.
+  function setToast(k) { toast = clamp(k || 0, 0, 1); }
   // v51: whether the ground below 0 is water to wade and swim in (heaven's
   // river), so that the depth itself says how he goes.
   function setDeepWater(b) { deepWater = !!b; }
@@ -639,7 +754,10 @@ export function createCharacter({ eve = false } = {}) {
 
   return {
     group, update, setSitting, setCarrying, setHolding, setClimbing, setPraying, setLying,
-    setCradling, cradleAt, setDance, setSeed, setBend, setDeepWater, setHarping,
+    setCradling, cradleAt, setDance, setSeed, setBend, setDeepWater, setHarping, setToast, setRobed, readyRobe,
+    get robed() { return robed; },
+    // v54: his right hand's own arm, for what is put into it (supper.js's cup).
+    hand: armR,
     get climbing() { return climbing; },
     get lie() { return lie; },
     get speed() { return speed; },

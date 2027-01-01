@@ -33,3 +33,14 @@ export const RANKS = { rowsX: [3.9, 6.1, 8.3, 10.5], from: -10.5, step: 2.15, co
 
 // Today's saint (if today keeps one) greets him at the head of the ladder.
 export const GREETING = { x: 2.2, z: -15.4 };
+
+// v54: the table prepared before him (Psalm 23:5). A few strides north of
+// where he comes up a little table stands, set for one; when he sits down at
+// it, it is laid on before him up the middle of everything — over the river,
+// between the ranks of the saints and the two trunks of the Tree of Life — to
+// the front of the multitude. `from` and `to` are its two ends, `set` how much
+// of it always stands; its guests sit at `guestX` on either side.
+export const TABLE = { from: -13.1, to: 49.5, half: 1.0, top: 0.78, set: 1.3, guestX: 1.58 };
+// His own place at the near end of it: where he sits, and where he stands
+// before he sits down and after he gets up.
+export const HIS_PLACE = { x: 0, z: -13.62, standZ: -14.25, facing: 0 };
