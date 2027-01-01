@@ -78,7 +78,6 @@ export function createLeading({ garden, character, camera, wings, stations, wayf
   let calling = 0;           // s left of his calling the eagle down
   let callWait = 0;
   let wanted = null;         // what the visitor has asked for and not yet had (works.js)
-  let handsWanted = false;   // his hands kept for it, or for the eagle come for him
 
   function go(places, { after = null, following = null } = {}) {
     act.ready();
@@ -106,11 +105,6 @@ export function createLeading({ garden, character, camera, wings, stations, wayf
 
   function update(dt) {
     const { mode } = wings.state();
-    // A lamb at his feet would go up in his arms, and what was asked be lost:
-    // so not on his way to anything, nor while she is down for him, nor while
-    // anything asked for waits for him — unless the lamb is what was asked.
-    handsWanted = sent || calling > 0 || (mode !== 'soar' && mode !== 'leaving')
-      || (!!wanted && wanted !== 'lamb');
     if (sent) {
       const { target, how } = wayfinding.state();
       if (target) {
@@ -174,14 +168,12 @@ export function createLeading({ garden, character, camera, wings, stations, wayf
   // of the thing's name; `still`, that he has only to stand still now; `now`,
   // that this is the moment for it; `far`, how far off to count it. Or, if it
   // cannot be done just now, a few words saying why.
-  const HANDS = 'Empty hands first';
+  // (What he holds is never in the way of a thing asked for: a lamb leaps down,
+  // AB#201 — act.ready — and water he lets fall, v50, unless it is for pouring
+  // that he was asked — `want`, below.)
   const LATER = 'Another time';
-  // (Water is never in the way of a thing asked for, v50: he lets it fall —
-  // `want`, below. Only a lamb in his arms is.)
-  const handsFull = () => garden.cradling;
 
   function toFruit() {
-    if (handsFull()) return HANDS;
     const t = nearest(garden.fruit.map(f => f.pos), p => apart(p, me) + (byForbidden(p) ? SHUN : 0));
     return {
       at: over(t, 2.9), still: apart(t, me) < 3,
@@ -191,14 +183,14 @@ export function createLeading({ garden, character, camera, wings, stations, wayf
   }
 
   const LEADS = {
-    dance: () => (may.dance() ? { at: over(me, 2.75), act: act.dance } : handsFull() ? HANDS : LATER),
+    dance: () => (may.dance() ? { at: over(me, 2.75), act: act.dance } : LATER),
     // v52: to the near side of the golden harp; there he begins of himself.
-    psaltery: () => (handsFull() ? HANDS : {
+    psaltery: () => ({
       at: over(HARP_AT, 2.3), still: apart(HARP_STAND, me) < 0.6,
       act: () => go([HARP_STAND], { after: act.play }),
     }),
     // v53: to the corner stone, the garden before him; there it begins of itself.
-    beginning: () => (handsFull() ? HANDS : {
+    beginning: () => ({
       // (Only just come back from it, his standing there is not enough: the
       // tap on the light is.)
       at: over(STONE, 2.1), still: may.begin() && apart(STAND, me) < 0.8,
@@ -223,8 +215,10 @@ export function createLeading({ garden, character, camera, wings, stations, wayf
       const lamb = () => { const { sheep } = garden.flock(); return sheep.find(s => s.lamb) || nearest(sheep); };
       const l = lamb();
       return {
-        at: over(l, 1.5), still: apart(l, me) < 3.5,
-        act: () => go([beside(l, 0.9)], { following: () => beside(lamb(), 0.9) }),
+        // (AB#201: it is a tap on the lamb itself that he takes it up for; on
+        // the light will do as well.)
+        at: over(l, 1.5), say: apart(l, me) < 4.5 ? 'Tap the lamb' : undefined,
+        act: () => { go([beside(l, 0.85)], { following: () => beside(lamb(), 0.85) }); garden.askFlock('lamb'); },
       };
     },
     eagle: () => {
@@ -238,7 +232,6 @@ export function createLeading({ garden, character, camera, wings, stations, wayf
       const at = { x: e.x, y: e.y + 1.5, z: e.z };
       if (e.mode === 'coming') return { at, now: true, act() {} };
       if (e.mode !== 'soar') return LATER;
-      if (handsFull()) return HANDS;
       return { at, far: 16, act: () => { letGo(); act.ready(); wayfinding.cancel(); calling = CALL_FOR; callWait = 0; } };
     },
     parting: () => {
@@ -271,7 +264,6 @@ export function createLeading({ garden, character, camera, wings, stations, wayf
         const p = nearest(dry);
         return { at: over(p, 1.2), say: 'Pour it here', now: nearPool(), act: () => go([p]) };
       }
-      if (garden.cradling) return HANDS;
       // v50: water is taken up at the still pool, in it or at its edge.
       const b = poolSide(0.5);
       return { at: over(b, 1.2), still: poolEdgeDist(me.x, me.z) < 0.9, act: () => go([b]) };
@@ -283,7 +275,6 @@ export function createLeading({ garden, character, camera, wings, stations, wayf
         const f = toFruit();
         return typeof f === 'string' ? f : { ...f, say: 'Eat some fruit' };
       }
-      if (handsFull()) return HANDS;
       const s = plantingSpot();
       if (!s) return LATER;
       // Come up to it facing the place, as he must to set the seed there.
@@ -315,14 +306,14 @@ export function createLeading({ garden, character, camera, wings, stations, wayf
   return {
     update, letGo, ready, look,
     // What the visitor has asked for and not yet had, or null (works.js, each
-    // frame): his hands are kept for it, and as it is asked for any water in
-    // them is let fall (v50), so that it never stands in the way.
+    // frame): as it is asked for, any water in his hands is let fall (v50),
+    // so that it never stands in the way.
     want(id) {
       if (id && id !== 'ground' && id !== wanted) garden.spill();
       wanted = id;
     },
     // Everything let go, for good (main.js, if the light ever fails).
-    putOut() { letGo(); wanted = null; handsWanted = false; },
+    putOut() { letGo(); wanted = null; },
     ids: Object.keys(LEADS),
     // What leads him to a thing now: the light's place and its tap, or (as
     // `not`) why there is none.
@@ -337,9 +328,6 @@ export function createLeading({ garden, character, camera, wings, stations, wayf
     far: l => (l.far !== undefined ? l.far : apart(l.at, me)),
     get sent() { return sent; },
     get busy() { return sent || calling > 0; },
-    // Whether he is to keep his hands free for what he was asked to do (a
-    // lamb at his feet would go up in his arms, and that be lost).
-    get handsWanted() { return handsWanted; },
     // Whether something other than water was asked for, and waits for him…
     get asked() { return !!wanted && wanted !== 'ground'; },
     // …and whether he is on his way to it just now: no water is taken up

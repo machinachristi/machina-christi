@@ -96,9 +96,10 @@ The guide has a few manners that took some care:
 
 - It never points at fruit anywhere near the forbidden tree. If the tree would
   stand in the way, it picks another.
-- While something you asked for is waiting, Adam's hands are kept free for it.
-  Otherwise a lamb at his feet would jump into his arms, and with his hands
-  full he could not ride the eagle you asked for.
+- What Adam is holding never stands in the way of what you asked for. He lets
+  water fall, and a lamb in his arms leaps down by itself. (Since January 2027
+  he picks the lamb up only when you tap it: see
+  [the flock](eden-flock.md).)
 - The light goes out the moment Adam does the thing, even one already gold.
   At first the doorman only noted *whether* each thing had ever been done, so
   a visitor who had watered the ground before could pour water again and
