@@ -146,8 +146,9 @@ Node.js, Azure Functions v4 programming model. Each file in
     `functions/src/data/` before tests, local runs and deploys. `celebration` is
     `null` on a plain weekday or a year without a file. `optional: true` marks an
     optional memorial, which doesn't change the day's colour.
-  - **Yearly upkeep:** before each new year, run `node scripts/fetch-calendar.mjs
-    <next year>` and commit the file. Changing `ordo/calendar-*.json` redeploys
+  - **Yearly upkeep:** keep the files a full year ahead (Heaven reads next
+    year's too): before 1 January 2028, run `node scripts/fetch-calendar.mjs
+    2029` and commit the file, and so on. Steps: `docs/explained/ordo-daily-page.md`. Changing `ordo/calendar-*.json` redeploys
     the API. If it's forgotten, the season and colour still work; only the feast
     names disappear.
   - The tests cross-check the season and week number against litcal's own labels

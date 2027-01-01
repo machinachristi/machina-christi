@@ -16,12 +16,27 @@
 // that reliably returns raw JSON and is what's used here.
 const API = 'https://litcal.johnromanodorazio.com/api/dev/calendar';
 
+// Late in 2026 /api/dev changed the English wording of many names ("Saint
+// Joseph Husband of…" became "Saint Joseph, Spouse of…"). The site matches
+// feasts to saints (ordo/saints.json), Gospels (lectionary-gospels.json) and
+// its tests by exact name, so the names must not drift from year to year.
+// /api/v5 still has the wording the site uses, so names are read from there,
+// matched by event_key. Everything else stays with /api/dev, which is right
+// where the two differ (v5 has the Sacred Heart in red, and leaves out
+// 30 November 2027). The Chrism Mass isn't in v5, so its name is kept here.
+const NAMES_API = 'https://litcal.johnromanodorazio.com/api/v5/calendar';
+const KEPT_NAMES = { 'The Chrism Mass': 'Chrism Mass' };
+
+async function fetchEvents(api, year) {
+  const res = await fetch(`${api}?year=${year}&locale=en`);
+  if (!res.ok) throw new Error(`litcal ${year}: HTTP ${res.status} from ${api}`);
+  return (await res.json()).litcal;
+}
+
 async function fetchYear(year) {
-  const url = `${API}?year=${year}&locale=en`;
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`litcal ${year}: HTTP ${res.status}`);
-  const data = await res.json();
-  return data.litcal;
+  const [events, named] = await Promise.all([fetchEvents(API, year), fetchEvents(NAMES_API, year)]);
+  const names = new Map(named.map(e => [e.event_key, e.name]));
+  return events.map(e => ({ ...e, name: names.get(e.event_key) ?? KEPT_NAMES[e.name] ?? e.name }));
 }
 
 // The celebration's liturgical colour: litcal lists the preferred one first

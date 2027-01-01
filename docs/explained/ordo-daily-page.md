@@ -101,8 +101,28 @@ reference still shows with a link to read it elsewhere.
 
 ## Adding a year
 
-1. `node scripts/fetch-calendar.mjs 2028` (the calendar, as before)
-2. `node scripts/build-gospel-table.mjs 2028`
+**Do it a year ahead.** Heaven, up the ladder from Eden, shows each saint's
+feast day. When a Sunday takes a saint's day this year, it looks in next
+year's calendar instead, like checking next year's diary when this year's page
+is already full. So in 2027 it already needs 2028 (AB#140), and by 1 January
+2028 it will need 2029.
+
+1. `node scripts/fetch-calendar.mjs 2029` (the calendar, as before)
+2. `node scripts/build-gospel-table.mjs 2029`
+3. Check Ash Wednesday, Easter, Pentecost and Advent against a printed
+   calendar, such as the US bishops' (usccb.org/resources/2028cal.pdf for 2028).
+   Some feasts differ on purpose: the site follows the general Roman calendar,
+   which keeps Corpus Christi on its Thursday, and the US keeps it on Sunday.
+4. Run `tests/heaven-saints.spec.js`. It names any saint left without a feast
+   day. Now and then that is simply true: 5 June, Saint Boniface's day, goes to
+   the Immaculate Heart of Mary in 2027 and to Mary, Mother of the Church in 2028.
+
+**Names must stay the same from year to year.** The site joins a feast to its
+saint by the exact name, the way a cloakroom joins a coat to its ticket. Late
+in 2026 the calendar service reworded many names ("Saint Mark the Evangelist"
+became "Saint Mark, Evangelist"), which would have left those saints with no
+match. The script now takes the facts from one address of the service and the
+names from another that still words them as the site does.
 
 If step 2 stops with an error naming a feast, add that feast's Gospel to
 `scripts/lectionary-gospels.json` and run it again.
