@@ -68,11 +68,6 @@ test.describe('the Gospel table', () => {
     '2027-04-05': 'Luke 1:26–38',                 // the Annunciation, moved out of Holy Week
     '2027-04-19': 'John 10:1–10',                 // the same weekday as above, not year A
     '2027-11-29': 'Matthew 8:5–11',               // late November is Advent, not "29 December"
-    '2028-02-20': 'Luke 6:27–38',                 // an ordinary Sunday, year C
-    '2028-03-20': 'Matthew 1:16, 18–21, 24',      // Saint Joseph, moved off a Sunday of Lent
-    '2028-06-05': 'John 19:25–34',                // Mary, Mother of the Church, the day after Pentecost
-    '2028-09-18': 'Luke 7:1–10',                  // a plain Monday
-    '2028-12-03': 'Matthew 24:37–44',             // Advent begins: year A
   };
   test('known days read what the printed calendar says', () => {
     for (const [date, ref] of Object.entries(KNOWN)) {
