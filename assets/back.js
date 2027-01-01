@@ -24,6 +24,8 @@
   const NAMES = {
     '/index': 'home',
     '/pray': 'prayers',
+    '/novenas': 'novenas',
+    '/novena': 'novena',
     '/ordo': 'ordo',
     '/build': 'build',
     '/workshop': 'workshop',

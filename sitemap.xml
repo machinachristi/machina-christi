@@ -64,6 +64,10 @@
     <loc>https://machinachristi.com/build.html</loc>
     <lastmod>2026-11-27</lastmod>
   </url>
+  <url>
+    <loc>https://machinachristi.com/novenas.html</loc>
+    <lastmod>2027-01-02</lastmod>
+  </url>
   <!-- Each prayer's own page: made by scripts/build-prayer-pages.mjs -->
   <url>
     <loc>https://machinachristi.com/pray/mass.html</loc>

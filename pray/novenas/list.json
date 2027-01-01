@@ -1,0 +1,20 @@
+{
+  "_about": "The novenas. To add one: an entry here, and its words in <id>.json beside this file. `feasts` are the days the feast is kept, year by year, as Ordo's calendar has them (a feast can move: 19 March 2028 is a Sunday of Lent, so St Joseph is kept on the 20th). `whose` is his, her or their. `symbol` is a line drawing on a 48 by 64 sheet.",
+  "novenas": [
+    {
+      "id": "st-joseph",
+      "name": "St Joseph",
+      "whose": "his",
+      "ordo": "Saint Joseph Husband of the Blessed Virgin Mary",
+      "feasts": ["2027-03-19", "2028-03-20", "2029-03-19", "2030-03-19", "2031-03-19", "2032-03-19", "2033-03-19", "2034-03-20", "2035-03-17", "2036-03-19"],
+      "symbol": [
+        "M24 62 V35",
+        "M24 35 C19.4 28.5 19 17 24 7 C29 17 28.6 28.5 24 35 Z",
+        "M24 35 C17.6 33.6 14.4 27.6 13.4 20.6 C12.8 16.2 10.2 13.2 5.6 13.4 C11 9.8 16.8 12.6 19.9 20",
+        "M24 35 C30.4 33.6 33.6 27.6 34.6 20.6 C35.2 16.2 37.8 13.2 42.4 13.4 C37 9.8 31.2 12.6 28.1 20",
+        "M24 52 C18 51.4 13.4 47.4 11.6 41 C17.6 41.4 22.2 45.4 24 52 Z",
+        "M24 58 C30 57.4 34.6 53.4 36.4 47 C30.4 47.4 25.8 51.4 24 58 Z"
+      ]
+    }
+  ]
+}

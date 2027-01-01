@@ -48,6 +48,8 @@ const PAGES = [
   '/ordo.html',
   '/pray.html',
   '/prayer.html',
+  '/novenas.html',
+  '/novena.html?to=st-joseph',
   '/pray/hail-mary.html',
   '/search.html',
   '/workshop.html',

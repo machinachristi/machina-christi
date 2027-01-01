@@ -152,7 +152,7 @@ test.describe('the Ordo card', () => {
     const held = new Promise(r => { release = r; });
     await page.route('**/pray/prayers.json', async route => { await held; return route.continue(); });
     await page.goto('/pray.html');
-    const ordo = page.locator('#rooms .card');
+    const ordo = page.locator('#rooms .card[href="/ordo.html"]');
     await expect(ordo).toHaveCount(1);
     await expect(ordo).toHaveAttribute('href', '/ordo.html');
     await expect(ordo.locator('h2')).toHaveText('Ordo');
