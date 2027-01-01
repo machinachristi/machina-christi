@@ -31,7 +31,7 @@
       "touches": ["swa"] },
     { "id": "speech", "tier": "hands", "name": "Speech synthesis", "status": "live",
       "what": "The voices built into your device.",
-      "here": "Reads the prayers on Pray aloud, in Thai and in English, and a Logos sound if its recording can't play.",
+      "here": "Reads the prayers on Pray aloud, in Thai and in English, each day of a novena, and a Logos sound if its recording can't play.",
       "touches": ["swa", "aispeech"] },
     { "id": "youtube", "tier": "hands", "name": "YouTube player", "status": "live",
       "what": "YouTube's video player, shown inside a page.",

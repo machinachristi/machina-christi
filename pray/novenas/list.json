@@ -1,0 +1,34 @@
+{
+  "_about": "The novenas. To add one: an entry here, and its words in <id>.json beside this file. `feasts` are the days the feast is kept, year by year, as Ordo's calendar has them (a feast can move: 19 March 2028 is a Sunday of Lent, so St Joseph is kept on the 20th). `ordo` is the saint's name in Ordo's calendar, when that calendar keeps the day. `whose` is his, her or their. `symbol` is a line drawing on a 48 by 64 sheet.",
+  "novenas": [
+    {
+      "id": "st-joseph",
+      "name": "St Joseph",
+      "whose": "his",
+      "ordo": "Saint Joseph Husband of the Blessed Virgin Mary",
+      "feasts": ["2027-03-19", "2028-03-20", "2029-03-19", "2030-03-19", "2031-03-19", "2032-03-19", "2033-03-19", "2034-03-20", "2035-03-17", "2036-03-19"],
+      "symbol": [
+        "M24 62 V35",
+        "M24 35 C19.4 28.5 19 17 24 7 C29 17 28.6 28.5 24 35 Z",
+        "M24 35 C17.6 33.6 14.4 27.6 13.4 20.6 C12.8 16.2 10.2 13.2 5.6 13.4 C11 9.8 16.8 12.6 19.9 20",
+        "M24 35 C30.4 33.6 33.6 27.6 34.6 20.6 C35.2 16.2 37.8 13.2 42.4 13.4 C37 9.8 31.2 12.6 28.1 20",
+        "M24 52 C18 51.4 13.4 47.4 11.6 41 C17.6 41.4 22.2 45.4 24 52 Z",
+        "M24 58 C30 57.4 34.6 53.4 36.4 47 C30.4 47.4 25.8 51.4 24 58 Z"
+      ]
+    },
+    {
+      "id": "st-carlo-acutis",
+      "name": "St Carlo Acutis",
+      "whose": "his",
+      "feasts": ["2027-10-12", "2028-10-12", "2029-10-12", "2030-10-12", "2031-10-12", "2032-10-12", "2033-10-12", "2034-10-12", "2035-10-12", "2036-10-12"],
+      "symbol": [
+        "M24 15 A7 7 0 1 1 24 29 A7 7 0 1 1 24 15 Z",
+        "M24 11 A11 11 0 1 1 24 33 A11 11 0 1 1 24 11 Z",
+        "M24 8 L24 2.5 M29.4 9.1 L30.5 6.3 M33.9 12.1 L37.8 8.2 M36.9 16.6 L39.7 15.5 M38 22 L43.5 22 M36.9 27.4 L39.7 28.5 M33.9 31.9 L37.8 35.8 M29.4 34.9 L30.5 37.7 M18.6 34.9 L17.5 37.7 M14.1 31.9 L10.2 35.8 M11.1 27.4 L8.3 28.5 M10 22 L4.5 22 M11.1 16.6 L8.3 15.5 M14.1 12.1 L10.2 8.2 M18.6 9.1 L17.5 6.3",
+        "M24 33 V52",
+        "M24 41.5 A2.6 2.6 0 1 1 24 46.7 A2.6 2.6 0 1 1 24 41.5 Z",
+        "M13 59 C14 54.5 19 52 24 52 C29 52 34 54.5 35 59 Z"
+      ]
+    }
+  ]
+}

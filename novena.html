@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYzlhMjI3IiBzdHJva2Utd2lkdGg9IjIuMSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTYgMjlWMTUiLz48cGF0aCBkPSJNMTYgMjBDMTAgMTggNy41IDE0IDYuNSA5Ii8+PHBhdGggZD0iTTE2IDIwYzYtMiA4LjUtNiA5LjUtMTEiLz48L2c+PGcgZmlsbD0iI2M5YTIyNyI+PGNpcmNsZSBjeD0iNi41IiBjeT0iNyIgcj0iMi4zIi8+PGNpcmNsZSBjeD0iMjUuNSIgY3k9IjciIHI9IjIuMyIvPjxjaXJjbGUgY3g9IjE2IiBjeT0iNC42IiByPSIyLjMiLz48L2c+PC9zdmc+" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0a08" />
+  <meta name="description" content="A novena: nine days of prayer with a saint, guided one step at a time, about five minutes a day." />
+  <!-- Link previews (Discord, iMessage, X, Facebook…) -->
+  <meta property="og:site_name" content="Machina Christi" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://machinachristi.com/novena.html" />
+  <meta property="og:title" content="Novena · Pray · Machina Christi" />
+  <meta property="og:description" content="A novena: nine days of prayer with a saint, guided one step at a time, about five minutes a day." />
+  <meta property="og:image" content="https://machinachristi.com/assets/share/machina-christi.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="The gold Machina Christi sprig above the words MACHINA CHRISTI." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <title>Novena · Pray · Machina Christi</title>
+  <style>
+    /* Colours, type and light: as on the Pray pages (prayer.html). */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg: #0b0a08; --gold: #c9a227; --gold-soft: #e8d5a3;
+      --marian: 138, 170, 222;
+      --lily: 238, 228, 204;
+      --serif: "Iowan Old Style", Palatino, "Palatino Linotype", "Book Antiqua", Georgia, serif;
+      --thai: Thonburi, "Noto Sans Thai Looped", "Noto Serif Thai", Tahoma, "Leelawadee UI", "Noto Sans Thai", sans-serif;
+      --bar: calc(84px + env(safe-area-inset-bottom));
+    }
+    html, body { min-height: 100dvh; }
+    body {
+      background: radial-gradient(120% 60% at 50% 0%, rgba(var(--marian), 0.13), transparent 60%), var(--bg);
+      background-attachment: fixed;
+      color: var(--gold-soft); font-family: var(--serif); line-height: 1.75;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body::before {
+      content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -1; opacity: 0.55;
+      background:
+        radial-gradient(1.5px 1.5px at 20% 30%, rgba(232,213,163,0.28), transparent),
+        radial-gradient(1px 1px at 75% 25%, rgba(232,213,163,0.2), transparent),
+        radial-gradient(1.5px 1.5px at 60% 70%, rgba(232,213,163,0.24), transparent),
+        radial-gradient(1px 1px at 35% 80%, rgba(232,213,163,0.16), transparent);
+    }
+    :lang(th) { font-family: var(--thai); }
+    [hidden] { display: none !important; }
+    button, input { font: inherit; color: inherit; }
+    .wrap { max-width: 620px; margin: 0 auto; padding: max(28px, env(safe-area-inset-top)) 24px max(40px, env(safe-area-inset-bottom)); }
+    .back { position: relative; display: inline-block; font-size: 14px; letter-spacing: 0.2em; color: rgba(232,213,163,0.62); text-decoration: none; background: none; border: 0; cursor: pointer; }
+    .back::before { content: ''; position: absolute; inset: -10px -12px; }
+
+    /* ── The gate: the front door's arch, with the saint's own sign in it ── */
+    .gate {
+      position: relative; width: min(46vw, 24dvh, 190px); aspect-ratio: 5 / 7; margin: 14px auto 0;
+      border: 1px solid rgba(222, 190, 112, 0.6);
+      border-radius: 50% 50% 14px 14px / 34% 34% 14px 14px;
+      background: rgba(201, 162, 39, 0.03); box-shadow: inset 0 0 34px rgba(0,0,0,0.45);
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+    }
+    .gate::before { content: ""; position: absolute; inset: 7px; border: 1px solid rgba(222,190,112,0.32); border-radius: 50% 50% 10px 10px / 34% 34% 10px 10px; }
+    .gate::after { content: ""; position: absolute; inset: 0; background: radial-gradient(95% 62% at 50% 100%, rgba(var(--lily), 0.3), transparent 78%), radial-gradient(90% 72% at 50% 50%, rgba(var(--lily), 0.16), transparent 100%); }
+    .symbol { fill: none; stroke: rgb(213, 180, 86); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 2px rgba(240,208,128,0.55)) drop-shadow(0 0 12px rgba(var(--lily), 0.6)); }
+    .gate .symbol { position: relative; z-index: 1; width: 50%; height: auto; margin-top: 10%; }
+
+    .notice { margin-top: 2em; font-style: italic; color: rgba(232,213,163,0.7); }
+    .notice a { color: inherit; }
+    .still { display: flex; flex-direction: column; justify-content: center; min-height: calc(100dvh - 150px); }
+    .still > * { flex: none; }
+    .still .lights, .still .ends { width: 100%; }
+    h1 { font-weight: normal; text-align: center; font-size: clamp(22px, 6vw, 30px); line-height: 1.35; letter-spacing: 0.18em; text-indent: 0.18em; text-transform: uppercase; color: var(--gold); margin-top: 16px; }
+    .under { text-align: center; font-style: italic; font-size: 17px; color: rgba(232,213,163,0.78); }
+
+    /* ── Nine lights on a thread, one for each day ── */
+    .lights { list-style: none; display: flex; position: relative; max-width: 400px; margin: 14px auto 0; }
+    .lights::before { content: ""; position: absolute; left: 5.5%; right: 5.5%; top: 22px; height: 1px; background: rgba(222,190,112,0.28); }
+    .lights li { flex: 1; }
+    .light { position: relative; display: block; width: 100%; height: 44px; background: none; border: 0; }
+    button.light { cursor: pointer; }
+    .light::before {
+      content: ""; position: absolute; left: 50%; top: 22px; width: 13px; height: 13px; transform: translate(-50%, -50%);
+      border-radius: 50%; border: 1.5px solid rgba(222,190,112,0.5); background: var(--bg);
+    }
+    .light.is-lit::before { border-color: rgb(236, 205, 128); background: radial-gradient(circle at 42% 38%, #fff6df, #e9c565 70%); box-shadow: 0 0 10px 1px rgba(236, 196, 96, 0.5); }
+    .light.is-today::before { width: 21px; height: 21px; border-color: #fff3d2; background: radial-gradient(circle at 46% 42%, #ffffff, #ffeebf 45%, #e7bd55 92%); box-shadow: 0 0 20px 5px rgba(246, 210, 120, 0.55); }
+    .ends { display: flex; justify-content: space-between; max-width: 400px; margin: -2px auto 0; font-size: 14px; color: rgba(232,213,163,0.66); }
+
+    /* ── Starting ── */
+    .chip { min-height: 44px; padding: 0 16px; font-size: 15px; color: rgba(232,213,163,0.72); background: none; border: 1px solid rgba(201,162,39,0.3); border-radius: 999px; cursor: pointer; }
+    .chip[aria-pressed="true"] { color: var(--gold-soft); border-color: rgba(var(--marian),0.75); background: rgba(var(--marian),0.12); }
+    .go {
+      display: flex; align-items: center; justify-content: center; width: 100%; max-width: 400px; min-height: 54px; margin: 18px auto 0; padding: 0 20px;
+      font-size: 17px; letter-spacing: 0.04em; color: #2a1a08; text-decoration: none; cursor: pointer;
+      background: #d9b04a linear-gradient(#f4dd9c, #d9b04a); border: 0; border-radius: 999px; box-shadow: 0 0 26px -6px rgba(232,196,104,0.55);
+    }
+    .quiet { display: block; margin: 12px auto 0; min-height: 44px; padding: 0 16px; font-size: 16px; font-style: italic; color: rgba(232,213,163,0.78); background: none; border: 0; cursor: pointer; text-decoration: underline; text-decoration-color: rgba(232,213,163,0.3); text-underline-offset: 5px; }
+    .hint { max-width: 400px; margin: 12px auto 0; text-align: center; font-size: 15px; line-height: 1.6; color: rgba(232,213,163,0.7); }
+
+    /* ── Praying: one thing at a time ── */
+    .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .top .place { font-size: 14px; letter-spacing: 0.12em; color: rgba(232,213,163,0.66); }
+    .thread { height: 2px; margin-top: 14px; border-radius: 2px; background: rgba(222,190,112,0.16); overflow: hidden; }
+    .thread i { display: block; height: 100%; background: linear-gradient(90deg, rgba(222,190,112,0.5), #f0d48a); transition: width 0.5s ease; }
+    .step { padding: 30px 0 calc(var(--bar) + 28px); animation: rise 0.5s ease both; }
+    @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    .step h2 { font-weight: normal; font-size: 15px; line-height: 1.6; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 14px; }
+    .step .title { font-size: 25px; line-height: 1.35; font-style: italic; color: var(--gold-soft); margin: -8px 0 14px; }
+    .text p { font-size: 19px; line-height: 1.68; color: rgba(238, 222, 184, 0.93); margin-bottom: 0.9em; }
+    .text.is-life p:first-child::first-letter { float: left; font-size: 58px; line-height: 0.86; padding: 5px 6px 0 0; color: var(--gold); }
+    .text .line { display: block; padding-left: 1.3em; text-indent: -1.3em; }
+    .text .gap { margin: -0.35em 0 0.5em; letter-spacing: 0.3em; color: rgba(232,213,163,0.5); }
+    .credit { font-size: 14px; color: rgba(232,213,163,0.6); margin-top: 1.4em; }
+    .credit a { color: inherit; text-underline-offset: 3px; }
+    .invoke { margin-top: 1.4em; font-size: 21px; font-style: italic; color: var(--gold-soft); }
+    .verse { list-style: none; }
+    .verse li { padding: 5px 0; }
+    .verse .en { display: block; font-size: 21px; line-height: 1.55; color: rgba(238, 222, 184, 0.95); }
+    .verse .th { display: block; font-size: 22px; line-height: 1.8; color: var(--gold-soft); }
+    .verse .rom { display: block; font-family: var(--serif); font-size: 16px; line-height: 1.5; color: rgba(var(--marian), 0.95); }
+    .with-thai .verse li { padding: 10px 0 12px; border-top: 1px solid rgba(201,162,39,0.12); }
+    .with-thai .verse li:first-child { border-top: 0; }
+    .with-thai .verse .en { font-size: 16px; font-style: italic; color: rgba(232,213,163,0.74); margin-top: 4px; }
+    body:not(.with-thai) .verse .th, body:not(.with-thai) .verse .rom { display: none; }
+    .titled { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .titled .chip { flex: none; margin-top: -9px; font-size: 16px; }
+
+    .pause { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: calc(100dvh - 84px); padding-top: 0; }
+    .pause .symbol { width: 84px; height: auto; animation: breathe 7s ease-in-out infinite; }
+    @keyframes breathe { 0%, 100% { opacity: 0.72; } 50% { opacity: 1; } }
+    .pause::before { content: ""; position: absolute; left: -24px; right: -24px; top: 44%; height: 460px; transform: translateY(-50%); background: radial-gradient(circle 230px, rgba(var(--lily), 0.17), transparent 94%); z-index: -1; }
+    .step.pause .title { text-transform: none; letter-spacing: normal; font-size: 27px; margin: 26px 0 6px; }
+    .pause p { font-size: 18px; line-height: 1.6; color: rgba(232,213,163,0.82); max-width: 17em; text-wrap: balance; }
+
+    .bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; padding: 12px 16px max(14px, env(safe-area-inset-bottom)); background: linear-gradient(to top, rgba(11,10,8,1) 72%, rgba(11,10,8,0.96)); border-top: 1px solid rgba(201,162,39,0.18); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+    .bar > div { max-width: 620px; margin: 0 auto; display: flex; gap: 12px; }
+    .listen { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 50px; padding: 0 12px; font-size: 16px; letter-spacing: 0.06em; color: var(--gold-soft); background: rgba(201,162,39,0.06); border: 1px solid rgba(201,162,39,0.45); border-radius: 999px; cursor: pointer; }
+    .listen svg { width: 12px; height: 12px; fill: currentColor; }
+    .listen .i-stop, .listen.is-playing .i-play { display: none; }
+    .listen.is-playing .i-stop { display: inline; }
+    .listen.is-playing { border-color: rgba(var(--marian), 0.85); background: rgba(var(--marian), 0.14); }
+    .bar .go { flex: 1.35; width: auto; margin: 0; min-height: 50px; }
+
+    .step h2:focus, .step .title:focus, h1:focus { outline: none; }
+    .back:focus-visible, .quiet:focus-visible, .chip:focus-visible, .go:focus-visible, .listen:focus-visible, .light:focus-visible { outline: 1px solid rgba(var(--marian), 0.9); outline-offset: 3px; border-radius: 999px; }
+    @media (prefers-reduced-motion: reduce) { .step, .pause .symbol { animation: none; } }
+  </style>
+  <script src="/assets/telemetry.js" async></script>
+  <script src="/assets/season.js?v=2" defer></script>
+  <script src="/assets/back.js?v=2" defer></script>
+</head>
+<body>
+  <div class="wrap">
+    <a class="back" id="back" href="/novenas.html" data-back>&lsaquo; novenas</a>
+    <div id="page"><p class="notice">Loading&hellip;</p></div>
+  </div>
+
+  <div class="bar" id="bar" hidden><div>
+    <button type="button" class="listen" id="listen"><svg viewBox="0 0 12 12" aria-hidden="true"><path class="i-play" d="M2.5 1.2 L10.8 6 L2.5 10.8 Z" /><rect class="i-stop" x="1.8" y="1.8" width="8.4" height="8.4" rx="1.2" /></svg><span>Listen</span></button>
+    <button type="button" class="go" id="next">Continue</button>
+  </div></div>
+
+  <script src="/assets/novenas.js?v=2"></script>
+  <script>
+    // One novena, prayed one step at a time.
+    //   novena.html?to=st-joseph                    → where you are in it, or its first page
+    //   novena.html?to=st-joseph&from=2027-03-10    → the day it is, counted from that start
+    //   …&day=2  another of its days     …&step=3  the step you had reached
+    //
+    // The day you began is remembered by your own browser (assets/novenas.js)
+    // and never sent anywhere.
+    (async () => {
+      'use strict';
+
+      const N = window.mcNovenas;
+      const { esc, WORD, today, plus, iso, parse, apart, short } = N;
+      const $ = id => document.getElementById(id);
+      const page = $('page'), bar = $('bar'), back = $('back'), listen = $('listen'), onward = $('next');
+      const q = new URLSearchParams(location.search);
+
+      if (!q.get('to')) { location.replace('/novenas.html'); return; }
+
+      let novena, words, common;
+      try {
+        novena = (await N.list()).find(n => n.id === q.get('to'));
+        if (!novena) {
+          page.innerHTML = '<p class="notice">That novena isn&rsquo;t here. <a href="/novenas.html">See the novenas</a>.</p>';
+          return;
+        }
+        [words, common] = await Promise.all([
+          N.words(novena.id),
+          N.prayers('sign-of-the-cross', 'our-father', 'hail-mary', 'glory-be'),
+        ]);
+      } catch (_) {
+        page.innerHTML = '<p class="notice">The novena couldn&rsquo;t be loaded just now &mdash; please try again in a moment.</p>';
+        return;
+      }
+      const [cross, father, mary, glory] = common;
+      document.title = `Novena to ${novena.name} · Pray · Machina Christi`;
+
+      // This page's own address for a given start (and day, and step).
+      const address = (from, more = {}) => {
+        const p = new URLSearchParams({ to: novena.id, from: iso(from) });
+        for (const [k, v] of Object.entries(more)) if (v) p.set(k, v);
+        return `${location.pathname}?${p}`;
+      };
+      // Changing the address in place adds no step to the way back (AB#176).
+      const settle = url => { try { history.replaceState(history.state, '', url); } catch (_) { /* fine */ } };
+
+      /* ── Pieces ── */
+      const symbol = N.symbol(novena);
+      const gate = `<div class="gate">${symbol}</div>`;
+      // Nine lights, one a day. `lit` of them burn; `open` of them can be tapped.
+      const lights = (lit, current = 0, open = 0) => `<ol class="lights" aria-label="${lit} of nine days">${Array.from({ length: 9 }, (_, i) => {
+        const n = i + 1;
+        const c = `light${n === current ? ' is-lit is-today' : n <= lit ? ' is-lit' : ''}`;
+        return `<li>${n <= open && n !== current ? `<button type="button" class="${c}" data-day="${n}" aria-label="Day ${WORD[n]}"></button>` : `<span class="${c}"></span>`}</li>`;
+      }).join('')}</ol>`;
+      const ends = from => `<p class="ends"><span>${short(from)}</span><span>${short(plus(from, 8))}</span></p>`;
+      // _Words between underscores_ are italic in the book.
+      const para = s => `<p>${esc(s).replace(/_([^_]+)_/g, '<em>$1</em>').split('\n').map((l, i, all) => (all.length > 1 ? `<span class="line">${l}</span>` : l)).join('\n')}</p>`;
+      const text = ps => `<div class="text">${ps.map(para).join('')}</div>`;
+      // "from" a book, word for word; "told from" accounts, when a life is told afresh.
+      const credit = ({ told, sources = [] }) => (sources.length ? `<p class="credit">${told ? 'told from' : 'from'} ${sources.map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>`).join(', ')}</p>` : '');
+
+      /* ── Starting ── */
+      function start() {
+        settle(`${location.pathname}?to=${encodeURIComponent(novena.id)}`);
+        q.delete('day');
+        q.delete('step');
+        back.hidden = false;
+        bar.hidden = true;
+        const coming = N.next(novena);                            // the nine days before the feast, or null
+        const now = coming ? coming.day : 0;                      // which of them today is; 0, none
+        const hint = now ? `${novena.whose} feast is ${short(coming.feast)}` : coming ? `for ${novena.whose} feast, begin on ${short(coming.from)}` : '';
+        page.innerHTML = `<div class="still">${gate}
+          <h1>${esc(novena.name)}</h1><p class="under">nine days of prayer, five minutes a day</p>
+          ${lights(now)}
+          <button type="button" class="go" data-from="${iso(now ? coming.from : today())}">${now > 1 ? `Join at day ${WORD[now]}` : 'Begin today'}</button>
+          ${now > 1 ? `<button type="button" class="quiet" data-from="${iso(today())}">or begin at day one</button>` : ''}
+          ${hint ? `<p class="hint">${esc(hint)}</p>` : ''}</div>`;
+        page.onclick = e => {
+          const b = e.target.closest('[data-from]');
+          if (!b) return;
+          const from = parse(b.dataset.from);
+          N.remember(novena.id, from);
+          pray(from);
+        };
+      }
+
+      /* ── Reading aloud, in the device's own voice ── */
+      const synth = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window ? window.speechSynthesis : null;
+      let reading = false, run = 0, queued = [];
+      // Natural voices first; the novelty ones some systems list, never.
+      const PREFERRED = /Samantha|Alex|Daniel|Karen|Moira|Tessa|Ava|Allison|Susan|Google US English|Google UK English|Microsoft (Aria|Jenny|Guy|Zira|David)/i;
+      const voice = () => {
+        const pool = synth.getVoices().filter(v => /^en/i.test(v.lang || '') && PREFERRED.test(v.name));
+        return pool.find(v => /^en.US/i.test(v.lang)) || pool[0] || null;
+      };
+      const hush = () => { run++; queued = []; if (synth) synth.cancel(); };
+      // Sentence by sentence: some browsers stop a long reading part-way.
+      function say(what, then) {
+        hush();
+        const mine = run;
+        const v = voice();
+        const parts = what.replace(/_/g, '').replace(/\bSt\. /g, 'Saint ').replace(/([.!?][”’]?)\s+/g, '$1\n').split('\n').filter(Boolean);
+        parts.forEach((s, i) => {
+          const u = new SpeechSynthesisUtterance(s);
+          u.lang = 'en-US';
+          if (v) u.voice = v;
+          u.rate = 0.92;
+          u.onend = () => { if (mine === run && i === parts.length - 1) then(); };
+          u.onerror = () => { if (mine === run) { reading = false; hush(); paintListen(); } };
+          queued.push(u);                                         // held, or a phone may forget to tell us it ended
+          synth.speak(u);
+        });
+      }
+      function paintListen() {
+        listen.classList.toggle('is-playing', reading);
+        listen.querySelector('span').textContent = reading ? 'Stop' : 'Listen';
+      }
+
+      /* ── One day ── */
+      function steps(n) {
+        const d = words.days[n - 1];
+        const plain = p => ({
+          say: p.lines.map(l => l.en).join(' '),
+          html: `<div class="titled"><h2>${esc(p.title)}</h2><button type="button" class="chip" data-thai lang="th" aria-label="Show the Thai">ไทย</button></div>
+            <ol class="verse">${p.lines.map(l => `<li><span class="th" lang="th">${esc(l.th)}</span><span class="rom" lang="th-Latn">${esc(l.rom)}</span><span class="en">${esc(l.en)}</span></li>`).join('')}</ol>`,
+        });
+        // A prayer of this novena's own.
+        const own = p => ({ say: p.text.join(' '), html: `<h2>${esc(p.heading)}</h2>${text(p.text)}${credit(p)}` });
+        return [
+          plain(cross),
+          // Where a book is cut, an ellipsis says so; a life told afresh has no cuts.
+          { say: d.text.join(' '), html: `<h2>${esc(words.life.heading)}</h2><p class="title">${esc(d.title)}</p><div class="text is-life">${d.text.map(para).join(words.life.told ? '' : '<p class="gap">…</p>')}</div>${credit({ ...words.life, sources: [...words.life.sources, ...(d.sources || [])] })}` },
+          ...words.before.map(own),
+          { pause: true, html: `${symbol}<h2 class="title">your intention</h2><p>In silence, name what you are asking for.</p>` },
+          ...words.after.map(own),
+          plain(father), plain(mary),
+          words.invocation
+            ? { say: `${glory.lines.map(l => l.en).join(' ')} ${words.invocation}`, html: `${plain(glory).html}<p class="invoke">${esc(words.invocation)}</p>` }
+            : plain(glory),
+        ];
+      }
+
+      function pray(from) {
+        const reached = Math.min(9, apart(from, today()) + 1);    // the day it is, or the ninth once they are over
+        const asked = Number(q.get('day'));
+        const n = Number.isInteger(asked) && asked >= 1 && asked <= reached ? asked : reached;
+        const other = n !== reached;                              // not today's, so the address must say which
+        const all = steps(n);
+        const keep = step => settle(address(from, { day: other ? n : 0, step }));
+        let at = -1;
+
+        function show(i) {
+          hush();
+          at = i;
+          window.scrollTo(0, 0);
+          const praying = i >= 0 && i < all.length;
+          if (praying) N.remember(novena.id, from);
+          back.hidden = praying;
+          bar.hidden = !praying;
+          keep(praying ? i + 1 : 0);
+          if (i < 0) dayPage(); else if (praying) stepPage(all[i]); else donePage();
+        }
+
+        function dayPage() {
+          reading = false;
+          page.innerHTML = `<div class="still">${gate}<h1 tabindex="-1">Day ${WORD[n]}</h1><p class="under">${esc(words.days[n - 1].title)}</p>${lights(reached, n, reached)}
+            <button type="button" class="go" id="begin">Begin</button>${synth ? '<button type="button" class="quiet" id="aloud">listen to it instead</button>' : ''}${reached > 1 && !other ? '<button type="button" class="quiet" id="again">start again</button>' : ''}</div>`;
+          $('begin').onclick = () => show(0);
+          if (synth) $('aloud').onclick = () => { reading = true; show(0); };
+          if ($('again')) $('again').onclick = start;              // your place is kept until you begin anew
+        }
+
+        function stepPage(s) {
+          page.innerHTML = `<div class="top"><button type="button" class="back" id="prev">‹ back</button><span class="place">${esc(novena.name)} · day ${WORD[n]}</span></div>
+            <div class="thread" role="img" aria-label="Step ${at + 1} of ${all.length}"><i style="width:${(at + 1) / all.length * 100}%"></i></div>
+            <section class="step${s.pause ? ' pause' : ''}">${s.html}</section>`;
+          $('prev').onclick = () => show(at - 1);
+          const thai = page.querySelector('[data-thai]');
+          if (thai) thai.setAttribute('aria-pressed', document.body.classList.contains('with-thai'));
+          const h = page.querySelector('h2');                     // a screen reader starts at the new step
+          h.tabIndex = -1;
+          h.focus({ preventScroll: true });
+          listen.hidden = !!s.pause || !synth;
+          onward.textContent = at === all.length - 1 ? 'Amen' : 'Continue';
+          paintListen();
+          if (reading && s.say) read(s);
+        }
+        const read = s => say(s.say, () => show(at + 1));
+
+        function donePage() {
+          reading = false;
+          const last = n === 9, missed = n < reached;
+          const eve = last && novena.feasts.includes(iso(plus(from, 9)));
+          if (last) N.forget(novena.id);                          // the next time begins afresh
+          const title = last ? 'Nine days prayed' : missed ? `Day ${WORD[n]} prayed` : 'Until tomorrow';
+          const under = eve ? `${novena.whose} feast is ${short(plus(from, 9))}` : `day ${WORD[n]} of nine`;
+          page.innerHTML = `<div class="still">${gate}<h1 tabindex="-1">${title}</h1><p class="under">${esc(under)}</p>${lights(reached, 0, last ? 0 : reached)}${ends(from)}
+            ${missed ? `<button type="button" class="go" data-day="${n + 1}">Day ${WORD[n + 1]}</button>` : ''}</div>`;
+          page.querySelector('h1').focus({ preventScroll: true });
+        }
+
+        onward.onclick = () => show(at + 1);
+        listen.onclick = () => { reading = !reading; paintListen(); if (reading) read(all[at]); else hush(); };
+        page.onclick = e => {
+          const thai = e.target.closest('[data-thai]');
+          if (thai) thai.setAttribute('aria-pressed', document.body.classList.toggle('with-thai'));
+          const d = e.target.closest('[data-day]');
+          if (d) location.replace(address(from, { day: Number(d.dataset.day) === reached ? 0 : d.dataset.day }));
+        };
+        const step = Number(q.get('step'));
+        show(Number.isInteger(step) && step >= 1 && step <= all.length ? step - 1 : -1);
+      }
+
+      // Leaving the page must silence it.
+      addEventListener('pagehide', () => { reading = false; hush(); paintListen(); });
+
+      // A page left open overnight wakes up on the new day, unless you're mid-prayer.
+      const opened = iso(today());
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden || !bar.hidden || iso(today()) === opened) return;
+        const now = new URLSearchParams(location.search);       // the same novena, on whichever day it is now
+        now.delete('day');
+        now.delete('step');
+        location.replace(`${location.pathname}?${now}`);
+      });
+
+      const asked = parse(q.get('from'));
+      const from = asked && asked <= today() ? asked : N.started(novena.id);
+      if (from) pray(from); else start();
+    })();
+  </script>
+</body>
+</html>
