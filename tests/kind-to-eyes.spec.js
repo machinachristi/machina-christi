@@ -62,7 +62,7 @@ const READING = [
   '/about-pray.html', '/about-logos.html', '/about-workshop.html',
   '/ordo.html?date=2026-11-19', '/pray.html', '/pray/our-father.html', '/search.html',
   '/build.html', '/novenas.html', '/novena.html?to=st-joseph', '/novena.html?to=st-joseph&from=2027-03-10&day=2&step=2',
-  '/novena.html?to=st-joseph&from=2027-03-10&step=4',
+  '/novena.html?to=st-joseph&from=2027-03-10&step=4', '/novena.html?to=st-carlo-acutis', '/novena.html?to=st-carlo-acutis&from=2027-01-02&day=1&step=6',
 ];
 // Choir practice keeps the same two promises in tests/choir.spec.js, in both
 // dark and light mode (it follows the phone's setting) and over its cards.

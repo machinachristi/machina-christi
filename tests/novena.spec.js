@@ -10,24 +10,20 @@ const ROOT = path.join(__dirname, '..');
 const read = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
 const { novenas } = read('pray/novenas/list.json');
 const JOSEPH = read('pray/novenas/st-joseph.json');
+const CARLO = read('pray/novenas/st-carlo-acutis.json');
 const NINE = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
 
 // Far from London on purpose: a day is the visitor's own day.
 test.use({ timezoneId: 'Asia/Bangkok' });
 
-async function open(page, when, query = '') {
+async function open(page, when, query = '', who = 'st-joseph') {
   await page.clock.setFixedTime(new Date(`${when}:00+07:00`));
-  await page.goto(`/novena.html?to=st-joseph${query}`);
+  await page.goto(`/novena.html?to=${who}${query}`);
   await expect(page.locator('h1, h2').first()).toBeVisible();
 }
 const plain = s => s.replace(/_/g, '');
 
-// What the calendar button hands over: the file, unfolded into lines.
-async function calendarFile(page) {
-  const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#add').click()]);
-  expect(download.suggestedFilename()).toBe('novena-st-joseph.ics');
-  return fs.readFileSync(await download.path(), 'utf8').split('\r\n');
-}
+const kept = (page, who = 'st-joseph') => page.evaluate(k => localStorage.getItem(k), `novena.${who}`);
 
 test.describe('the words', () => {
   for (const n of novenas) {
@@ -41,16 +37,28 @@ test.describe('the words', () => {
         expect(d.title).toBeTruthy();
         expect(d.text.join(' ').length).toBeGreaterThan(200);
       }
-      expect(w.prayer.before.length).toBeGreaterThan(0);
-      expect(w.prayer.after.length).toBeGreaterThan(0);
-      for (const s of [w.life.source, w.prayer.source]) {
+      for (const half of [w.before, w.after]) {
+        expect(half.length).toBeGreaterThan(0);
+        for (const p of half) { expect(p.heading).toBeTruthy(); expect(p.text.join(' ').length).toBeGreaterThan(40); }
+      }
+      // The life and the prayers each say where they come from.
+      expect(w.life.sources.length).toBeGreaterThan(0);
+      const named = [...w.before, ...w.after].filter(p => p.sources);
+      expect(named.length).toBeGreaterThan(0);
+      for (const s of [w.life, ...named, ...w.days].flatMap(x => x.sources || [])) {
         expect(s.name).toBeTruthy();
         expect(s.url).toMatch(/^https:\/\//);
       }
     });
 
-    test(`${n.name}: the feast is on the day Ordo keeps it`, () => {
-      expect([...n.feasts].sort()).toEqual(n.feasts);
+    test(`${n.name}: the feasts are real days, in order`, () => {
+      expect(n.feasts.length).toBeGreaterThan(0);
+      expect([...new Set(n.feasts)].sort()).toEqual(n.feasts);
+      for (const f of n.feasts) expect(new Date(`${f}T12:00:00Z`).toISOString().slice(0, 10)).toBe(f);
+    });
+
+    // A saint whose day isn't in Ordo's calendar yet has no `ordo` name.
+    if (n.ordo) test(`${n.name}: the feast is on the day Ordo keeps it`, () => {
       const years = fs.readdirSync(path.join(ROOT, 'ordo')).map(f => (/^calendar-(\d{4})\.json$/.exec(f) || [])[1]).filter(Boolean);
       let checked = 0;
       for (const y of years) {
@@ -91,66 +99,98 @@ test.describe('the list', () => {
     await page.route('**/pray/novenas/list.json', r => r.fulfill({ json: { novenas: [ended, other, novenas[0]] } }));
     await page.goto('/novenas.html');
     await expect(page.locator('.card h2')).toHaveText(['St Joseph', 'Later', 'Ended']);
-    await expect(page.locator('.card').first()).toContainText('today is day three');
+    await expect(page.locator('.card').first()).toContainText('now, until Thu 18 Mar');
+  });
+
+  test('the one you are praying stands first, and says your day', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2027-01-04T20:00:00+07:00'));
+    await page.addInitScript(() => localStorage.setItem('novena.st-carlo-acutis', '2027-01-02'));
+    await page.goto('/novenas.html');
+    await expect(page.locator('.card').first()).toContainText('St Carlo Acutis');
+    await expect(page.locator('.card').first()).toContainText('you are on day three');
+    await expect(page.locator('.card').nth(1)).toContainText('10 – 18 March');
   });
 });
 
-test.describe('starting', () => {
-  test('before the feast: a daily reminder, nine times, that opens the right day', async ({ page }) => {
+test.describe('starting, and coming back', () => {
+  test('begin today, and the site knows your day when you return', async ({ page }) => {
     await open(page, '2027-01-02T20:00');
-    await expect(page.locator('.ends')).toHaveText('Wed 10 MarThu 18 Mar');
-    await page.locator('#time').fill('07:30');
-    const file = await calendarFile(page);
-    expect(file).toContain('DTSTART:20270310T073000');
-    expect(file).toContain('DTEND:20270310T073500');
-    expect(file).toContain('RRULE:FREQ=DAILY;COUNT=9');
-    expect(file).toContain('TRIGGER:PT0S');
-    const link = file.find(l => l.startsWith('URL:')).slice(4);
-    expect(link).toMatch(/\/novena\.html\?to=st-joseph&from=2027-03-10$/);
-    await expect(page.locator('#hint')).toBeVisible();
-
-    await page.clock.setFixedTime(new Date('2027-03-14T07:30:00+07:00'));
-    await page.goto(link);
-    await expect(page.locator('h1')).toHaveText('Day five');
-  });
-
-  test('today: nine days from today', async ({ page }) => {
-    await open(page, '2027-06-28T20:00');
-    await expect(page.locator('.ends')).toHaveText('Sat 11 Mar 2028Sun 19 Mar 2028');
-    await page.locator('[data-start="today"]').click();
-    await expect(page.locator('.ends')).toHaveText('Mon 28 JunTue 6 Jul');
-    const file = await calendarFile(page);
-    expect(file).toContain('DTSTART:20270628T200000');
-    expect(file).toContain('RRULE:FREQ=DAILY;COUNT=9');
-    await page.locator('#open').click();
+    await expect(page.locator('.hint')).toHaveText('for his feast, begin on Wed 10 Mar');
+    await page.locator('#page .go').click();
     await expect(page.locator('h1')).toHaveText('Day one');
+    expect(await kept(page)).toBe('2027-01-02');
+    for (const [d, n] of [['03', 'two'], ['06', 'five'], ['10', 'nine'], ['15', 'nine']]) {   // five days' grace after the ninth
+      await open(page, `2027-01-${d}T07:00`);
+      await expect(page.locator('h1')).toHaveText(`Day ${n}`);
+    }
+    await open(page, '2027-01-16T07:00');                     // long over: the first page again
+    await expect(page.locator('h1')).toHaveText('St Joseph');
   });
 
-  test('arriving part-way, you can join: reminders for the days left', async ({ page }) => {
+  test('two novenas at once each keep their own day', async ({ page }) => {
+    await open(page, '2027-01-02T20:00');
+    await page.locator('#page .go').click();
+    await open(page, '2027-01-04T20:00', '', 'st-carlo-acutis');
+    await page.locator('#page .go').click();
+    await open(page, '2027-01-05T20:00');
+    await expect(page.locator('h1')).toHaveText('Day four');
+    await open(page, '2027-01-05T20:00', '', 'st-carlo-acutis');
+    await expect(page.locator('h1')).toHaveText('Day two');
+  });
+
+  test('in the days before the feast you can join, or begin at day one', async ({ page }) => {
     await open(page, '2027-03-12T09:00');
     await expect(page.locator('.light.is-lit')).toHaveCount(3);
-    const file = await calendarFile(page);
-    expect(file).toContain('DTSTART:20270312T200000');
-    expect(file).toContain('RRULE:FREQ=DAILY;COUNT=7');
-    expect(file.find(l => l.startsWith('URL:'))).toContain('from=2027-03-10');
-    await expect(page.locator('#open')).toHaveText('join at day three');
-    await page.locator('#open').click();
+    await expect(page.locator('.hint')).toHaveText('his feast is Fri 19 Mar');
+    await expect(page.locator('#page .go')).toHaveText('Join at day three');
+    await page.locator('#page .go').click();
     await expect(page.locator('h1')).toHaveText('Day three');
+    expect(await kept(page)).toBe('2027-03-10');
+    await page.evaluate(() => localStorage.clear());
+    await open(page, '2027-03-12T09:00');
+    await page.locator('.quiet[data-from]').click();
+    await expect(page.locator('h1')).toHaveText('Day one');
+    expect(await kept(page)).toBe('2027-03-12');
   });
 
-  test.describe('on Android', () => {
-    test.use({ userAgent: 'Mozilla/5.0 (Linux; Android 16; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Mobile Safari/537.36' });
-    test('the same entry goes to Google Calendar', async ({ page, context }) => {
-      await context.route('https://calendar.google.com/**', r => r.fulfill({ contentType: 'text/html', body: 'calendar' }));
-      await open(page, '2027-01-02T20:00');
-      const [tab] = await Promise.all([context.waitForEvent('page'), page.locator('#add').click()]);
-      const q = new URL(tab.url()).searchParams;
-      expect(q.get('action')).toBe('TEMPLATE');
-      expect(q.get('text')).toBe('Novena to St Joseph');
-      expect(q.get('dates')).toBe('20270310T200000/20270310T200500');
-      expect(q.get('recur')).toBe('RRULE:FREQ=DAILY;COUNT=9');
-      expect(q.get('details')).toMatch(/novena\.html\?to=st-joseph&from=2027-03-10$/);
-    });
+  test('"start again" loses nothing until you do begin again', async ({ page }) => {
+    await page.addInitScript(() => { if (!localStorage.length) localStorage.setItem('novena.st-joseph', '2027-01-02'); });
+    await open(page, '2027-01-05T20:00', '&from=2027-01-02&day=2&step=3');
+    await open(page, '2027-01-05T20:00');
+    await page.locator('#again').click();
+    await expect(page.locator('h1')).toHaveText('St Joseph');
+    await page.reload();                                      // a stray tap: still on day four
+    await expect(page.locator('h1')).toHaveText('Day four');
+    await page.locator('#again').click();
+    await page.locator('#page .go').click();
+    await expect(page.locator('h1')).toHaveText('Day one');
+    expect(await kept(page)).toBe('2027-01-05');
+  });
+
+  test('once the ninth day is prayed, the next time begins afresh', async ({ page }) => {
+    await page.addInitScript(() => { if (!sessionStorage.length) { sessionStorage.setItem('set', 1); localStorage.setItem('novena.st-joseph', '2027-01-02'); } });
+    await open(page, '2027-01-10T20:00', '&from=2027-01-02&step=8');
+    await page.locator('#next').click();
+    await expect(page.locator('h1')).toHaveText('Nine days prayed');
+    expect(await kept(page)).toBe(null);
+    await open(page, '2027-01-10T20:05');
+    await expect(page.locator('h1')).toHaveText('St Joseph');
+  });
+
+  test('with storage switched off it still works, and the address counts the days', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.addInitScript(() => Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } }));
+    await open(page, '2027-01-02T20:00');
+    await page.locator('#page .go').click();
+    await expect(page.locator('h1')).toHaveText('Day one');
+    expect(page.url()).toContain('from=2027-01-02');
+    await page.clock.setFixedTime(new Date('2027-01-03T20:00:00+07:00'));
+    await page.reload();
+    await expect(page.locator('h1')).toHaveText('Day two');
+    await page.goto('/novenas.html');
+    await expect(page.locator('.card')).toHaveCount(novenas.length);
+    expect(errors.filter(e => !/blocked/.test(e))).toEqual([]);
   });
 });
 
@@ -177,6 +217,26 @@ test.describe('praying', () => {
     await expect(page.locator('#bar')).toBeHidden();
     expect(await page.evaluate(() => history.length)).toBe(before);
     expect(errors).toEqual([]);
+  });
+
+  test('St Carlo: his own prayers, and no cuts marked in a life told whole', async ({ page }) => {
+    await open(page, '2027-01-04T20:00', '&from=2027-01-02', 'st-carlo-acutis');
+    await expect(page.locator('.under')).toHaveText(CARLO.days[2].title);
+    await page.locator('#begin').click();
+    const seen = [];
+    for (let i = 0; i < 9; i++) {
+      seen.push(await page.locator('.step h2').textContent());
+      if (i === 1) {
+        for (const p of CARLO.days[2].text) await expect(page.locator('.is-life')).toContainText(p);
+        await expect(page.locator('.gap')).toHaveCount(0);
+        await expect(page.locator('.credit')).toContainText('told from');
+        await expect(page.locator('.credit a')).toHaveCount(CARLO.life.sources.length);
+      }
+      if (i === 8) await expect(page.locator('.invoke')).toHaveText('Saint Carlo Acutis, pray for us.');
+      await page.locator('#next').click();
+    }
+    expect(seen).toEqual(['The Sign of the Cross', 'His life', 'A visit to Jesus', 'your intention', 'A spiritual communion', 'Soul of Christ', 'The Our Father', 'The Hail Mary', 'Glory Be']);
+    await expect(page.locator('h1')).toHaveText('Until tomorrow');
   });
 
   test('every day opens on its own reading, at midnight and a minute before it', async ({ page }) => {
@@ -279,11 +339,11 @@ test.describe('praying', () => {
 for (const size of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { width: 320, height: 568 }]) {
   test.describe(`on a ${size.width}×${size.height} phone`, () => {
     test.use({ viewport: size });
-    test('nothing runs off the side, and no words are tiny', async ({ page }) => {
+    for (const n of novenas) test(`${n.name}: nothing runs off the side, and no words are tiny`, async ({ page }) => {
       await page.goto('/novenas.html');
       await expect(page.locator('.card').first()).toBeVisible();
-      for (const q of ['', '&from=2027-03-10', ...[1, 2, 3, 4, 5, 6, 7, 8].map(s => `&from=2027-03-10&step=${s}`)]) {
-        await open(page, '2027-03-12T20:00', q);
+      for (const q of ['', '&from=2027-03-10', ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map(s => `&from=2027-03-10&step=${s}`)]) {
+        await open(page, '2027-03-12T20:00', q, n.id);
         const bad = await page.evaluate(() => [...document.querySelectorAll('body *')].filter(el => {
           if (!el.getClientRects().length || ![...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) return false;
           const r = el.getBoundingClientRect();

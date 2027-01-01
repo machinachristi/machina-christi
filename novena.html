@@ -6,13 +6,13 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0b0a08" />
-  <meta name="description" content="A novena: nine days of prayer with a saint, guided one step at a time, with a daily reminder in your own calendar." />
+  <meta name="description" content="A novena: nine days of prayer with a saint, guided one step at a time, about five minutes a day." />
   <!-- Link previews (Discord, iMessage, X, Facebook…) -->
   <meta property="og:site_name" content="Machina Christi" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://machinachristi.com/novena.html" />
   <meta property="og:title" content="Novena · Pray · Machina Christi" />
-  <meta property="og:description" content="A novena: nine days of prayer with a saint, guided one step at a time, with a daily reminder in your own calendar." />
+  <meta property="og:description" content="A novena: nine days of prayer with a saint, guided one step at a time, about five minutes a day." />
   <meta property="og:image" content="https://machinachristi.com/assets/share/machina-christi.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -88,11 +88,8 @@
     .ends { display: flex; justify-content: space-between; max-width: 400px; margin: -2px auto 0; font-size: 14px; color: rgba(232,213,163,0.66); }
 
     /* ── Starting ── */
-    .choice { display: flex; gap: 10px; justify-content: center; margin-top: 20px; flex-wrap: wrap; }
     .chip { min-height: 44px; padding: 0 16px; font-size: 15px; color: rgba(232,213,163,0.72); background: none; border: 1px solid rgba(201,162,39,0.3); border-radius: 999px; cursor: pointer; }
     .chip[aria-pressed="true"] { color: var(--gold-soft); border-color: rgba(var(--marian),0.75); background: rgba(var(--marian),0.12); }
-    .when { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 18px; font-size: 17px; color: rgba(232,213,163,0.85); }
-    .when input { min-height: 44px; min-width: 104px; padding: 0 14px; font-size: 18px; text-align: center; background: rgba(201,162,39,0.06); border: 1px solid rgba(201,162,39,0.45); border-radius: 12px; color: var(--gold-soft); color-scheme: dark; -webkit-appearance: none; appearance: none; }
     .go {
       display: flex; align-items: center; justify-content: center; width: 100%; max-width: 400px; min-height: 54px; margin: 18px auto 0; padding: 0 20px;
       font-size: 17px; letter-spacing: 0.04em; color: #2a1a08; text-decoration: none; cursor: pointer;
@@ -112,9 +109,11 @@
     .step .title { font-size: 25px; line-height: 1.35; font-style: italic; color: var(--gold-soft); margin: -8px 0 14px; }
     .text p { font-size: 19px; line-height: 1.68; color: rgba(238, 222, 184, 0.93); margin-bottom: 0.9em; }
     .text.is-life p:first-child::first-letter { float: left; font-size: 58px; line-height: 0.86; padding: 5px 6px 0 0; color: var(--gold); }
+    .text .line { display: block; padding-left: 1.3em; text-indent: -1.3em; }
     .text .gap { margin: -0.35em 0 0.5em; letter-spacing: 0.3em; color: rgba(232,213,163,0.5); }
     .credit { font-size: 14px; color: rgba(232,213,163,0.6); margin-top: 1.4em; }
     .credit a { color: inherit; text-underline-offset: 3px; }
+    .invoke { margin-top: 1.4em; font-size: 21px; font-style: italic; color: var(--gold-soft); }
     .verse { list-style: none; }
     .verse li { padding: 5px 0; }
     .verse .en { display: block; font-size: 21px; line-height: 1.55; color: rgba(238, 222, 184, 0.95); }
@@ -144,7 +143,7 @@
     .bar .go { flex: 1.35; width: auto; margin: 0; min-height: 50px; }
 
     .step h2:focus, .step .title:focus, h1:focus { outline: none; }
-    .back:focus-visible, .quiet:focus-visible, .chip:focus-visible, .go:focus-visible, .listen:focus-visible, .light:focus-visible, .when input:focus-visible { outline: 1px solid rgba(var(--marian), 0.9); outline-offset: 3px; border-radius: 999px; }
+    .back:focus-visible, .quiet:focus-visible, .chip:focus-visible, .go:focus-visible, .listen:focus-visible, .light:focus-visible { outline: 1px solid rgba(var(--marian), 0.9); outline-offset: 3px; border-radius: 999px; }
     @media (prefers-reduced-motion: reduce) { .step, .pause .symbol { animation: none; } }
   </style>
   <script src="/assets/telemetry.js" async></script>
@@ -162,17 +161,15 @@
     <button type="button" class="go" id="next">Continue</button>
   </div></div>
 
-  <script src="/assets/novenas.js?v=1"></script>
+  <script src="/assets/novenas.js?v=2"></script>
   <script>
     // One novena, prayed one step at a time.
-    //   novena.html?to=st-joseph                    → start it
-    //   novena.html?to=st-joseph&from=2027-03-10    → the day it is, counted from
-    //       that start. This is the address a reminder carries, in calendars we
-    //       can't reach again: it must keep working as it is.
+    //   novena.html?to=st-joseph                    → where you are in it, or its first page
+    //   novena.html?to=st-joseph&from=2027-03-10    → the day it is, counted from that start
     //   …&day=2  another of its days     …&step=3  the step you had reached
     //
-    // Nothing about the visitor is kept, here or anywhere: the start date rides
-    // in the address, and the page counts from it.
+    // The day you began is remembered by your own browser (assets/novenas.js)
+    // and never sent anywhere.
     (async () => {
       'use strict';
 
@@ -222,72 +219,34 @@
       }).join('')}</ol>`;
       const ends = from => `<p class="ends"><span>${short(from)}</span><span>${short(plus(from, 8))}</span></p>`;
       // _Words between underscores_ are italic in the book.
-      const para = s => `<p>${esc(s).replace(/_([^_]+)_/g, '<em>$1</em>')}</p>`;
+      const para = s => `<p>${esc(s).replace(/_([^_]+)_/g, '<em>$1</em>').split('\n').map((l, i, all) => (all.length > 1 ? `<span class="line">${l}</span>` : l)).join('\n')}</p>`;
       const text = ps => `<div class="text">${ps.map(para).join('')}</div>`;
-      const credit = s => `<p class="credit">from <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a></p>`;
-
-      /* ── The reminder: an entry in the visitor's own calendar ──────
-         An iPhone, a Mac or a PC takes a calendar file, which this page writes
-         itself. Android's calendar doesn't reliably open such a file, so there
-         the same entry is handed to Google Calendar's "new event" page. Either
-         way it is the visitor who saves it, and it rings without us. */
-      const ANDROID = /Android/i.test(navigator.userAgent);
-      function reminder(from, time) {
-        const first = from < today() ? today() : from;            // joining part-way: only the days left
-        const [h, m] = time.split(':').map(Number);
-        const stamp = mins => { const t = new Date(first.getFullYear(), first.getMonth(), first.getDate(), h, m + mins); return `${iso(t)}T${String(t.getHours()).padStart(2, '0')}${String(t.getMinutes()).padStart(2, '0')}00`.replace(/-/g, ''); };
-        const title = `Novena to ${novena.name}`;
-        const url = location.origin + address(from);
-        const about = `Open today's prayer: ${url}`;
-        const rule = `RRULE:FREQ=DAILY;COUNT=${9 - apart(from, first)}`;
-        const a = document.createElement('a');
-        if (ANDROID) {
-          a.href = `https://calendar.google.com/calendar/render?${new URLSearchParams({ action: 'TEMPLATE', text: title, dates: `${stamp(0)}/${stamp(5)}`, recur: rule, details: about })}`;
-          a.target = '_blank';
-          a.rel = 'noopener';
-        } else {
-          const file = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Machina Christi//Novena//EN', 'BEGIN:VEVENT',
-            `UID:novena-${novena.id}-${iso(from)}-${Date.now()}@machinachristi.com`,
-            `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g, '')}`,
-            `DTSTART:${stamp(0)}`, `DTEND:${stamp(5)}`, rule, `SUMMARY:${title}`, `DESCRIPTION:${about}`, `URL:${url}`,
-            'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${title}`, 'TRIGGER:PT0S', 'END:VALARM',
-            'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
-          a.href = URL.createObjectURL(new Blob([file], { type: 'text/calendar' }));
-          a.download = `novena-${novena.id}.ics`;
-        }
-        document.body.append(a);
-        a.click();
-        a.remove();
-      }
+      // "from" a book, word for word; "told from" accounts, when a life is told afresh.
+      const credit = ({ told, sources = [] }) => (sources.length ? `<p class="credit">${told ? 'told from' : 'from'} ${sources.map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>`).join(', ')}</p>` : '');
 
       /* ── Starting ── */
       function start() {
+        settle(`${location.pathname}?to=${encodeURIComponent(novena.id)}`);
+        q.delete('day');
+        q.delete('step');
+        back.hidden = false;
+        bar.hidden = true;
         const coming = N.next(novena);                            // the nine days before the feast, or null
-        let from = coming ? coming.from : today();
-        let time = '20:00';
-        const draw = () => {
-          const feast = !!coming && from === coming.from;
-          const n = apart(from, today()) + 1;                     // the day it would be today; below 1, not yet begun
-          page.innerHTML = `<div class="still">${gate}
-            <h1>${esc(novena.name)}</h1><p class="under">nine days of prayer, five minutes a day</p>
-            ${lights(feast && coming.day ? coming.day : 0)}${ends(from)}
-            ${coming ? `<div class="choice"><button type="button" class="chip" data-start="feast" aria-pressed="${feast}">Before ${esc(novena.whose)} feast</button><button type="button" class="chip" data-start="today" aria-pressed="${!feast}">Start today</button></div>` : ''}
-            <label class="when">Remind me at <input type="time" id="time" value="${time}" required /></label>
-            <button type="button" class="go" id="add">Add to my calendar</button>
-            <p class="hint" id="hint" role="status" hidden>If it doesn&rsquo;t ring, allow notifications for your calendar in your phone&rsquo;s Settings.</p>
-            <button type="button" class="quiet" id="open">${n < 1 ? 'see the first day' : n === 1 ? 'begin now' : `join at day ${WORD[n]}`}</button></div>`;
-          $('time').onchange = e => { time = e.target.value || time; e.target.value = time; };
-          $('add').onclick = () => { reminder(from, time); $('hint').hidden = false; };
-          $('open').onclick = () => { location.href = address(from); };
-        };
+        const now = coming ? coming.day : 0;                      // which of them today is; 0, none
+        const hint = now ? `${novena.whose} feast is ${short(coming.feast)}` : coming ? `for ${novena.whose} feast, begin on ${short(coming.from)}` : '';
+        page.innerHTML = `<div class="still">${gate}
+          <h1>${esc(novena.name)}</h1><p class="under">nine days of prayer, five minutes a day</p>
+          ${lights(now)}
+          <button type="button" class="go" data-from="${iso(now ? coming.from : today())}">${now > 1 ? `Join at day ${WORD[now]}` : 'Begin today'}</button>
+          ${now > 1 ? `<button type="button" class="quiet" data-from="${iso(today())}">or begin at day one</button>` : ''}
+          ${hint ? `<p class="hint">${esc(hint)}</p>` : ''}</div>`;
         page.onclick = e => {
-          const b = e.target.closest('[data-start]');
+          const b = e.target.closest('[data-from]');
           if (!b) return;
-          from = b.dataset.start === 'feast' ? coming.from : today();
-          draw();
-          page.querySelector(`[data-start="${b.dataset.start}"]`).focus();
+          const from = parse(b.dataset.from);
+          N.remember(novena.id, from);
+          pray(from);
         };
-        draw();
       }
 
       /* ── Reading aloud, in the device's own voice ── */
@@ -330,23 +289,27 @@
           html: `<div class="titled"><h2>${esc(p.title)}</h2><button type="button" class="chip" data-thai lang="th" aria-label="Show the Thai">ไทย</button></div>
             <ol class="verse">${p.lines.map(l => `<li><span class="th" lang="th">${esc(l.th)}</span><span class="rom" lang="th-Latn">${esc(l.rom)}</span><span class="en">${esc(l.en)}</span></li>`).join('')}</ol>`,
         });
+        // A prayer of this novena's own.
+        const own = p => ({ say: p.text.join(' '), html: `<h2>${esc(p.heading)}</h2>${text(p.text)}${credit(p)}` });
         return [
           plain(cross),
-          // Where the book is cut, an ellipsis says so.
-          { say: d.text.join(' '), html: `<h2>${esc(words.life.heading)}</h2><p class="title">${esc(d.title)}</p><div class="text is-life">${d.text.map(para).join('<p class="gap">…</p>')}</div>${credit(words.life.source)}` },
-          { say: words.prayer.before.join(' '), html: `<h2>The novena prayer</h2>${text(words.prayer.before)}` },
+          // Where a book is cut, an ellipsis says so; a life told afresh has no cuts.
+          { say: d.text.join(' '), html: `<h2>${esc(words.life.heading)}</h2><p class="title">${esc(d.title)}</p><div class="text is-life">${d.text.map(para).join(words.life.told ? '' : '<p class="gap">…</p>')}</div>${credit({ ...words.life, sources: [...words.life.sources, ...(d.sources || [])] })}` },
+          ...words.before.map(own),
           { pause: true, html: `${symbol}<h2 class="title">your intention</h2><p>In silence, name what you are asking for.</p>` },
-          { say: words.prayer.after.join(' '), html: `<h2>The novena prayer</h2>${text(words.prayer.after)}${credit(words.prayer.source)}` },
-          plain(father), plain(mary), plain(glory),
+          ...words.after.map(own),
+          plain(father), plain(mary),
+          words.invocation
+            ? { say: `${glory.lines.map(l => l.en).join(' ')} ${words.invocation}`, html: `${plain(glory).html}<p class="invoke">${esc(words.invocation)}</p>` }
+            : plain(glory),
         ];
       }
 
       function pray(from) {
-        const now = apart(from, today()) + 1;                     // below 1, not yet begun; above 9, over
-        const reached = Math.max(0, Math.min(9, now));
+        const reached = Math.min(9, apart(from, today()) + 1);    // the day it is, or the ninth once they are over
         const asked = Number(q.get('day'));
-        const n = Number.isInteger(asked) && asked >= 1 && asked <= 9 ? asked : Math.max(1, reached);
-        const other = n !== Math.max(1, reached);                 // not today's, so the address must say which
+        const n = Number.isInteger(asked) && asked >= 1 && asked <= reached ? asked : reached;
+        const other = n !== reached;                              // not today's, so the address must say which
         const all = steps(n);
         const keep = step => settle(address(from, { day: other ? n : 0, step }));
         let at = -1;
@@ -356,6 +319,7 @@
           at = i;
           window.scrollTo(0, 0);
           const praying = i >= 0 && i < all.length;
+          if (praying) N.remember(novena.id, from);
           back.hidden = praying;
           bar.hidden = !praying;
           keep(praying ? i + 1 : 0);
@@ -365,9 +329,10 @@
         function dayPage() {
           reading = false;
           page.innerHTML = `<div class="still">${gate}<h1 tabindex="-1">Day ${WORD[n]}</h1><p class="under">${esc(words.days[n - 1].title)}</p>${lights(reached, n, reached)}
-            <button type="button" class="go" id="begin">Begin</button>${synth ? '<button type="button" class="quiet" id="aloud">listen to it instead</button>' : ''}</div>`;
+            <button type="button" class="go" id="begin">Begin</button>${synth ? '<button type="button" class="quiet" id="aloud">listen to it instead</button>' : ''}${reached > 1 && !other ? '<button type="button" class="quiet" id="again">start again</button>' : ''}</div>`;
           $('begin').onclick = () => show(0);
           if (synth) $('aloud').onclick = () => { reading = true; show(0); };
+          if ($('again')) $('again').onclick = start;              // your place is kept until you begin anew
         }
 
         function stepPage(s) {
@@ -391,9 +356,10 @@
           reading = false;
           const last = n === 9, missed = n < reached;
           const eve = last && novena.feasts.includes(iso(plus(from, 9)));
-          const title = last ? 'Nine days prayed' : missed || now < 1 ? `Day ${WORD[n]} prayed` : 'Until tomorrow';
-          const under = eve ? `${novena.whose} feast is ${short(plus(from, 9))}` : now < 1 ? `it begins on ${short(from)}` : `day ${WORD[n]} of nine`;
-          page.innerHTML = `<div class="still">${gate}<h1 tabindex="-1">${title}</h1><p class="under">${esc(under)}</p>${lights(Math.max(n, reached), 0, reached)}${ends(from)}
+          if (last) N.forget(novena.id);                          // the next time begins afresh
+          const title = last ? 'Nine days prayed' : missed ? `Day ${WORD[n]} prayed` : 'Until tomorrow';
+          const under = eve ? `${novena.whose} feast is ${short(plus(from, 9))}` : `day ${WORD[n]} of nine`;
+          page.innerHTML = `<div class="still">${gate}<h1 tabindex="-1">${title}</h1><p class="under">${esc(under)}</p>${lights(reached, 0, last ? 0 : reached)}${ends(from)}
             ${missed ? `<button type="button" class="go" data-day="${n + 1}">Day ${WORD[n + 1]}</button>` : ''}</div>`;
           page.querySelector('h1').focus({ preventScroll: true });
         }
@@ -406,12 +372,6 @@
           const d = e.target.closest('[data-day]');
           if (d) location.replace(address(from, { day: Number(d.dataset.day) === reached ? 0 : d.dataset.day }));
         };
-        // A page left open overnight wakes up on the new day, unless you're mid-prayer.
-        const opened = iso(today());
-        document.addEventListener('visibilitychange', () => {
-          if (!document.hidden && bar.hidden && iso(today()) !== opened) location.replace(address(from));
-        });
-
         const step = Number(q.get('step'));
         show(Number.isInteger(step) && step >= 1 && step <= all.length ? step - 1 : -1);
       }
@@ -419,7 +379,18 @@
       // Leaving the page must silence it.
       addEventListener('pagehide', () => { reading = false; hush(); paintListen(); });
 
-      const from = parse(q.get('from'));
+      // A page left open overnight wakes up on the new day, unless you're mid-prayer.
+      const opened = iso(today());
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden || !bar.hidden || iso(today()) === opened) return;
+        const now = new URLSearchParams(location.search);       // the same novena, on whichever day it is now
+        now.delete('day');
+        now.delete('step');
+        location.replace(`${location.pathname}?${now}`);
+      });
+
+      const asked = parse(q.get('from'));
+      const from = asked && asked <= today() ? asked : N.started(novena.id);
       if (from) pray(from); else start();
     })();
   </script>

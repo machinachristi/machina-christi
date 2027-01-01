@@ -17,7 +17,7 @@ afterthought: every phase of work adds to them.
   - [Logos — a sound that starts when you tap: fetched as the card turns, played from just before the voice](logos-instant-sound.md)
   - [Pray — the Thai voice, checked by machine and taught eight words](pray-voice-check.md)
   - [Pray — The Mass, line by line: one prayer made of others](pray-the-mass.md)
-  - [Novenas — nine days of prayer, and a reminder that needs no account](novenas.md)
+  - [Novenas — nine days of prayer, and a page that knows your day](novenas.md)
   - [Ordo — a daily page: the Gospel itself, and a prayer for the day](ordo-daily-page.md)
   - [Heaven — Jacob's ladder from Eden to a first heaven](heaven-foundation.md)
   - [The homepage gates — three look tests, and the light they left behind](homepage-gates-look-tests.md)

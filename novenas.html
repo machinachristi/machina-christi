@@ -6,13 +6,13 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0b0a08" />
-  <meta name="description" content="Novenas: nine days of prayer with a saint, five minutes a day, with a daily reminder in your own calendar." />
+  <meta name="description" content="Novenas: nine days of prayer with a saint, five minutes a day." />
   <!-- Link previews (Discord, iMessage, X, Facebook…) -->
   <meta property="og:site_name" content="Machina Christi" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://machinachristi.com/novenas.html" />
   <meta property="og:title" content="Novenas · Pray · Machina Christi" />
-  <meta property="og:description" content="Novenas: nine days of prayer with a saint, five minutes a day, with a daily reminder in your own calendar." />
+  <meta property="og:description" content="Novenas: nine days of prayer with a saint, five minutes a day." />
   <meta property="og:image" content="https://machinachristi.com/assets/share/machina-christi.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -152,23 +152,35 @@
     </ul>
   </div>
 
-  <script src="/assets/novenas.js?v=1"></script>
+  <script src="/assets/novenas.js?v=2"></script>
   <script>
     (() => {
       'use strict';
-      const { list, esc, next, range, symbol, WORD } = window.mcNovenas;
+      const { list, esc, next, range, symbol, WORD, short, plus, started, apart, today } = window.mcNovenas;
       const ul = document.getElementById('novenas');
-      // Every novena is an entry in pray/novenas/list.json. The one whose days
-      // come soonest stands first, so the list turns with the Church's year.
-      list().then(all => {
-        const soon = all.map(n => ({ n, at: next(n) })).sort((a, b) => (a.at ? +a.at.from : Infinity) - (b.at ? +b.at.from : Infinity));
-        ul.innerHTML = soon.map(({ n, at }) => `
+      // Every novena is an entry in pray/novenas/list.json. One you are praying
+      // stands first; then the one whose days come soonest, so the list turns
+      // with the Church's year.
+      const card = n => {
+        const from = started(n.id), at = next(n);
+        const note = from ? `you are on day ${WORD[Math.min(9, apart(from, today()) + 1)]}`
+          : !at ? '' : at.day ? `now, until ${short(plus(at.from, 8))}` : range(at.from);
+        return { n, note, order: from ? 0 : at ? +at.from : Infinity };
+      };
+      const draw = all => {
+        ul.innerHTML = all.map(card).sort((a, b) => a.order - b.order || 0).map(({ n, note }) => `
           <li>
             <a class="card" href="/novena.html?to=${encodeURIComponent(n.id)}">
               ${symbol(n)}
-              <div><h2>${esc(n.name)}</h2>${at ? `<p>${at.day ? `today is day ${WORD[at.day]}` : esc(range(at.from))}</p>` : ''}</div>
+              <div><h2>${esc(n.name)}</h2>${note ? `<p>${esc(note)}</p>` : ''}</div>
             </a>
           </li>`).join('');
+      };
+      list().then(all => {
+        draw(all);
+        // Coming back to this page, perhaps a day later, it tells the day again.
+        addEventListener('pageshow', e => { if (e.persisted) draw(all); });
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) draw(all); });
       }).catch(() => {
         ul.innerHTML = '<li><p class="notice">The novenas couldn&rsquo;t be loaded just now &mdash; please try again in a moment.</p></li>';
       });

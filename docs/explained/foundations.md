@@ -901,7 +901,8 @@ inside your browser. It's private to that site, that browser and that device,
 and nothing in it is sent anywhere unless the page sends it. It isn't a safe:
 private browsing, clearing site data, or (in Safari) a week without visiting
 can wipe it.
-*Here:* your Know it / Revisit marks on Logos's Practice tab.
+*Here:* your Know it / Revisit marks on Logos's Practice tab, and the day you
+began a novena, so that the page opens on the right day when you come back.
 
 **A file, not a database.** Not everything needs a database. A database earns
 its keep when information changes often, is shared, or needs searching; a small
@@ -1643,13 +1644,5 @@ means an account. Or it can put it in the link itself, like a cloakroom
 ticket: you carry the number, and the cloakroom keeps no list of names.
 Everything after the "?" in a web address is that kind of ticket.
 *Here:* a novena's link ends `?to=st-joseph&from=2027-03-10`. From that alone
-the page counts which of the nine days it is (AB#203). Lose the ticket and
-nothing about you is left behind, because nothing was ever kept.
-
-**Calendar file (an invitation card).** A tiny text file, in a format every
-calendar app has agreed on since the 1990s (its name ends in `.ics`), that
-says what, when, how often and when to ring. Open one and your calendar
-offers to add it. A shared format lets programs that have never met work
-together.
-*Here:* a novena's page writes one on the spot, "every day, nine times, at
-the hour you chose", and your own phone does the ringing.
+the page counts which of the nine days it is (AB#203). It works even where a
+browser isn't allowed to remember anything.
