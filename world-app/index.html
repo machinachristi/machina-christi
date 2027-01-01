@@ -117,6 +117,18 @@
     }
     .first-days .naming__name { color: #fbeec6; }
     .first-days .naming__label { font-size: 14px; letter-spacing: 0.16em; text-indent: 0.16em; color: #f3e6c0; }
+    /* At the table in heaven (v54): gold, white linen and lamps behind the
+       words, so the same soft shade is laid there, in the gold's own brown. */
+    .at-table .naming::before {
+      content: '';
+      position: absolute;
+      inset: -26px -44px;
+      z-index: -1;
+      background: radial-gradient(closest-side, rgba(84, 56, 20, 0.36), rgba(84, 56, 20, 0.26) 45%, rgba(84, 56, 20, 0.09) 76%, transparent);
+    }
+    @media (max-height: 500px) { .at-table .naming { bottom: max(12px, env(safe-area-inset-bottom)); } }
+    .at-table .naming__name { color: #fdf0cc; }
+    .at-table .naming__label { font-size: 14px; letter-spacing: 0.18em; text-indent: 0.18em; color: #f8ead0; }
     .naming__name,
     .naming__label {
       max-width: 100%;
@@ -660,6 +672,7 @@
   <link rel="modulepreload" href="scenes/beginning.js" />
   <link rel="modulepreload" href="scenes/rising.js" />
   <link rel="modulepreload" href="behold.js" />
+  <link rel="modulepreload" href="supper.js" />
   <link rel="modulepreload" href="wings.js" />
   <link rel="modulepreload" href="works.js" />
   <link rel="modulepreload" href="leading.js" />
@@ -685,6 +698,10 @@
   <link rel="modulepreload" href="heaven/chorus.js" />
   <link rel="modulepreload" href="heaven/fish.js" />
   <link rel="modulepreload" href="heaven/waters.js" />
+  <link rel="modulepreload" href="heaven/feast.js" />
+  <link rel="modulepreload" href="heaven/table.js" />
+  <link rel="modulepreload" href="heaven/banners.js" />
+  <link rel="modulepreload" href="heaven/guests.js" />
   <script src="/assets/telemetry.js" async></script>
 </head>
 <body>

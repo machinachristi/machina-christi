@@ -160,6 +160,7 @@ export function createFish(scene, sea) {
     uLeapT: { value: -1e3 },
     uLeapCut: { value: 1e6 },
     uSpin: { value: 0 },
+    uCalm: { value: 0 },                                 // v54: 1 while none leaps
   };
   const mat = new THREE.ShaderMaterial({
     uniforms: u,
@@ -179,6 +180,7 @@ export function createFish(scene, sea) {
       uniform float uLeapT;
       uniform float uLeapCut;
       uniform float uSpin;
+      uniform float uCalm;
       varying vec2 vUv;
       varying vec3 vTint;
       varying float vAlpha;
@@ -208,6 +210,8 @@ export function createFish(scene, sea) {
             dadv = sgn * ${ADV.toFixed(2)} * 6.0 * s * (1.0 - s) / D;
             air = sin(PI * s);
           }
+          // (v54: while the table stands over the river, none leaps through it.)
+          hop *= 1.0 - uCalm; dhop *= 1.0 - uCalm; air *= 1.0 - uCalm;
         }
         float zr = aSwim.x * ${LEN.toFixed(1)} + spd * t + adv;
         float z = ${Z0.toFixed(1)} + mod(zr, ${LEN.toFixed(1)});
@@ -431,6 +435,7 @@ export function createFish(scene, sea) {
   let spin = 0;
   let leapCut = 1e6;       // once he has gone: how far the leaps had got (no more set out)
   let clock = 0;
+  let calm = 0;            // v54: how still the stream is kept, 0..1
   const spot = { x: 0, z: 0 };
   const ring = u.uRing.value;
   const cand = [];          // reused: [distance, index] of the fish near enough to come
@@ -595,7 +600,7 @@ export function createFish(scene, sea) {
       const lp = (c - Math.floor(c)) * P;
       if (!(lp >= D && lp - dt < D)) continue;
       jumps++;
-      if (!walker || (assigned && follow[i * 4] >= 0)) continue;
+      if (!walker || calm > 0.5 || (assigned && follow[i * 4] >= 0)) continue;
       pushed(freeAt(i, time, _p), walker, wake);
       if (Math.hypot(_p.x - walker.x, _p.z - walker.z) < SPLASH_NEAR && _p.z > Z0 + 2) {
         sea.splash(_p.x, _p.z, time, 0.55);
@@ -626,6 +631,12 @@ export function createFish(scene, sea) {
     update,
     busy,
     caption,
+    // v54: while the table is laid over the river (feast.js), its fish swim on
+    // under it and none leaps.
+    hush(on, dt) {
+      calm = clamp(calm + (on ? dt : -dt) / 0.5, 0, 1);
+      u.uCalm.value = calm;
+    },
     // For main.js, every frame: the notes struck as they fall in, and each
     // time they have all leapt.
     notes: () => notes,

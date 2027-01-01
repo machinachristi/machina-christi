@@ -11,7 +11,7 @@
 // House rule for anything that moves or fades: assert with expect.poll windows,
 // never a single fixed-delay sample (CI's software renderer runs slow).
 const { test, expect } = require('@playwright/test');
-const { gotoWorldReady, appFrame, getState, dist2d, enterHeaven, expectInBudget, watchPageErrors } = require('./world-helpers');
+const { gotoWorldReady, appFrame, getState, dist2d, enterHeaven, leaveHeaven, expectInBudget, watchPageErrors } = require('./world-helpers');
 
 test.describe('the garden\'s features', () => {
   test('the river parts into four heads east of the garden (Genesis 2:10)', async ({ page }) => {
@@ -1850,6 +1850,107 @@ test.describe('the garden\'s features', () => {
     await frame.evaluate(() => window.__world.teleport(0, 12, 0));
     await expect.poll(async () => (await getState(page)).heaven.waters.depth, { timeout: 30000 }).toBeGreaterThan(0.3);
     expect((await getState(page)).heaven.waters.crossed).toBe(crossed);
+    expect(errors).toEqual([]);
+  });
+
+  test('my cup runneth over: in heaven a table stands set for him; he sits down at it robed in white, it is laid before him up to the light, its guests come from every gate, and his cup runs over and heaven answers; he lifts his cup, gets up, and all is put back (v54, Psalm 23:5)', async ({ page }) => {
+    test.setTimeout(300000);
+    const errors = watchPageErrors(page);
+    // A day that keeps a saint, who is there to greet him by the table.
+    await gotoWorldReady(page, '?day=2026-12-26');
+    await enterHeaven(page);
+    const frame = appFrame(page);
+    const box = await page.locator('iframe').boundingBox();
+    const feast = async () => (await getState(page)).heaven.feast;
+    const on = cmd => frame.evaluate(c => window.__world.supper(c), cmd);   // (a number: on to that second of it)
+    const caption = async () => { const c = (await getState(page)).caption; return c && c.name; };
+
+    // Set for one; and passing by it, he is bidden to it.
+    let s = await getState(page);
+    expect(s.heaven.today).not.toBe(null);
+    expect(s.heaven.feast).toMatchObject({ stage: 'set', sitting: false, laid: 0, banners: 2, guests: 0, feasts: 0 });
+    expect(s.supper).toMatchObject({ stage: 'none', robed: false });
+    await frame.evaluate(() => window.__world.teleport(-3.5, -14.5, 0));
+    await expect.poll(caption, { timeout: 20000 }).toBe('Lekhu lachamu velachmi');
+    await frame.evaluate(() => window.__world.teleport(0, -18.5, 0));
+    await expect.poll(async () => { const st = await getState(page); return Math.abs(st.cam.z - st.pos.z + 10.5); }, { timeout: 30000 }).toBeLessThan(0.5);
+
+    // A tap on it takes him there, and he sits down. (Tapped again if the very
+    // first touch was taken for the opening shot.)
+    await expect.poll(async () => {
+      const st = (await getState(page)).supper;
+      if (st.stage === 'none' && !st.asked) {
+        const at = await on('where');
+        await page.mouse.click(box.x + at.x, box.y + at.y);
+      }
+      return st.stage;
+    }, { timeout: 60000, intervals: [700] }).toBe('sat');
+    s = await getState(page);
+    expect(dist2d(s.pos, s.heaven.feast.place)).toBeLessThan(0.1);
+    expect(s.supper.robed).toBe(true);
+    await expect.poll(caption, { timeout: 20000 }).toBe("Ta'arokh lefanai shulchan");
+
+    // It is laid on before him of itself; on to when all its guests have sat
+    // down, it reaches to the light, its banners up all the way.
+    await expect.poll(async () => (await feast()).laid, { timeout: 60000 }).toBeGreaterThan(0.1);
+    await on(9.9);
+    s = await getState(page);
+    expect(s.heaven.feast.laid).toBe(1);
+    expect(s.heaven.feast.banners).toBeGreaterThan(24);
+    expect(s.heaven.feast.of).toBeGreaterThan(100);
+    expect(s.heaven.feast.guests).toBe(s.heaven.feast.of);
+    expect(s.heaven.feast.drawn).toBeLessThanOrEqual(10);
+    expect(s.heaven.song.praying).toBe(false);
+    await expect.poll(async () => (await getState(page)).render.calls, { timeout: 20000 }).toBeGreaterThan(20);
+    expectInBudget(await getState(page), 'with the whole table laid');
+
+    // His cup runs over; the gold runs up the table and the view goes with it.
+    await expect.poll(caption, { timeout: 30000 }).toBe('Kosi revayah');
+    await expect.poll(async () => {
+      const st = await getState(page);
+      return st.heaven.feast.cup > 1 && st.heaven.feast.ran > 0.15 && st.supper.flown > 2;
+    }, { timeout: 90000 }).toBe(true);
+    expectInBudget(await getState(page), 'going up the table with the gold');
+    // At the head of it heaven answers, and the view comes home to him.
+    await on(17);
+    expect(await feast()).toMatchObject({ stage: 'joy', ran: 1, answers: 1 });
+    await expect.poll(async () => (await getState(page)).heaven.song.flare, { timeout: 30000 }).toBeGreaterThan(0.2);
+    await on(25);
+    await expect.poll(async () => {
+      const st = await getState(page);
+      return st.supper.gone && st.camDist < 10;
+    }, { timeout: 30000 }).toBe(true);
+    // Its words all given, the line is empty: today's saint is not named under
+    // him as he sits there in white, for it would be read as his own name.
+    await on(31);
+    await page.waitForTimeout(300);
+    expect(await caption()).toBe(null);
+
+    // A tap on the table or the light lifts up his cup; he sits on.
+    const vp = page.viewportSize();
+    await page.mouse.click(vp.width / 2, vp.height * 0.4);
+    await expect.poll(async () => (await getState(page)).supper.cupInHand, { timeout: 20000 }).toBe(true);
+    s = await getState(page);
+    expect(s.heaven.feast.lifts).toBe(1);
+    expect(s.supper.stage).toBe('sat');
+
+    // A walk gets him up, and the table is taken up behind him: the river runs
+    // open as before, and he keeps his robe.
+    await page.keyboard.down('ArrowDown');
+    try {
+      await expect.poll(async () => (await getState(page)).supper.stage, { timeout: 30000 }).toBe('none');
+    } finally {
+      await page.keyboard.up('ArrowDown');
+    }
+    await expect.poll(async () => (await feast()).stage, { timeout: 60000 }).toBe('set');
+    s = await getState(page);
+    expect(s.heaven.feast).toMatchObject({ sitting: false, laid: 0, banners: 2, guests: 0 });
+    expect(s.supper.robed).toBe(true);
+    expect(s.realm).toMatchObject({ now: 'heaven', passage: null, failed: false });
+
+    // Home in the garden he is as he was.
+    await leaveHeaven(page);
+    expect((await getState(page)).supper).toMatchObject({ stage: 'none', robed: false });
     expect(errors).toEqual([]);
   });
 });

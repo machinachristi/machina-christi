@@ -113,7 +113,9 @@ export function createRealm({ camera, canvas, character, rig, eden, params }) {
         await breathe();
         const scene = new THREE.Scene();
         const h = await createHeaven(scene, data);
-        const footing = createFooting(h.solids, h.radius);
+        const rock = createFooting(h.solids, h.radius);
+        // (v54: and what stands in the way only for a while, as heaven knows.)
+        const footing = h.keepOut ? { ...rock, keepOut: p => h.keepOut(rock.keepOut(p)) } : rock;
         const wayfinding = createWayfinding(scene, camera, canvas, h.surfaceAt || h.heightAt, h.radius, footing);
         heaven = h;
         heavenKit = {
@@ -349,6 +351,12 @@ export function createRealm({ camera, canvas, character, rig, eden, params }) {
     // told to heaven every frame while he is in it.
     dance(t, dir, beats, bows) {
       if (heaven && now === 'heaven') guarded('dance', () => heaven.dance(t, dir, beats, bows), null);
+    },
+    // v54: the feast in heaven, for supper.js: a command to it, or none, and how
+    // it stands (heaven.js's `table`); null out of heaven, or once anything in
+    // it has failed.
+    table(cmd) {
+      return heaven && now === 'heaven' ? guarded('table', () => heaven.table(cmd), null) : null;
     },
     // v33: the new song, read by main.js every frame while he is in heaven —
     // the harps' notes under his steps and the multitude's answers; null in
