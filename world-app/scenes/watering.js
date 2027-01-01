@@ -7,9 +7,9 @@
 // The first of Adam's own work in the garden. Round the still pool behind
 // where he starts (v50, terrain.js; "I will make the wilderness a pool of
 // water, and the dry land springs of water", Isaiah 41:18), a few steps up
-// from its water, lie patches of bare, dry ground. Stand a moment at the
-// pool's edge and he takes up water in his cupped hands (Mayim, water) and
-// carries it. Walk to a dry patch and stand still on it, and he lets it go:
+// from its water, lie patches of bare, dry ground. Wade into the pool, or
+// stand a moment at its edge, and he takes up water in his cupped hands
+// (Mayim, water) and carries it. Walk to a dry patch and stand still on it, and he lets it go:
 // a mist goes up off the ground, the patch darkens and greens, and a few
 // flowers come up out of it (Adamah, the ground). One gesture each —
 // standing still, and standing still again — with no score, no timer, no
@@ -18,9 +18,10 @@
 // Until v50 the water was the river's, and he took it up whenever he waded
 // in — so that every time a visitor crossed the river his hands were full,
 // and could take up nothing else until it was poured out somewhere. Now the
-// river is his to cross, and water is only ever taken up at the pool, and
-// only by standing at its edge. And it never stands in the way: whatever
-// else he is asked to do, he first lets it fall (`spill`, main.js).
+// river is his to cross, and water is only ever taken up at the pool. And it
+// never stands in the way: whatever else he is asked to do, he first lets it
+// fall (`spill`, main.js); and carried off past all the ground he could pour
+// it on, it runs out of his hands (AB#202).
 //
 // The garden remembers him. A watered patch stays green for a day, then
 // slowly goes back to dry ground over the next, and that is kept in the
@@ -51,6 +52,8 @@ const LIFT = 0.06;              // over the ground, with a polygon offset for th
 const STILL_SPEED = 0.25;       // m/s; slower than this he is standing
 const DIP_AFTER = 0.5;          // seconds standing at the pool's brink to take up water
 const BRINK = 0.9;              // this near its water is the brink
+const WADE_AFTER = 0.35;        // seconds in its water, walking or not, to take some up (AB#202)
+export const CARRY = 12;        // metres from its water: past every dry patch
 const POUR_AFTER = 0.6;         // seconds standing on a dry patch to water it
 const CAPTION_FOR = 3.5;        // seconds a caption is shown
 
@@ -251,6 +254,8 @@ export function createWatering(scene, treeSpots, avoid) {
   let watered = 0;
   let spilled = 0;
   let fromPool = Infinity;   // how far he stands from the pool's water
+  let wadeFor = 0;           // seconds he has been in it
+  let fresh = true;          // he has come into it since he last had water of it
   let caption = null;
   let captionLeft = 0;
   let clock = 0;
@@ -289,6 +294,7 @@ export function createWatering(scene, treeSpots, avoid) {
     if (!carrying) return false;
     carrying = false;
     spilled++;
+    if (fromPool === 0) fresh = false;   // let fall in the pool: not scooped straight up again
     return true;
   }
 
@@ -296,7 +302,10 @@ export function createWatering(scene, treeSpots, avoid) {
   // for something else he was asked to do (v50).
   // wanted (v47): a tree he planted would take water, so it is worth
   // carrying even when every patch is green.
-  function update(dt, walker, busy = false, wanted = false) {
+  // asked (AB#202): something else was asked for and waits for him. Coming
+  // into the pool is a newer wish, and he takes up water; but standing by it,
+  // or in it since before he was asked, is not.
+  function update(dt, walker, busy = false, wanted = false, asked = false) {
     clock += dt;
     if (walker) {
       if (last) speed = damp(speed, Math.hypot(walker.x - last.x, walker.z - last.z) / Math.max(dt, 1e-4), 10, dt);
@@ -304,12 +313,23 @@ export function createWatering(scene, treeSpots, avoid) {
       last.copy(walker);
       still = speed < STILL_SPEED ? still + dt : 0;
 
-      // Only at the pool, and only standing still at its brink (v50).
+      // Only at the pool (v50): wading in, even if he does not stop
+      // (AB#202), or standing still at its brink.
       fromPool = poolEdgeDist(walker.x, walker.z);
-      if (fromPool < BRINK && still >= DIP_AFTER) {
+      wadeFor = fromPool === 0 ? wadeFor + dt : 0;
+      if (fromPool > 0) fresh = true;
+      const standing = fromPool < BRINK && still >= DIP_AFTER;
+      if ((fresh && wadeFor >= WADE_AFTER) || (standing && !asked)) {
         // Only while some ground is still dry: with every patch green there
         // is nothing to carry water to, and his hands stay free.
-        if (!carrying && !busy && (wanted || patches.some(P => P.want < 0.5))) { carrying = true; dips++; say(WATER); }
+        if (!carrying && !busy && (wanted || patches.some(P => P.want < 0.5))) {
+          carrying = true;
+          dips++;
+          if (fromPool === 0) fresh = false;
+          say(WATER);
+        }
+      } else if (carrying && !wanted && fromPool > CARRY) {
+        spill();
       } else if (carrying && still >= POUR_AFTER) {
         for (let i = 0; i < patches.length; i++) {
           const P = patches[i];

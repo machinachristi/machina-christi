@@ -19,7 +19,8 @@
 //     there (or a tap on the light sends him), he does it, and the light is
 //     gone, with nothing after it. Unasked, it shows only for a moment that
 //     will not wait, come of what he did himself: the eagle down beside him,
-//     a seed in his hand, water in his hands.
+//     a seed in his hand, water in his hands. (The water every time, and
+//     before an older thing asked for, whose light comes back after: AB#202.)
 //
 // Nothing is scored, and nothing here can be lost or failed.
 //
@@ -144,6 +145,7 @@ export function createWorks({ who, did, before, night, leading }) {
   let target = null;         // the one the light is for
   let chosen = false;        // …because it was asked for on the page
   let base = 0;              // …and how many times it had been done when the light went up
+  let aside = null;          // { id, base }: asked for, and set aside while he waters the ground
   let seenFor = 0;           // how long the light has been up for it
   let hindered = 0;          // how long something has stood in the way of it
   let stillSince = 0;
@@ -244,6 +246,7 @@ export function createWorks({ who, did, before, night, leading }) {
   // he was at — a dance, lying back — so that it shows.
   function follow(id) {
     if (leading.lead(id).not) return;
+    aside = null;
     aim(id, true);
     leading.ready();
   }
@@ -345,11 +348,25 @@ export function createWorks({ who, did, before, night, leading }) {
     const now = performance.now();
     here = inGarden;
 
+    // AB#202: something was asked for, and then he waded into the pool: the
+    // newer wish has the light. The older one's comes back once the water is
+    // poured out or fallen, or he has gone on from the pool.
+    if (chosen && leading.tookWater) {
+      aside = { id: target, base };
+      aim('ground');
+    } else if (aside && !leading.hasWater) {
+      aim(aside.id, true);
+      base = aside.base;       // (done meanwhile, it goes out below)
+      aside = null;
+    }
+
     // The thing the light is over, done — the first time, or again: the
     // light goes out at once. (Asked every frame, so that it never stays a
     // moment after, nor goes back to the first step of a thing of two steps,
     // as the water's "Pour it here" would to the brink once it is poured.)
     if (target && did(target) > base) aim(null);
+    // …and one shown unasked goes the moment its own moment has passed.
+    if (target && !chosen && !leading.lead(target).now) aim(null);
 
     if ((askIn -= dt) <= 0) {
       askIn = ASK_EVERY;
@@ -368,13 +385,13 @@ export function createWorks({ who, did, before, night, leading }) {
       // himself — the eagle down beside him, the seed in his hand — and the
       // light goes when it does.
       if (!chosen && !giving && !queue.length) {
-        const chance = here ? WORKS.find(w => !has(w.id) && leading.lead(w.id).now) : null;
+        const chance = here ? WORKS.find(w => (w.again || !has(w.id)) && leading.lead(w.id).now) : null;
         const id = chance ? chance.id : null;
         if (target !== id) aim(id);
       }
     }
     // While a thing asked for waits for him, his hands are kept for it.
-    leading.want(chosen ? target : null);
+    leading.want(chosen ? target : aside ? 'ground' : null);
 
     if (giving) {
       if (now >= until) { if (flying) givenUp(now); else flyOff(now); }

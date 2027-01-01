@@ -848,7 +848,7 @@ on a jar without opening it. It never runs the page's code, so whatever the
 card says has to be written into the page itself.
 *Here:* every page carries these lines (`og:title`, `og:image`…). Each prayer
 now has its own page with its own card picture, and the rest of the site shows
-the gold sprig with the name and tagline; Eden's pages keep the garden.
+the gold sprig with the name; Eden's pages keep the garden.
 
 **Search engine crawler, sitemap and robots.txt.** A crawler is the search
 engine's robot reader, walking from page to page to learn what's there. Two
@@ -1627,3 +1627,12 @@ who was already using the feature must not find their things gone.
 only after "Keep track of my practice" is switched on. A phone that already
 has ticks or notes starts with it on, and switching it off hides them
 without deleting them.
+
+**Feedback (showing that you were heard).** When someone does something, the
+software should answer where they can see it, at once. Like the click of a
+light switch, or a lift button that lights up when pressed. Without it, a
+rule working perfectly looks the same as a fault, and people press again or
+give up.
+*Here:* Adam used to take up water from the still pool with his back hiding
+it, so the pool seemed broken. Now rings spread, drops fall from his hands,
+and a light shows where to pour (AB#202).

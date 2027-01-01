@@ -194,6 +194,39 @@ export function createCharacter({ eve = false } = {}) {
   held.position.set(0, 0.29, 0.43);
   held.visible = false;
   torso.add(held);
+  // AB#202: seen from behind, as the view mostly is, his body hides his
+  // hands; but cupped hands drip, and the drops fall bright at either side
+  // of him, where they can be seen. One small cloud of points.
+  const DRIPS = 8;
+  const dripPos = new Float32Array(DRIPS * 3);
+  const dripGeo = new THREE.BufferGeometry();
+  dripGeo.setAttribute('position', new THREE.BufferAttribute(dripPos, 3));
+  const drop = document.createElement('canvas');
+  drop.width = drop.height = 32;
+  const wg = drop.getContext('2d');
+  const wr = wg.createRadialGradient(16, 16, 0, 16, 16, 16);
+  wr.addColorStop(0, 'rgba(255, 255, 255, 1)');
+  wr.addColorStop(0.4, 'rgba(190, 232, 255, 1)');
+  wr.addColorStop(0.75, 'rgba(96, 176, 232, 0.85)');
+  wr.addColorStop(1, 'rgba(96, 176, 232, 0)');
+  wg.fillStyle = wr;
+  wg.fillRect(0, 0, 32, 32);
+  const drips = new THREE.Points(dripGeo, new THREE.PointsMaterial({
+    map: new THREE.CanvasTexture(drop), size: 0.17, transparent: true, depthWrite: false,
+  }));
+  drips.frustumCulled = false;
+  drips.visible = false;
+  torso.add(drips);
+  function drip() {
+    for (let i = 0; i < DRIPS; i++) {
+      const side = i % 2 ? 1 : -1;
+      const u = (idle * 1.1 + i * 0.39) % 1;      // each in its own time
+      dripPos[i * 3] = side * (0.4 + 0.05 * (i % 3) + 0.05 * u);
+      dripPos[i * 3 + 1] = 0.3 - 1.05 * u * u;    // falling, faster as it goes
+      dripPos[i * 3 + 2] = 0.16;
+    }
+    dripGeo.attributes.position.needsUpdate = true;
+  }
   // A fruit given into the same cupped hands (v30, Genesis 2:16) — shown
   // while he holds it, growing smaller with each bite.
   let holding = null;
@@ -693,6 +726,8 @@ export function createCharacter({ eve = false } = {}) {
 
     wearRobe(dt);
     held.visible = carry > 0.6 && carrying && !holding && climb < 0.5;
+    drips.visible = held.visible;
+    if (held.visible) drip();
     fruitHeld.visible = !!holding && !holding.leaf && !holding.seed && climb < 0.5;
     seedHeld.visible = seeded && climb < 0.5;
     leafHeld.visible = !!holding && !!holding.leaf && climb < 0.5;

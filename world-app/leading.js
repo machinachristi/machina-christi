@@ -12,6 +12,7 @@ import { TREE_OF_LIFE_POS, TREE_OF_KNOWLEDGE_POS } from './scenes/vegetation.js'
 import { LADDER_FOOT } from './scenes/ladder.js';
 import { HARP_AT, HARP_STAND } from './scenes/psaltery.js';
 import { STONE, STAND } from './scenes/beginning.js';
+import { CARRY } from './scenes/watering.js';
 import { clamp, shortestAngle } from './util.js';
 
 const HALF_RIVER = 2.6;       // m: from the river's middle to its edge (terrain.js), west of where it divides
@@ -48,6 +49,8 @@ export function createLeading({ garden, character, camera, wings, stations, wayf
     const z = riverZ(x);
     return { x, z: z + (me.z < z ? -1 : 1) * (HALF_RIVER + off) };
   };
+  // Near enough the pool to be at the watering (AB#202).
+  const nearPool = () => poolEdgeDist(me.x, me.z) < CARRY;
   // v50: the still pool's shore on his side of it, `off` out from its water
   // (terrain.js) — at 0.5, where he stands to take water up.
   const poolSide = (off) => poolBrink(me.x, me.z, off);
@@ -167,7 +170,7 @@ export function createLeading({ garden, character, camera, wings, stations, wayf
   // cannot be done just now, a few words saying why.
   // (What he holds is never in the way of a thing asked for: a lamb leaps down,
   // AB#201 — act.ready — and water he lets fall, v50, unless it is for pouring
-  // that he was asked — `dryHands`, below.)
+  // that he was asked — `want`, below.)
   const LATER = 'Another time';
 
   function toFruit() {
@@ -259,9 +262,9 @@ export function createLeading({ garden, character, camera, wings, stations, wayf
       if (!dry.length) return LATER;                       // all of it green today
       if (garden.carrying) {
         const p = nearest(dry);
-        return { at: over(p, 1.2), say: 'Pour it here', now: true, act: () => go([p]) };
+        return { at: over(p, 1.2), say: 'Pour it here', now: nearPool(), act: () => go([p]) };
       }
-      // v50: water is taken up at the still pool, standing at its edge.
+      // v50: water is taken up at the still pool, in it or at its edge.
       const b = poolSide(0.5);
       return { at: over(b, 1.2), still: poolEdgeDist(me.x, me.z) < 0.9, act: () => go([b]) };
     },
@@ -303,8 +306,12 @@ export function createLeading({ garden, character, camera, wings, stations, wayf
   return {
     update, letGo, ready, look,
     // What the visitor has asked for and not yet had, or null (works.js, each
-    // frame): no water is kept in his hands meanwhile.
-    want(id) { wanted = id; },
+    // frame): as it is asked for, any water in his hands is let fall (v50),
+    // so that it never stands in the way.
+    want(id) {
+      if (id && id !== 'ground' && id !== wanted) garden.spill();
+      wanted = id;
+    },
     // Everything let go, for good (main.js, if the light ever fails).
     putOut() { letGo(); wanted = null; },
     ids: Object.keys(LEADS),
@@ -321,9 +328,15 @@ export function createLeading({ garden, character, camera, wings, stations, wayf
     far: l => (l.far !== undefined ? l.far : apart(l.at, me)),
     get sent() { return sent; },
     get busy() { return sent || calling > 0; },
-    // v50: whether something other than water was asked for: any water in
-    // his hands is let fall, and none taken up, so it never stands in the
-    // way (garden.js).
-    get dryHands() { return !!wanted && wanted !== 'ground'; },
+    // Whether something other than water was asked for, and waits for him…
+    get asked() { return !!wanted && wanted !== 'ground'; },
+    // …and whether he is on his way to it just now: no water is taken up
+    // then, though his way lie through the pool (garden.js).
+    get dryHands() { return this.asked && this.busy; },
+    // AB#202: with something else asked for he has come into the pool of
+    // himself and taken up water, which is the newer wish (works.js) — and
+    // whether that water is still in his hands, and he still by the pool.
+    get tookWater() { return this.asked && garden.carrying && !!this.lead('ground').now; },
+    get hasWater() { return garden.carrying && nearPool(); },
   };
 }
