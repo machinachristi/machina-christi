@@ -73,9 +73,11 @@ test.describe('home page', () => {
     expect(errors).toEqual([]);
   });
 
-  test('the front door says what this place is (AB#143)', async ({ page }) => {
+  // The line under the name came off at the owner's word (AB#200).
+  test('the front door gives the name alone, with no tagline', async ({ page }) => {
     await page.goto('/index.html');
-    await expect(page.locator('.hero .tagline')).toHaveText('A little place to pray, to learn, and to wander');
+    await expect(page.locator('.hero h1')).toBeVisible();
+    await expect(page.locator('.hero')).not.toContainText('A little place');
   });
 
   // "Gospel" opens the day's readings at USCCB in one tap (AB#192), by the
