@@ -49,7 +49,7 @@ Each fix is its own commit on `fix/mobile-audit`. Every fix was re-checked the w
 | 8 | Low | Eden boot (17 scene modules: willows, vine, almond, camphire, spices, rocks, ram, …) | 207 one-time `BufferGeometry.toNonIndexed(): already non-indexed` console warnings. The world works fine. | Touching 17 modules the weekly `update-world` routine owns is a refactor. Simplest fix: drop `.toNonIndexed()` where three.js already builds the geometry non-indexed, or use a `g.index ? g.toNonIndexed() : g` helper in `util.js`. Better done in an interactive Eden session. |
 | 9 | Low | Eden | `THREE.Clock` deprecation warning (r185 wants `THREE.Timer`). | Same reason; harmless today. |
 | 10 | Low | Ordo day arrows (30px circles); Workshop tier buttons (40×31 on ≤375px phones) | Smaller than the 44px guideline. | Unsure: unlike the text links, these are visible shapes, so enlarging them is a design change. Your call. |
-| 11 | Low | Ordo data | Calendars exist for 2026–2027 only. From 1 Jan 2028 every day shows the "isn't available yet" notice (handled gracefully). | Upkeep, not a bug yet. Run `scripts/fetch-calendar.mjs` for 2028 sometime in 2027. |
+| 11 | Low | Ordo data | Calendars and Gospels exist for 2026–2028 (2028 added in AB#140). From 1 Jan 2029 every day shows the "isn't available yet" notice (handled gracefully). Heaven reads a year ahead, so it needs 2029 from 1 Jan 2028. | Upkeep, not a bug yet. Add 2029 before the end of 2027, by the steps in `docs/explained/ordo-daily-page.md`. |
 
 ### Things I was unsure about
 
