@@ -29,7 +29,7 @@ afterthought: every phase of work adds to them.
   - [A game inside the garden — the waymarker at the gate, and Camino behind it](eden-camino-station.md)
   - [What Adam can do — a verse, a page of pictures, and a light when you ask](eden-works.md)
   - [Eden revamp — a large place, a great tree, new light, the ladder by night, and verses](eden-revamp.md) (built in stages; grows with each one)
-  - [Eden's first seconds — a full shopping list, no double asking, and the title card that stays](eden-first-seconds.md)
+  - [Eden's first seconds — a full shopping list, no double asking, and the title card that stays](eden-first-seconds.md) (and why Adam stumbled as he set out)
   - [A ruler for Eden's opening — how long the garden takes, step by step](eden-timing-readout.md)
   - [Three gates — Pray, Wander, Build: moving the rooms without losing a door](three-gates.md) (built in steps; grows with each one)
   - [The photocopy that wasn't there — why five API tests seemed to blame Node 26](api-tests-fresh-checkout.md)
