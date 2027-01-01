@@ -478,13 +478,12 @@ export async function createGarden(scene, rng) {
   // speed, free (v44): how fast he goes, m/s, and whether he stands on his
   // feet as himself (not lying back, nor on the ladder) — what the Tree of
   // Life asks before the garden's praise goes out from it.
-  // handsWanted (v50): whether his hands are kept for something the visitor
-  // asked for (on his way to it, or while it waits for him) — he takes up no
-  // lamb meanwhile.
+  // eye (AB#201): where the visitor sees from, and which way (x, z, fx, fz) —
+  // for what may only happen out of their sight.
   // dryHands (v50): whether something other than water was asked for — he
   // lets any water in his hands fall, and takes up none meanwhile.
   function update(dt, playerPos, lure = null, facing = 0, gaze = null, arms = null, dancing = false,
-    speed = 0, free = true, handsWanted = false, dryHands = false) {
+    speed = 0, free = true, eye = null, dryHands = false) {
     sky.setGaze(gaze ? gaze.k : 0);
     const hour = sky.update(dt, playerPos);   // the rain's drum rides with the walker
     // On the seventh day (v11, Genesis 2:2-3) the wind holds still and every
@@ -560,20 +559,24 @@ export async function createGarden(scene, rng) {
     // up and no fruit given until it is down again — nor while he dances (v38).
     // v47: water is worth taking up while a tree he planted would drink it.
     // v50: asked for anything but water, he lets it fall, and takes up none.
-    if (dryHands) watering.spill();
-    watering.update(dt, playerPos, flock.cradling || dancing || dryHands, planting.thirsty);
+    // AB#201: nor with the lamb in his arms, or on his way to take it up —
+    // however the water came there, it falls, and the lamb is never kept
+    // waiting for it.
+    const forLamb = flock.cradling || flock.asked === 'lamb';
+    if (dryHands || forLamb) watering.spill();
+    watering.update(dt, playerPos, forLamb || dancing || dryHands, planting.thirsty);
     blossom.update(dt, playerPos, hour.night);
     murmuration.update(dt, hour.t, playerPos, facing, hour.sunAz, !!(gaze && gaze.lying));
     living.update(dt, playerPos, hour, hour.moonDir, praise.ring);
     // (Nor while he is bent down planting, v47.)
-    gather.update(dt, playerPos, facing, flock.cradling || dancing || planting.busy);
+    gather.update(dt, playerPos, facing, forLamb || dancing || planting.busy);
     // v47: the seed of a fruit eaten, planted by the river and watered —
     // not with a lamb in his arms, nor dancing, sitting, lying back or on
     // the ladder.
-    planting.update(dt, playerPos, facing, flock.cradling || dancing || !!lure || !free, watering.carrying);
+    planting.update(dt, playerPos, facing, forLamb || dancing || !!lure || !free, watering.carrying);
     flock.update(dt, playerPos, hour.t, hour.night, {
-      arms, facing, resting: !!lure, handsFull: watering.carrying || gather.busy || planting.busy || dancing || handsWanted, joy: dancing || parting.rejoicing,
-      praise: praise.ring,
+      arms, facing, resting: !!lure, handsFull: watering.carrying || gather.busy || planting.busy || dancing, joy: dancing || parting.rejoicing,
+      praise: praise.ring, free, eye,
     });
     host.update(dt, hour, gaze);
     ladder.update(dt);
@@ -695,7 +698,8 @@ export async function createGarden(scene, rng) {
     crossing: CROSSING,
     constellations: sky.constellations,
     fauna: creatures.fauna,
-    named: creatures.named,
+    // (AB#201: and the flock's, as he comes near them, if nothing else is named.)
+    named: () => creatures.named() || flock.near(),
     namedThing: creatures.namedThing,
     gate: gate.state,
     reeds: reeds.count,
@@ -769,8 +773,8 @@ export async function createGarden(scene, rng) {
     watering: watering.state,
     // A word for the work just done has the line first (the watering, then
     // the fruit given, v30); then the garden's praise, as it goes out (v44);
-    // then the living water's name (v30); then the sheep's, as they fall in
-    // behind him or lie down round him (v31); then the great flock of birds'
+    // then the living water's name (v30); then the sheep's, as they come
+    // to him or lie down round him (v31); then the great flock of birds'
     // own name, the moment it comes to him (v29).
     // (Before them all, v49, the waters' own word as they part.)
     tending: () => parting.caption() || planting.caption() || watering.caption() || gather.caption() || praise.caption() || living.caption()
@@ -842,6 +846,18 @@ export async function createGarden(scene, rng) {
     // v50: the water in his hands let fall — asked to do something else, he
     // never keeps it at the cost of that. Returns whether there was any.
     spill: () => watering.spill(),
+    // AB#201: and a lamb in his arms leaps down. Both, and his hands are
+    // free: nothing he holds ever keeps him from a thing he is asked to do.
+    freeHands() { const a = watering.spill(), b = flock.leap(); return a || b; },
+    lambDown: () => flock.leap(),
+    // What a tap on one of the flock asks (flock.js).
+    sheep: flock.sheep,
+    callFlock: flock.call,
+    askFlock: flock.ask,
+    endFlock: flock.end,
+    get flockAsked() { return flock.asked; },
+    get beckoning() { return flock.calling; },
+    get takingUp() { return flock.takingUp; },
     // v38: whether a fruit is falling into his hands, held, or being eaten.
     get gathering() { return gather.busy; },
     // v36 (Isaiah 40:11): the lamb in his arms, and how far he is bent to it.

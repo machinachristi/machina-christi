@@ -13,6 +13,58 @@
 const { test, expect } = require('@playwright/test');
 const { gotoWorldReady, appFrame, getState, dist2d, enterHeaven, leaveHeaven, expectInBudget, watchPageErrors } = require('./world-helpers');
 
+// AB#201: a real tap on one of the flock ('lamb' or 'sheep'), wherever it now
+// stands, tried until `took` says the garden has answered it. Nothing but a
+// tap begins anything with them, so this is the way in for every check of
+// them. He is set down a little way off, facing it, whenever it is out of
+// sight (or he stands in its light).
+async function tapFlock(page, which, took) {
+  const frame = appFrame(page);
+  const box = await page.locator('iframe').boundingBox();
+  let unseen = 0;
+  await expect.poll(async () => {
+    if (took(await getState(page))) return true;
+    const at = await frame.evaluate((which) => {
+      for (const S of window.__world.getState().flock.sheep) {
+        if (S.lamb !== (which === 'lamb')) continue;
+        const p = window.__world.screenOf(S.x, S.z, S.s * (0.6 - 0.2 * S.lie));
+        if (p && p.x > 20 && p.x < innerWidth - 20 && p.y > 60 && p.y < innerHeight - 90
+          && window.__world.sheepAt(p.x, p.y) === which) return p;
+      }
+      return null;
+    }, which);
+    if (!at) {
+      // (Time for the camera to come round behind him before he is moved again.)
+      if (unseen++ % 12 === 0) {
+        await frame.evaluate((which) => {
+          const S = window.__world.getState().flock.sheep.find(h => h.lamb === (which === 'lamb'));
+          window.__world.teleport(S.x + 1, S.z - 5, 0);
+        }, which);
+      }
+      return false;
+    }
+    await page.mouse.click(box.x + at.x, box.y + at.y);
+    await page.waitForTimeout(300);
+    return took(await getState(page));
+  }, { timeout: 90000, intervals: [500] }).toBe(true);
+}
+// The first touch of a visit only skips the opening shot.
+async function firstTouch(page) {
+  const { height } = page.viewportSize();
+  await page.mouse.click(12, height - 12);
+  await expect.poll(async () => (await getState(page)).camDist, { timeout: 45000 }).toBeLessThan(13);
+}
+// Seconds of the garden's own time (one day is 420 s, sky.js), however slowly
+// this machine draws them, asking `each` of the garden's state all the while.
+async function gardenSeconds(page, seconds, each = () => {}) {
+  const t0 = (await getState(page)).time.t;
+  await expect.poll(async () => {
+    const s = await getState(page);
+    each(s);
+    return ((s.time.t - t0 + 1) % 1) * 420;
+  }, { timeout: 60000 + seconds * 5000, intervals: [200] }).toBeGreaterThan(seconds);
+}
+
 test.describe('the garden\'s features', () => {
   test('the river parts into four heads east of the garden (Genesis 2:10)', async ({ page }) => {
     await gotoWorldReady(page);
@@ -548,10 +600,11 @@ test.describe('the garden\'s features', () => {
     }, { timeout: 30000 }).toBe(true);
   });
 
-  test('the flock knows him: it follows where he leads, lies down round him, and rests at noon (v31, John 10:4; Psalm 23:2)', async ({ page }) => {
-    test.setTimeout(150000);
+  test('the flock knows him: a tap calls it, it walks at his side, one stop lays it down round him, and it rests at noon (v31, AB#201, John 10:4; Psalm 23:2)', async ({ page }) => {
+    test.setTimeout(240000);
     await gotoWorldReady(page);
     const frame = appFrame(page);
+    await firstTouch(page);
 
     // Three sheep — a ewe, a ram and their lamb — graze their own pasture, none yet following.
     const f0 = (await getState(page)).flock;
@@ -559,62 +612,107 @@ test.describe('the garden\'s features', () => {
     expect(f0.following).toBe(0);
     for (const s of f0.sheep) expect(Math.hypot(s.x - f0.home.x, s.z - f0.home.z)).toBeLessThan(7);
 
-    // Walk in among them and they fall in behind him, and the flock's name
-    // is given.
-    await frame.evaluate(([x, z]) => window.__world.teleport(x, z, Math.PI / 2), [f0.home.x, f0.home.z]);
-    await expect.poll(async () => (await getState(page)).flock.following, { timeout: 30000 }).toBeGreaterThanOrEqual(2);
-    await expect.poll(async () => frame.locator('.naming__name').textContent(), { timeout: 30000 }).toBe('Tson');
+    // A tap on a grown one, from where the visit begins: he calls the once,
+    // and they all come, though only the nearest may be within his hearing.
+    await tapFlock(page, 'sheep', s => s.flock.following === 3);
+    expect((await getState(page)).flock.calls).toBe(1);
 
-    // Lead them off across the meadow: they come after him, and stay with
-    // him. (A tap-walk may stop a little short beside something it names on
-    // the way, so this asks only that he has gone well on, not where he ends.)
+    // He leads them off across the meadow, and they come with him.
     const to = { x: f0.home.x + 12, z: f0.home.z - 5 };
     await frame.evaluate(([x, z]) => window.__world.walkTo(x, z), [to.x, to.z]);
     await expect.poll(async () => {
       const s = await getState(page);
       if (Math.hypot(s.pos.x - f0.home.x, s.pos.z - f0.home.z) < 5) return false;
-      const near = s.flock.sheep.filter(h => h.mode === 'follow' && Math.hypot(h.x - s.pos.x, h.z - s.pos.z) < 8);
-      return near.length >= 2;
+      return s.flock.sheep.filter(h => h.mode === 'follow' && dist2d(h, s.pos) < 6).length >= 2;
     }, { timeout: 45000 }).toBe(true);
 
-    // He stands: his followers come round him and lie down, and the psalm's
-    // word is given. Having lain down, they follow him no further.
+    // He stands, and it is over: they lie down round him, the psalm's word is
+    // given, and no lamb has gone up in his arms for his standing there.
     await expect.poll(async () => {
       const f = (await getState(page)).flock;
-      return f.rests > 0 && f.following === 0 && f.sheep.filter(h => h.rested).length >= 2;
-    }, { timeout: 45000 }).toBe(true);
+      return f.rests === 1 && f.following === 0 && f.round >= 2;
+    }, { timeout: 60000 }).toBe(true);
     await expect.poll(async () => frame.locator('.naming__name').textContent(), { timeout: 30000 }).toBe('Yarbitseni');
+    expect((await getState(page)).flock.carry).toMatchObject({ stage: 'none', lifts: 0 });
 
-    // While he stays beside them they stay lying down, not following.
-    await page.waitForTimeout(1500);
-    {
-      const f = (await getState(page)).flock;
-      expect(f.following).toBe(0);
-      expect(f.sheep.filter(h => h.rested && h.lie > 0.6).length).toBeGreaterThanOrEqual(2);
-    }
-    // He walks a little way off: they do not come after him.
+    // He goes off and comes back among them: they do not follow.
     const lay = (await getState(page)).pos;
     await frame.evaluate(([x, z]) => window.__world.teleport(x, z), [lay.x + 8, lay.z]);
-    await page.waitForTimeout(1500);
-    expect((await getState(page)).flock.following).toBe(0);
-    // He comes back among them: they know him again and follow.
+    await gardenSeconds(page, 1.5);
     await frame.evaluate(([x, z]) => window.__world.teleport(x, z), [lay.x, lay.z]);
-    await expect.poll(async () => (await getState(page)).flock.following, { timeout: 30000 }).toBeGreaterThanOrEqual(2);
+    await gardenSeconds(page, 3, s => expect(s.flock.following).toBe(0));
 
-    // He goes far off: they let him go, and graze where he led them — the
-    // pasture is now nearer the place he left them than the one they came from.
-    const left = (await getState(page)).pos;
-    await frame.evaluate(() => window.__world.teleport(30, -30));
-    await expect.poll(async () => {
-      const f = (await getState(page)).flock;
-      const fromLeft = Math.hypot(f.home.x - left.x, f.home.z - left.z);
-      const fromOld = Math.hypot(f.home.x - f0.home.x, f.home.z - f0.home.z);
-      return f.following === 0 && fromLeft < fromOld;
-    }, { timeout: 30000 }).toBe(true);
+    // Where he led them is their pasture now.
+    const { home } = (await getState(page)).flock;
+    expect(dist2d(home, lay)).toBeLessThan(dist2d(home, f0.home));
 
     // Through the heat of the middle day the grazing flock lies down.
-    await frame.evaluate(() => window.__world.setTime('noon'));
+    await frame.evaluate(() => { window.__world.teleport(30, -30); window.__world.setTime('noon'); });
     await expect.poll(async () => (await getState(page)).flock.lying, { timeout: 30000 }).toBeGreaterThanOrEqual(2);
+  });
+
+  test('only a tap begins it: walking through the flock, and standing in the midst of it, gathers none and lifts no lamb; they lift their heads to him (AB#201)', async ({ page }) => {
+    test.setTimeout(240000);
+    await gotoWorldReady(page);
+    const frame = appFrame(page);
+    await firstTouch(page);
+    const untouched = s => expect(s.flock).toMatchObject({ following: 0, joins: 0, asked: null, carry: { stage: 'none', lifts: 0 } });
+    const { home } = (await getState(page)).flock;
+    await frame.evaluate(h => window.__world.teleport(h.x - 7, h.z - 2, Math.PI / 2), home);
+    await frame.evaluate(h => window.__world.walkTo(h.x + 7, h.z - 1), home);
+    let nearest = Infinity;
+    await expect.poll(async () => {
+      const s = await getState(page);
+      untouched(s);
+      nearest = Math.min(nearest, ...s.flock.sheep.map(h => dist2d(h, s.pos)));
+      return s.walk.target === null;
+    }, { timeout: 60000, intervals: [150] }).toBe(true);
+    expect(nearest).toBeLessThan(5);
+    // Longer than it once took him to stoop for the lamb, and set it down.
+    let heeded = false;
+    await frame.evaluate(h => window.__world.teleport(h.x, h.z, 0), home);
+    await gardenSeconds(page, 9, (s) => { untouched(s); heeded = heeded || s.flock.sheep.some(h => h.heeds); });
+    expect(heeded).toBe(true);
+  });
+
+  test('at his side, never before the eye: as he leads them none stands between him and the camera; a tap on one that follows lays them down though he walks on (AB#201)', async ({ page }) => {
+    test.setTimeout(240000);
+    await gotoWorldReady(page);
+    const frame = appFrame(page);
+    await firstTouch(page);
+    await tapFlock(page, 'sheep', s => s.flock.following === 3);
+    // Straight out over the open meadow to the south, the camera behind him.
+    const from = (await getState(page)).pos;
+    await frame.evaluate(p => window.__world.walkTo(p.x + 1, p.z - 17), from);
+    let seen = 0;
+    await expect.poll(async () => {
+      const s = await getState(page);
+      if (dist2d(s.pos, from) < 9) return false;
+      const ex = s.cam.x - s.pos.x, ez = s.cam.z - s.pos.z, e = Math.hypot(ex, ez);
+      for (const h of s.flock.sheep) {
+        const hx = h.x - s.pos.x, hz = h.z - s.pos.z;
+        const toEye = (hx * ex + hz * ez) / e, aside = Math.abs(hx * ez - hz * ex) / e;
+        if (toEye > 0.5) expect(aside, 'aside of the line of sight').toBeGreaterThan(0.6);
+      }
+      seen++;
+      return seen >= 4;
+    }, { timeout: 60000, intervals: [200] }).toBe(true);
+    // Tapped again as they go, they stay where they are.
+    await expect.poll(async () => {
+      const s = await getState(page);
+      if (!s.flock.following) return true;
+      const at = await frame.evaluate(() => {
+        for (const S of window.__world.getState().flock.sheep) {
+          const p = !S.lamb && window.__world.screenOf(S.x, S.z, S.s * 0.6);
+          if (p && window.__world.sheepAt(p.x, p.y) === 'sheep') return p;
+        }
+        return null;
+      });
+      if (at) await page.mouse.click(at.x, at.y);
+      await page.waitForTimeout(150);
+      return (await getState(page)).flock.following === 0;
+    }, { timeout: 45000, intervals: [300] }).toBe(true);
+    await expect.poll(async () => (await getState(page)).flock.sheep.filter(h => h.rested || h.mode === 'graze').length, { timeout: 30000 }).toBe(3);
   });
 
   test('consider the heavens: tap the sky and he lies back to look up — the flock wheels over him by day, and by night the stars come out and each sign is named (v34, Psalm 8:3; Genesis 15:5; Psalm 147:4)', async ({ page }) => {
@@ -931,16 +1029,14 @@ test.describe('the garden\'s features', () => {
     expect(dist2d(s.pos, where)).toBeLessThan(0.5);
   });
 
-  test('the lamb carried: stand among the flock and he takes its lamb up in his arms, carries it on his shoulders as he walks, and sets it down beside its mother when he stands (v36, Isaiah 40:11; Luke 15:5)', async ({ page }) => {
-    test.setTimeout(180000);
+  test('the lamb carried: a tap on it and he goes to it and takes it up in his arms, carries it on his shoulders as he walks, and sets it down beside its mother when he stands (v36, AB#201, Isaiah 40:11; Luke 15:5)', async ({ page }) => {
+    test.setTimeout(240000);
     await gotoWorldReady(page);
     const frame = appFrame(page);
-    const f0 = (await getState(page)).flock;
-    expect(f0.carry.stage).toBe('none');
+    await firstTouch(page);
+    expect((await getState(page)).flock.carry.stage).toBe('none');
 
-    // Walk in among them and stand: they come round him, the lamb comes in
-    // to his feet, and he stoops and takes it up into his arms.
-    await frame.evaluate(([x, z]) => window.__world.teleport(x, z, Math.PI / 2), [f0.home.x, f0.home.z]);
+    await tapFlock(page, 'lamb', s => s.flock.asked === 'lamb' || s.flock.carry.lifts > 0);
     await expect.poll(async () => (await getState(page)).flock.carry.stage, { timeout: 45000 }).toBe('held');
     {
       const s = await getState(page);
@@ -949,12 +1045,11 @@ test.describe('the garden\'s features', () => {
       expect(lamb.up).toBeGreaterThan(0.9);
       expect(dist2d(lamb, s.pos)).toBeLessThan(0.9);   // in his arms, not on the grass
       expect(s.flock.carry.lifts).toBe(1);
+      expect(s.flock.following).toBeGreaterThanOrEqual(1);   // its mother comes too
     }
     await expect.poll(async () => frame.locator('.naming__name').textContent(), { timeout: 30000 }).toBe('Uvecheiko yissa');
 
-    // He walks on with it: it rides up across his shoulders, and goes with
-    // him. (Whether the ewe and the ram come too depends on whether they had
-    // already lain down round him while he stood — v31's rule, unchanged.)
+    // He walks on with it: it rides up across his shoulders, and goes with him.
     const start = (await getState(page)).pos;
     await frame.evaluate(([x, z]) => window.__world.walkTo(x, z), [start.x + 12, start.z - 5]);
     await expect.poll(async () => (await getState(page)).flock.carry.shoulders, { timeout: 30000 }).toBe(true);
@@ -964,19 +1059,65 @@ test.describe('the garden\'s features', () => {
       return dist2d(s.pos, start) >= 5 && lamb.mode === 'carried' && dist2d(lamb, s.pos) < 0.9;
     }, { timeout: 45000 }).toBe(true);
 
-    // He stands: it comes down into his arms again and onto the grass
-    // beside him, and the word for it is given; it is on its own feet again.
+    // He stands, the once: it comes down into his arms again and onto the
+    // grass beside him, and the word for it is given; and they all lie down.
     await expect.poll(async () => frame.locator('.naming__name').textContent(), { timeout: 45000 }).toBe('Alot yenahel');
-    const down = await getState(page);
-    {
-      const lamb = down.flock.sheep.find(h => h.lamb);
-      expect(down.flock.carry.setDowns).toBe(1);
-      expect(lamb.mode === 'follow' || lamb.rested).toBe(true);
-      expect(lamb.up).toBe(0);
-      expect(down.flock.carry.bleats).toBeGreaterThanOrEqual(2);
-    }
-    // It skips about, and then lies down round him: the psalm's word again.
-    await expect.poll(async () => (await getState(page)).flock.rests, { timeout: 45000 }).toBeGreaterThan(down.flock.rests);
+    await expect.poll(async () => (await getState(page)).flock.rests, { timeout: 45000 }).toBe(1);
+    const f = (await getState(page)).flock;
+    expect(f).toMatchObject({ following: 0, asked: null, carry: { stage: 'none', lifts: 1, setDowns: 1 } });
+    expect(f.carry.bleats).toBeGreaterThanOrEqual(2);
+    expect(f.sheep.find(h => h.lamb)).toMatchObject({ up: 0, mode: 'graze' });
+  });
+
+  test('the lamb is never in the way: tapped again he sets it down; and asked to dance with it in his arms, it leaps down and he dances (AB#201)', async ({ page }) => {
+    test.setTimeout(240000);
+    await page.addInitScript(() => localStorage.setItem('camino_works', JSON.stringify({ found: ['lamb', 'dance', 'praise'] })));
+    await gotoWorldReady(page);
+    const frame = appFrame(page);
+    await firstTouch(page);
+    const take = async () => {
+      await tapFlock(page, 'lamb', s => s.flock.asked === 'lamb' || s.flock.carry.stage !== 'none');
+      await expect.poll(async () => (await getState(page)).flock.carry.stage, { timeout: 45000 }).toBe('held');
+    };
+    await take();
+    const at = await frame.evaluate(() => window.__world.whereIsHe());
+    await page.mouse.click(at.x, at.y);
+    await expect.poll(async () => (await getState(page)).flock.carry, { timeout: 30000 }).toMatchObject({ stage: 'none', setDowns: 1 });
+    expect((await getState(page)).dance.times).toBe(0);
+
+    await take();
+    await frame.locator('.works-leaf').click();
+    await frame.locator('.work[data-work="dance"]').click();
+    await expect(frame.locator('.works__show')).toBeVisible();   // (and no "Empty hands first")
+    await frame.locator('.works__show').click();
+    await expect.poll(async () => (await getState(page)).flock.carry.stage, { timeout: 30000 }).toBe('none');
+    await expect(frame.locator('.works-light')).toBeVisible({ timeout: 20000 });
+    await frame.locator('.works-light').dispatchEvent('click');
+    await expect.poll(async () => (await getState(page)).dance.times, { timeout: 20000 }).toBe(1);
+  });
+
+  test('over the river with the lamb: standing in the water he keeps it, and one stop on the far bank sets it down, though its mother cannot come (AB#201)', async ({ page }) => {
+    test.setTimeout(240000);
+    await gotoWorldReady(page);
+    const frame = appFrame(page);
+    await firstTouch(page);
+    await tapFlock(page, 'lamb', s => s.flock.asked === 'lamb' || s.flock.carry.lifts > 0);
+    await expect.poll(async () => (await getState(page)).flock.carry.stage, { timeout: 45000 }).toBe('held');
+    const X = -13;
+    const z = await frame.evaluate(async x => (await import('/world-app/scenes/terrain.js')).riverZ(x), X);
+    const walk = async (x, z, done) => expect.poll(async () => {
+      const s = await getState(page);
+      if (!s.walk.target && !done(s)) await frame.evaluate(([x, z]) => window.__world.walkTo(x, z), [x, z]);
+      return done(s);
+    }, { timeout: 90000, intervals: [150] }).toBe(true);
+    await walk(X, z, s => s.walk.wading && Math.abs(s.pos.z - z) < 0.8);
+    await gardenSeconds(page, 4);
+    expect((await getState(page)).flock.carry).toMatchObject({ stage: 'held', setDowns: 0 });
+    await walk(X, z + 6, s => s.pos.z > z + 5);
+    await expect.poll(async () => (await getState(page)).flock.carry, { timeout: 45000 }).toMatchObject({ stage: 'none', setDowns: 1 });
+    const s = await getState(page);
+    expect(s.flock.following).toBe(0);
+    expect(s.flock.sheep.find(h => h.lamb).z).toBeGreaterThan(z + 2);
   });
 
   test('doves by the rivers of waters: white doves wash in a shallow of the slow reach, dip and shake off the water, all wash at once when he comes among them, and are gone by night (v36, Song of Solomon 5:12)', async ({ page }) => {
@@ -1603,10 +1744,9 @@ test.describe('the garden\'s features', () => {
     expect(start.parting.memorial.stones).toBe(0);
     const mid = start.parting.road.z;
 
-    // In among the flock, until they fall in behind him…
-    const { home } = start.flock;
-    await frame.evaluate(h => window.__world.teleport(h.x, h.z, 0), home);
-    await expect.poll(async () => (await getState(page)).flock.following, { timeout: 60000 }).toBeGreaterThanOrEqual(2);
+    // He calls the flock (AB#201: by a tap), and it comes with him…
+    await firstTouch(page);
+    await tapFlock(page, 'sheep', s => s.flock.following >= 2);
 
     // …and on up the road, over the river. It parts before he comes to it:
     // not one step of the way is waded.
@@ -2571,11 +2711,9 @@ test.describe('what Adam can do: the verse, the leaf, the pictures and the light
       window.__world.teleport(x, z, Math.PI / 2);
       document.querySelector('.works__show').click();
     }, [home.x, home.z]);
-    // He stands among them, gathered round him, longer than it takes him to
-    // stoop for the lamb (v36): his hands are kept for what was asked.
-    await expect.poll(async () => { const s = await getState(page); return s.flock.gathered || s.eagle.mode !== 'soar'; },
-      { timeout: 60000 }).toBe(true);
-    await gardenTime(page, 4);
+    // He stands among them, longer than it once took him to stoop for the
+    // lamb (v36; AB#201: he does so now only when the lamb is tapped).
+    await gardenTime(page, 6);
     expect((await getState(page)).flock.carry).toMatchObject({ stage: 'none', lifts: 0 });
     // A tap on the light, and he calls her; she comes down, and still no lamb.
     await frame.locator('.works-light').dispatchEvent('click');
@@ -2583,6 +2721,38 @@ test.describe('what Adam can do: the verse, the leaf, the pictures and the light
     const s = await getState(page);
     expect(s.flock.carry).toMatchObject({ stage: 'none', lifts: 0 });
     expect(s.works).toMatchObject({ target: 'eagle', chosen: true });
+  });
+
+  test('water and the lamb: a tap on the light to pour it never spills it on the way; but a tap on the lamb, and the water falls and he takes the lamb up (AB#201)', async ({ page }) => {
+    test.setTimeout(240000);
+    await remember(page, ['dance', 'ground', 'lamb']);
+    await gotoWorldReady(page);
+    const frame = appFrame(page);
+    await firstTouch(page);
+    const water = async () => (await getState(page)).watering;
+    const fill = async () => {
+      await frame.evaluate(() => window.__world.teleport(0, -9.5, Math.PI));
+      // (Sent on again if he stops on the way, to give some creature its name.)
+      await expect.poll(async () => {
+        const { walk, watering } = await getState(page);
+        if (!watering.carrying && !walk.target) await frame.evaluate(p => window.__world.walkTo(p.x, p.z), watering.pool);
+        return watering.carrying;
+      }, { timeout: 60000, intervals: [300] }).toBe(true);
+    };
+    await fill();
+    await frame.locator('.works-leaf').click();
+    await tile(frame, 'ground').click();
+    await frame.locator('.works__show').click();
+    await expect.poll(async () => (await works(page)).say, { timeout: 30000 }).toBe('Pour it here');
+    const before = await water();
+    await frame.locator('.works-light').dispatchEvent('click');
+    await expect.poll(async () => (await water()).watered, { timeout: 90000 }).toBe(before.watered + 1);
+    expect((await water()).spilled).toBe(0);
+
+    await fill();
+    await tapFlock(page, 'lamb', s => s.flock.asked === 'lamb' || s.flock.carry.lifts > 0);
+    await expect.poll(async () => (await getState(page)).flock.carry.stage, { timeout: 45000 }).toBe('held');
+    expect(await water()).toMatchObject({ carrying: false, spilled: 1 });
   });
 
   test('when every picture is gold there is no light and no prize: it bids them rest (Genesis 2:2)', async ({ page }) => {

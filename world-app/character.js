@@ -170,6 +170,8 @@ export function createCharacter({ eve = false } = {}) {
   let stoop = 0;
   let bend = 0;             // v47: bent down to set a seed in the ground, 0..1
   let seeded = false;       // v47: a seed in his right hand
+  let beckoning = false;    // AB#201: his right hand up, calling the flock to him
+  let beckon = 0;           // …eased
   let shoulder = 0;         // 0 at his breast → 1 up across his shoulders (flock.js eases it)
   let danceT = -1;          // seconds into the dance (v38), or −1 when he is not dancing
   let danceDir = 1;         // which way round he turns
@@ -564,6 +566,13 @@ export function createCharacter({ eve = false } = {}) {
       armR.rotation.z = armR.rotation.z * (1 - o) + 0.5 * o;
       torso.rotation.x = torso.rotation.x * (1 - o) - 0.08 * o;
     }
+    // Calling the flock (AB#201, John 10:3, "he calleth his own sheep by
+    // name"): his right hand up over his head, and waved to them.
+    beckon = damp(beckon, beckoning ? 1 : 0, 8, dt);
+    if (beckon > 0.001) {
+      armR.rotation.x = armR.rotation.x * (1 - beckon) - 2.7 * beckon;
+      armR.rotation.z = armR.rotation.z * (1 - beckon) + (0.28 + 0.3 * Math.sin(idle * 11)) * beckon;
+    }
     // Playing the harp (v52, Psalm 33:2): both hands lifted before him to the
     // strings, the near one going to whichever sounds.
     harpK = damp(harpK, harping ? 1 : 0, 6, dt);
@@ -726,6 +735,7 @@ export function createCharacter({ eve = false } = {}) {
   function setSeed(b) { seeded = !!b; }
   function setBend(b) { bend = clamp(b || 0, 0, 1); }
   function setPraying(b) { praying = !!b; }
+  function setBeckoning(b) { beckoning = !!b; }
   // v52: whether he plays the harp, and how far along its strings (0..1).
   function setHarping(b, at = harpTo) { harping = !!b; harpTo = clamp(at, 0, 1); }
   // v36: a lamb held in his arms, and how far he is bent down to it (0..1).
@@ -754,7 +764,7 @@ export function createCharacter({ eve = false } = {}) {
 
   return {
     group, update, setSitting, setCarrying, setHolding, setClimbing, setPraying, setLying,
-    setCradling, cradleAt, setDance, setSeed, setBend, setDeepWater, setHarping, setToast, setRobed, readyRobe,
+    setCradling, cradleAt, setBeckoning, setDance, setSeed, setBend, setDeepWater, setHarping, setToast, setRobed, readyRobe,
     get robed() { return robed; },
     // v54: his right hand's own arm, for what is put into it (supper.js's cup).
     hand: armR,

@@ -1566,6 +1566,25 @@ Since v50 he takes up water only at the still pool behind where he begins,
 standing at its edge on purpose. If he is asked for anything else, he lets the
 water fall first.
 
+**Trigger (what sets a thing off).** The one event that makes a piece of
+software act: a tap, a time of day, a door opening. Choosing it matters as much
+as choosing what happens next. A good trigger is something people do on purpose.
+An automatic door that opens for everyone who walks along the pavement works
+perfectly and is still wrong. A thing that can be started also needs a way to
+stop that people would try without being told.
+*Here:* Eden's flock (AB#201) followed Adam because he came near, and gave him
+the lamb because he stood still, and visitors do both all the time without
+meaning anything by it. Now only a tap starts it, and stopping always ends it.
+
+**Port (a numbered door on a computer).** One computer can run many servers at
+once, so each answers at its own number, like flats sharing one street address.
+Two programs cannot have the same number at the same time: the second is turned
+away, and anyone who knocks is answered by whoever was there first.
+*Here:* each copy of the site being tested on the owner's Mac is served at its
+own port. While the flock was being built (AB#201), a test run knocked at a
+number another copy was already using and tested the wrong garden, so every run
+now brings its own number and stops if it is taken.
+
 **Collision shape (the outline things bump into).** A game cannot check every
 leaf and pebble when it asks "is the way blocked?", so each solid thing gets a
 simple outline to bump into, usually a circle. It is like the chalk line round

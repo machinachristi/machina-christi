@@ -437,6 +437,10 @@ const leading = createLeading({
   act: {
     ready() {
       rig.skipIntro();
+      // (AB#201: the lamb only. Water he may have been asked to pour: whether
+      // it falls is for `dryHands` to say.)
+      garden.lambDown();
+      garden.askFlock();
       if (consider.lying) consider.rise();
       dance.stop();
       wings.ask(false);
@@ -447,7 +451,7 @@ const leading = createLeading({
     begin: () => beginning.ask(),
     dance() {
       rig.skipIntro();
-      garden.spill();   // (v50: water in his hands is never in the way)
+      garden.freeHands();   // (v50, AB#201: nothing in his hands is ever in the way)
       return beginDance();
     },
     lie: liePutDown,
@@ -750,10 +754,14 @@ function readIntent(dt, kit) {
   if (tap) {
     rig.skipIntro();
     leading.letGo();
+    garden.askFlock();          // (AB#201: on his way to one of them: no longer, unless this tap asks it)
     const played = harping.on;
     harping.stop();   // (v52: a tap below the strings: he leaves off playing)
     // v54: a tap on the table set for him in heaven, clear of himself, takes
     // him to it. (On him, he dances, as ever.)
+    // AB#201: one of the flock, or the lamb in his arms (which is on him).
+    const onHim = realm.idle && dance.onHim(tap.x, tap.y);
+    const sheep = onHim && garden.cradling && realm.now === 'eden' ? 'held' : flockTap(tap.x, tap.y, onHim);
     const toTable = !behold.on && realm.now === 'heaven' && realm.idle && tableTap(tap.x, tap.y);
     if (!toTable) supper.unask();
     if (behold.on) behold.end();
@@ -762,28 +770,33 @@ function readIntent(dt, kit) {
       dance.stop();
       supper.ask();
       kit.wayfinding.walkTo(HIS_PLACE.x, HIS_PLACE.standZ, kit.namedThing());
-    } else if (realm.idle && dance.onHim(tap.x, tap.y) && (dance.dancing || mayDance(true))) {
+    } else if (sheep === 'held') {
+      // He sets it down, and they all rest. (Not while he is still stooping
+      // to take it up: that is the same tap twice over.)
+      kit.wayfinding.cancel();
+      if (!garden.takingUp) garden.endFlock();
+    } else if (onHim && !sheep && (dance.dancing || mayDance(true))) {
       // v50: water in his hands is let fall first: it is never in the way.
-      if (!dance.dancing) { garden.spill(); beginDance(); }
+      if (!dance.dancing) { garden.freeHands(); beginDance(); }
     } else {
       dance.stop();
       // v46: a tap on the great eagle waiting on the grass walks him to her,
       // and once beside her he climbs up (v50: any water in his hands let
       // fall for her).
       const toEagle = eagleTap(tap.x, tap.y);
-      if (toEagle) garden.spill();
+      if (toEagle) garden.freeHands();
       // v52: a tap on the golden harp takes him to its near side, to play.
       // (Not the tap he has just left off by.)
       const toHarp = toEagle || played ? null : harpTap(tap.x, tap.y);
-      if (toHarp) harping.ask();
+      if (toHarp) { garden.freeHands(); harping.ask(); }
       // v53: a tap on the corner stone, and it begins once he is by it.
       const toStone = !toEagle && !toHarp && stoneTap(tap.x, tap.y);
-      if (toStone) beginning.ask();
-      else beginning.unask();
-      const near = toEagle || toHarp || toStone || snapTap(tap.x, tap.y);
+      if (toStone) { garden.freeHands(); beginning.ask(); } else beginning.unask();
+      const near = toEagle || toHarp || toStone || (sheep ? tapSheep(sheep, kit) : snapTap(tap.x, tap.y));
       wings.ask(!!toEagle);   // (a tap anywhere else: he has thought better of it)
-      if (near) kit.wayfinding.walkTo(near.x, near.z, kit.namedThing());
-      else if (!kit.wayfinding.tapAt(tap.x, tap.y, kit.namedThing())
+      if (near) {
+        if (!near.stay) kit.wayfinding.walkTo(near.x, near.z, kit.namedThing());
+      } else if (!kit.wayfinding.tapAt(tap.x, tap.y, kit.namedThing())
         && realm.idle && consider.aimsAtSky(tap.x, tap.y)) {
         // A tap on the open sky: in the garden he lies back to look up into
         // it; in heaven he is carried up to be shown the city (v43).
@@ -800,6 +813,7 @@ function readIntent(dt, kit) {
     harping.stop();
     wings.ask(false);
     supper.unask();
+    garden.askFlock();
     dance.stop();
     behold.end();
     if (consider.lying) consider.rise();
@@ -808,7 +822,7 @@ function readIntent(dt, kit) {
   // (Sent to the eagle, or by the gold light to some place, he goes on to it:
   // a creature named as he passes does not stop him beside it, as it would
   // on a walk elsewhere.)
-  const step = kit.wayfinding.intent(character.group.position, wings.asked || harping.asked || beginning.asked || leading.sent || supper.asked ? null : kit.namedThing(), dt);
+  const step = kit.wayfinding.intent(character.group.position, wings.asked || harping.asked || beginning.asked || leading.sent || supper.asked || garden.flockAsked ? null : kit.namedThing(), dt);
   return step ? { move: step, world: true } : { move: v, world: false };
 }
 
@@ -845,6 +859,58 @@ function snapTap(tx, ty) {
   const dx = me.x - best.x, dz = me.z - best.z, d = Math.hypot(dx, dz);
   if (d <= best.stand + 0.3) return null;   // already beside it
   return { x: best.x + (dx / d) * best.stand, z: best.z + (dz / d) * best.stand, what: best.what };
+}
+
+// AB#201: which of the flock a tap fell on, or null: on its own shape as it
+// stands on the screen, or hardly wider, so that the grass beside it is
+// still grass to walk to. Where he himself is under the finger too (`onHim`),
+// it must be squarely on the sheep, and the sheep nearer the eye, or well to
+// one side of him.
+const SHEEP_FAR = 24;         // metres: further off than this a tap is for the ground there
+function flockTap(tx, ty, onHim = false) {
+  if (realm.now !== 'eden' || !realm.idle || !stations.idle) return null;
+  const me = character.group.position;
+  const eye = p => Math.hypot(p.x - camera.position.x, p.z - camera.position.z);
+  const him = onHim ? screenOf(me.x, me.z, 1) : null;
+  let best = null, bestD = 1;
+  for (const S of garden.sheep) {
+    if (S.mode === 'carried' || Math.hypot(S.pos.x - me.x, S.pos.z - me.z) > SHEEP_FAR) continue;
+    const foot = screenOf(S.pos.x, S.pos.z, 0), top = screenOf(S.pos.x, S.pos.z, S.s);
+    if (!foot || !top) continue;
+    const tall = foot.y - top.y;                     // px to its own height (about a metre, grown)
+    const y = foot.y - tall * (0.6 - 0.2 * S.lie);   // the middle of its body
+    const reach = onHim ? Math.max(14, tall * 0.5) : Math.max(22, tall * 0.62 + 5);
+    const d = Math.hypot(foot.x - tx, y - ty) / reach;
+    if (d >= bestD) continue;
+    if (him && eye(S.pos) > eye(me) - 0.5 && Math.abs(him.x - tx) < 16) continue;
+    best = S;
+    bestD = d;
+  }
+  return best;
+}
+// …and what it asks. The lamb: he goes to it and takes it up. A grown sheep: if
+// it goes with him already, they all lie down; and if not, he calls them, from
+// where he stands if they can hear him, or else going to where they can.
+// Gives where he is to walk, or `stay`.
+function tapSheep(S, kit) {
+  const me = character.group.position;
+  const dx = me.x - S.pos.x, dz = me.z - S.pos.z, d = Math.hypot(dx, dz) || 1;
+  const short = off => ({ x: S.pos.x + dx / d * off, z: S.pos.z + dz / d * off });
+  if (S.lamb) {
+    garden.spill();
+    garden.askFlock('lamb');
+    if (d > 1.2) return short(0.85);
+  } else if (S.mode === 'follow') {
+    // (Not while his hand is still up to call them: that is the same tap
+    // twice over, by someone who did not see it answered yet.)
+    if (!garden.beckoning) garden.endFlock();
+    return { stay: true };    // (wherever he was going, he goes on)
+  } else if (!garden.callFlock()) {
+    garden.askFlock('call');
+    return short(2.5);
+  }
+  kit.wayfinding.cancel();
+  return { stay: true };
 }
 
 // v46: whether a tap fell on the great eagle while she waits for him (within
@@ -938,7 +1004,7 @@ function liePutDown() {
   harping.stop();
   realm.kit().wayfinding.cancel();
   forceSit = false;
-  garden.spill();
+  garden.freeHands();
   return true;
 }
 
@@ -954,10 +1020,10 @@ function beginBeholding() {
 
 // Whether he may dance just now (v38): on dry ground in the garden, not
 // lying back, and with his hands free — no water, fruit or lamb in them, nor
-// a fruit on its way down into them. `water` (v50): water in his hands is
-// no bar, for he would let it fall. Whether he stands in the water is
-// asked of the ground itself (as character.js does each frame), so a jump
-// into the river a moment ago already counts.
+// a fruit on its way down into them. `water` (v50, and AB#201): water in his
+// hands, or a lamb in his arms, is no bar, for he would let it go. Whether he
+// stands in the water is asked of the ground itself (as character.js does each
+// frame), so a jump into the river a moment ago already counts.
 function mayDance(water = false) {
   // v45: in heaven, on the sea of glass, while he is not being shown the
   // city from on high, and no leaf of the tree is in his hand or on its way
@@ -970,7 +1036,7 @@ function mayDance(water = false) {
   const p = character.group.position;
   const inWater = garden.heightAt(p.x, p.z) < -0.6 && riverEdgeDist(p.x, p.z) < 0.01;
   return realm.idle && realm.now === 'eden' && !consider.lying && character.lie === 0
-    && !inWater && (water || !garden.carrying) && !garden.gathering && !garden.cradling && !garden.plantingBusy;
+    && !inWater && (water || (!garden.carrying && !garden.cradling)) && !garden.gathering && !garden.plantingBusy;
 }
 
 // He dances where he stands: any walk he was on is let go, and if he was
@@ -1145,6 +1211,7 @@ function frame() {
     character.setCarrying(false);
     character.setHolding(null);
     character.setCradling(false);
+    character.setBeckoning(false);
     // v47: a seed from the garden stays the garden's until he comes back.
     character.setSeed(false);
     character.setBend(0);
@@ -1385,6 +1452,18 @@ function plantingHint(dt) {
   plantWordsWaiting = null;
 }
 
+// Where the visitor sees from, and which way, along the ground (AB#201).
+const _eye = { x: 0, z: 0, fx: 0, fz: 1 };
+const _way = new THREE.Vector3();
+function eyeNow() {
+  camera.getWorldDirection(_way);
+  _eye.x = camera.position.x;
+  _eye.z = camera.position.z;
+  _eye.fx = _way.x;
+  _eye.fz = _way.z;
+  return _eye;
+}
+
 // Everything the garden does in a frame while he is in it.
 function edenFrame(dt) {
   // Sitting by the water, or lying back in the grass (v34), he is still
@@ -1399,8 +1478,8 @@ function edenFrame(dt) {
   const hour = garden.update(dt, character.group.position, lure, character.group.rotation.y, consider.gaze,
     realm.drive() ? null : character.cradleAt(cradleSpot),
     // (v52: when the garden answers his harp the lambs leap, as when he
-    // dances; and while he plays he takes up no lamb and no water.)
-    dance.dancing || harping.answering, character.speed, free, leading.handsWanted || harping.on || harping.asked || beginning.on,
+    // dances; and while he plays he takes up no water.)
+    dance.dancing || harping.answering, character.speed, free, eyeNow(),
     leading.dryHands || harping.on || beginning.on);
   // "Lift up your hands in the sanctuary, and bless the LORD" (v44, Psalm
   // 134:2): he lifts his hands while the garden's praise goes out from the
@@ -1424,6 +1503,7 @@ function edenFrame(dt) {
   plantingHint(dt);
   // …and the flock's lamb, in his arms at his breast (v36, Isaiah 40:11).
   character.setCradling(garden.cradling, garden.stoop, garden.shoulder);
+  character.setBeckoning(garden.beckoning && !garden.cradling);   // (AB#201: he calls the flock)
   // (v53: before the fifth day there is no bird yet to sing, nor cricket: at
   // this one hour of the dusk, neither does.)
   ambience.update(dt, beginning.hushed ? 0.47 : hour.night, character.group.position, hour.rain, garden.wind, Math.max(garden.rush, wings.rush), 'eden');
@@ -1469,8 +1549,8 @@ function edenFrame(dt) {
     heardFruit = given.notes;
     ambience.bloom(given.note);
   }
-  // v31 (John 10:4): the shepherd's pipe, a note as each sheep falls in
-  // behind him and one every few steps while the flock walks after him.
+  // v31 (John 10:4): the shepherd's pipe, a note as each sheep comes to him
+  // and one every few steps while the flock walks with him.
   const piped = garden.flockSong();
   if (piped.notes !== heardPipe) {
     heardPipe = piped.notes;
@@ -1859,13 +1939,15 @@ window.__world = {
       // `glow` whether it glows and `words` whether it says "Adam can…".
       works: works.state(),
       // v31: the flock that knows him (John 10:4; Psalm 23:2) — `following`
-      // how many walk behind him, `lying` how many lie down (round him, or
+      // how many walk with him, `lying` how many lie down (round him, or
       // where they graze at noon and by night), `gathered` while they stand
       // round him, `home` the pasture they keep (remembered across visits),
       // `joins`/`rests` this visit, `sheep[]` where each stands and how.
       // v36 (Isaiah 40:11): `carry` — the lamb in his arms, `stage`
-      // none|lifting|held|lowering, `shoulders` while it rides up across
-      // them (Luke 15:5), `lifts`/`setDowns`, its mother's `calls`.
+      // none|lifting|held|lowering|leaping, `shoulders` while it rides up
+      // across them (Luke 15:5), `lifts`/`setDowns`, its mother's `calls`.
+      // AB#201: `asked` what a tap has sent him to do and he has not come to
+      // yet ('lamb' | 'call' | null), `calls` how often he has called them.
       flock: garden.flock(),
       // v34: considering the heavens (Psalm 8:3) — `lying` whether he lies
       // back in the grass to look up, `lie` how far down he is (0 standing →
@@ -2098,6 +2180,14 @@ window.__world = {
   // take up water.
   poolBrink(x, z) { return poolBrink(x, z, 0.5); },
   snapFor(x, y) { return snapTap(x, y); },
+  // AB#201: which of the flock a tap at a screen point would be taken as
+  // meant for: 'lamb' | 'sheep' | 'held' (the lamb in his arms), or null.
+  sheepAt(x, y) {
+    const onHim = dance.onHim(x, y);
+    if (onHim && garden.cradling) return 'held';
+    const S = flockTap(x, y, onHim);
+    return S ? (S.lamb ? 'lamb' : 'sheep') : null;
+  },
   // Drop the character anywhere, for tests and debugging — lets the smoke
   // suite probe far terrain (the river's four heads, the rim) without
   // scripted walks. The walk-radius clamp still governs actual walking.
