@@ -481,10 +481,12 @@ export async function createGarden(scene, rng) {
   // handsWanted (v50): whether his hands are kept for something the visitor
   // asked for (on his way to it, or while it waits for him) — he takes up no
   // lamb meanwhile.
-  // dryHands (v50): whether something other than water was asked for — he
-  // lets any water in his hands fall, and takes up none meanwhile.
+  // dryHands (v50): whether he is taken up with something other than water
+  // — he lets any in his hands fall, and takes up none meanwhile.
+  // asked (AB#202): whether something other than water was asked for and
+  // waits for him (watering.js).
   function update(dt, playerPos, lure = null, facing = 0, gaze = null, arms = null, dancing = false,
-    speed = 0, free = true, handsWanted = false, dryHands = false) {
+    speed = 0, free = true, handsWanted = false, dryHands = false, asked = false) {
     sky.setGaze(gaze ? gaze.k : 0);
     const hour = sky.update(dt, playerPos);   // the rain's drum rides with the walker
     // On the seventh day (v11, Genesis 2:2-3) the wind holds still and every
@@ -559,9 +561,9 @@ export async function createGarden(scene, rng) {
     // With a lamb in his arms (v36) his hands are full: no water is taken
     // up and no fruit given until it is down again — nor while he dances (v38).
     // v47: water is worth taking up while a tree he planted would drink it.
-    // v50: asked for anything but water, he lets it fall, and takes up none.
+    // v50: on his way to anything but water, he lets it fall, and takes up none.
     if (dryHands) watering.spill();
-    watering.update(dt, playerPos, flock.cradling || dancing || dryHands, planting.thirsty);
+    watering.update(dt, playerPos, flock.cradling || dancing || dryHands, planting.thirsty, asked);
     blossom.update(dt, playerPos, hour.night);
     murmuration.update(dt, hour.t, playerPos, facing, hour.sunAz, !!(gaze && gaze.lying));
     living.update(dt, playerPos, hour, hour.moonDir, praise.ring);

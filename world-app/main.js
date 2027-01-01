@@ -1401,7 +1401,7 @@ function edenFrame(dt) {
     // (v52: when the garden answers his harp the lambs leap, as when he
     // dances; and while he plays he takes up no lamb and no water.)
     dance.dancing || harping.answering, character.speed, free, leading.handsWanted || harping.on || harping.asked || beginning.on,
-    leading.dryHands || harping.on || beginning.on);
+    leading.dryHands || harping.on || beginning.on, leading.asked);
   // "Lift up your hands in the sanctuary, and bless the LORD" (v44, Psalm
   // 134:2): he lifts his hands while the garden's praise goes out from the
   // tree he stands under — if they are empty.

@@ -15,6 +15,8 @@
 // Name: begins with a verb, so that "Adam can…" runs on into it. Verse: the
 // King James, word for word. Picture: lines on a 48 by 48 square, drawn to be
 // understood without its name. `by: 'night'` means it can only be done then.
+// `again: true`: once he has begun it himself, the light shows what comes next
+// every time, and not only until he has done it once.
 // The golden fish is a secret, and never goes on this list.
 
 export const KEPT_FOR = 54;
@@ -86,7 +88,7 @@ export const WORKS = [
     pic: '<path d="M7 20c5 2.5 9.5 2 13-1.5C22 12 26 9 31 9c4 0 6.5 2.5 6.5 6l4.5 2-4.5 2.5C37.5 30 31 36 22 36c-3 0-6-.8-8.5-2.5l6-2.5C12.5 29.5 8 26 7 20z"/><path d="M20 18.5c1 5.5 4.5 8.5 10 9"/><path d="M33 14v.1" stroke-width="3"/>',
   },
   {
-    id: 'ground', name: 'Water the ground',
+    id: 'ground', name: 'Water the ground', again: true,
     verse: 'The desert shall rejoice, and blossom as the rose.', source: 'Isaiah 35:1',
     pic: '<path d="M24 6c5 6 8 10 8 14a8 8 0 0 1-16 0c0-4 3-8 8-14z"/><path d="M7 41h34M14 41c0-4-1.5-6.5-4.5-8M14 41c0-5 1-7 3.5-9M34 41c0-4 1.5-6.5 4.5-8M34 41c0-5-1-7-3.5-9M24 41v-6"/>',
   },
