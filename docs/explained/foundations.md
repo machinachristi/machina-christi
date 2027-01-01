@@ -1658,3 +1658,17 @@ part doesn't arrive, so that the rest doesn't fall with it, like a feast that
 goes on though one dish is late.
 *Here:* if the image's files can't be fetched, heaven opens as it did before
 there was an image. A test makes them fail on purpose to be sure.
+
+**Code review (a second reading before it goes live).** Someone reads the whole
+change again, looking only for what could go wrong, the way a second person
+proofreads a letter before it is posted. Tests catch what you thought of. A
+review catches what you didn't.
+*Here:* a review of heaven's image found six things worth fixing that every
+test had let through, and two new tests now watch for them (AB#205).
+
+**Drawing order (who is painted on top).** Solid things sort themselves out: the
+graphics chip remembers how far off each one is, and the nearer one wins. Smoke,
+light and glass don't, because you have to see through them. So they are painted
+one after another, far ones first, and the program has to say in what order.
+*Here:* the image was painted after the smoke of his prayer, so the smoke went
+missing in front of it. Now the image comes first and the smoke after.

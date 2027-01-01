@@ -18,7 +18,7 @@
 
 import * as THREE from 'three';
 import { mulberry32 } from '../util.js';
-import { GLORY } from './layout.js';
+import { GLORY, IMAGE } from './layout.js';
 
 const POOL = 760;              // puffs alive at once, recycled oldest-first
 const LIFE = 9;                // seconds each puff takes to rise and fade
@@ -94,6 +94,9 @@ export function createIncense(scene, places = []) {
         float size = mix(0.32, 1.15, sqrt(u)) * (0.75 + 0.5 * fract(aSeed * 13.7)) * mix(0.7, 1.0, aKind);
         gl_PointSize = clamp(size * projectionMatrix[1][1] * uHalfH / -mv.z, 1.0, 96.0);
         vAlpha = smoothstep(0.0, 0.12, age) * (1.0 - smoothstep(0.4, 0.95, u)) * mix(0.42, 0.58, aKind);
+        // (AB#205: before the King and Queen it is only a thin haze, so
+        // that They are seen through it.)
+        vAlpha *= 1.0 - 0.8 * smoothstep(${(IMAGE.z - 23).toFixed(1)}, ${(IMAGE.z - 14).toFixed(1)}, p.z);
         vWarm = 1.0 - u;
       }`,
     fragmentShader: /* glsl */ `

@@ -182,7 +182,7 @@ export function createGlory(scene) {
     depthWrite: false,
   }));
   multitude.frustumCulled = false;
-  multitude.renderOrder = 2;
+  multitude.renderOrder = 1.2;   // behind the image (image.js), and so before it
   const _buf = new THREE.Vector2();
   multitude.onBeforeRender = renderer => { mu.uHalfH.value = renderer.getDrawingBufferSize(_buf).y / 2; };
   scene.add(multitude);
@@ -207,6 +207,8 @@ export function createGlory(scene) {
     },
     // How brightly the glory answers now, 0..1.
     flare: () => gu.uFlare.value,
+    // …and for how many seconds it has (a great many, if it never did).
+    since: time => time - answeredAt,
     // v45: sway with him (1) or be still (0), easing there over a second.
     sway(target, dt) {
       const k = 1 - Math.exp(-2.2 * Math.max(0, dt || 0));

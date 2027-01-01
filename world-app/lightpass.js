@@ -313,9 +313,13 @@ export function createLightPass({ renderer, scene, light, params, onChange = () 
   }
 
   // Is the device keeping up? Judged on real time between frames, a window
-  // at a time, once the arrival has settled; a hidden tab is not judged.
-  let age = 0, winT = 0, winN = 0, last = 0;
-  function judge() {
+  // at a time, once the arrival has settled; a hidden tab is not judged. Nor
+  // is heaven (`fine` false): the pass draws nothing there, so how slow it is
+  // says nothing of the pass. Each time he comes or goes the count is begun
+  // again, and the garden has its moment to settle.
+  let age = 0, winT = 0, winN = 0, last = 0, wasFine = true;
+  function judge(fine) {
+    if (fine !== wasFine) { wasFine = fine; age = winT = winN = last = 0; }
     const now = performance.now();
     const gap = last ? (now - last) / 1000 : 0;
     last = now;
@@ -326,7 +330,7 @@ export function createLightPass({ renderer, scene, light, params, onChange = () 
     if (winT < WINDOW) return;
     fps = winN / winT;
     winT = 0; winN = 0;
-    if (on && forced !== 'on' && fps < SLOW_FPS) {
+    if (fine && on && forced !== 'on' && fps < SLOW_FPS) {
       try { localStorage.setItem(SLOW_KEY, String(Date.now())); } catch (_) { /* private mode */ }
       turnOff('too slow here');
     }
@@ -372,7 +376,7 @@ export function createLightPass({ renderer, scene, light, params, onChange = () 
   // Draws one frame. `fine` is false for a scene the pass is not for
   // (heaven keeps its own light), which is then drawn plainly.
   function render(target, camera, hour, fine = true) {
-    judge();
+    judge(fine);
     if (on && fine) {
       try {
         sunDir.copy(light.position).normalize();
@@ -393,9 +397,10 @@ export function createLightPass({ renderer, scene, light, params, onChange = () 
   // holding up the page; resolves once they are. A shader is made for the
   // picture it will be drawn into, so that picture is set meanwhile: made for
   // the wrong one, it would have to be made again when the thing is drawn.
-  function prepare(thing, target, camera) {
+  // (`fine`: as for render.)
+  function prepare(thing, target, camera, fine = true) {
     const was = renderer.getRenderTarget();
-    renderer.setRenderTarget(on ? post.target : null);
+    renderer.setRenderTarget(on && fine ? post.target : null);
     try { return renderer.compileAsync(thing, camera, target); } finally { renderer.setRenderTarget(was); }
   }
 

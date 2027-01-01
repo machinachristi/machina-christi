@@ -866,6 +866,79 @@ test.describe('the garden\'s features', () => {
     expect(s.heaven.multitude).toBeGreaterThan(1000);
   });
 
+  // A bare page that can read Eden's modules, for asking one of them by itself
+  // without opening the garden.
+  async function gotoBarePage(page) {
+    await page.route('**/world-app/bare.html', r => r.fulfill({
+      contentType: 'text/html',
+      body: '<!doctype html><script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>',
+    }));
+    await page.goto('/world-app/bare.html');
+  }
+
+  test('the King and Queen, asked by themselves: made ready before any of it is shown, drawn behind his smoke and the dance, gathered when the feast brings the view up to Them, and brighter as heaven answers (AB#205)', async ({ page }) => {
+    await gotoBarePage(page);
+    const got = await page.evaluate(async () => {
+      const THREE = await import('/world-app/vendor/three.module.min.js');
+      const { createHeaven } = await import('/world-app/heaven/heaven.js');
+      const scene = new THREE.Scene();
+      const ofImage = o => !!(o.material && o.material.uniforms && o.material.uniforms.uBehind);
+      const madeReady = [];
+      const heaven = await createHeaven(scene, { saints: [], today: null }, async (thing, target, pictures) => {
+        madeReady.push({ parts: thing.children.length, pictures: pictures.length, shownAlready: scene.children.some(ofImage) });
+      });
+      const image = () => heaven.state().image;
+      while (!image().ready && !image().failed) await new Promise(r => setTimeout(r, 50));
+
+      // What is see-through is drawn in the order it is given here.
+      const order = { image: [], others: [], multitude: null, back: null };
+      scene.traverse(o => {
+        if (!o.material || !o.material.transparent) return;
+        if (ofImage(o)) order.image.push(o.renderOrder);
+        else if (o.material.colorWrite === false && o.material.depthWrite) order.back = o.renderOrder;
+        else if (o.material.uniforms && o.material.uniforms.uWaveAt) order.multitude = o.renderOrder;
+        else order.others.push(o.renderOrder);
+      });
+
+      // He and the view stay where they are put for a while; then how it stands.
+      const view = new THREE.PerspectiveCamera(72, 0.5, 0.1, 900);
+      const stay = (him, eye, north, seconds) => {
+        view.position.set(0, 3, eye);
+        view.lookAt(0, 3, eye + (north ? 1 : -1));
+        let brightest = 0;
+        for (let t = 0; t < seconds; t += 0.1) {
+          heaven.update(0.1, { x: 2.2, y: 0, z: him }, 0, 0, view);
+          brightest = Math.max(brightest, image().behind);
+        }
+        return { ...image(), brightest };
+      };
+      return {
+        madeReady, order,
+        seated: stay(-13.6, -20, true, 5),
+        feast: stay(-13.6, 35.5, true, 5),
+        lookingAway: stay(20, 35.5, false, 5),
+        before: stay(44, 33.5, true, 3),
+        answered: stay(44, 33.5, true, 12),
+      };
+    });
+    expect(got.madeReady).toEqual([{ parts: 5, pictures: 1, shownAlready: false }]);
+    // The multitude, then the image, then all that may pass in front of it.
+    const first = Math.min(...got.order.image), last = Math.max(...got.order.image, got.order.back);
+    expect(got.order.image).toHaveLength(4);
+    expect(got.order.back).toBeGreaterThan(first);
+    expect(got.order.multitude).toBeLessThan(first);
+    expect(got.order.others.filter(o => o >= first && o <= last)).toEqual([]);
+    expect(got.order.others.filter(o => o > last).length).toBeGreaterThan(4);
+    // Seen from the table They are soft; with the view before Them, gathered.
+    expect(got.seated.gather).toBeLessThan(0.55);
+    expect(got.feast.gather).toBeGreaterThan(0.95);
+    expect(got.feast.drawn).toBeGreaterThan(got.feast.pieces);
+    expect(got.lookingAway.gather).toBeLessThan(0.6);
+    // He prays before Them, and heaven answers.
+    expect(got.before.behind).toBeLessThan(0.75);
+    expect(got.answered.brightest).toBeGreaterThan(1.2);
+  });
+
   test('the new song in heaven: a still prayer rises as incense and is answered, his steps kindle the glass, leaves float down the river (v33, Revelation 8:4; 15:2; 19:6; 22:2)', async ({ page }) => {
     test.setTimeout(300000);
     await gotoWorldReady(page);
@@ -1398,6 +1471,44 @@ test.describe('the garden\'s features', () => {
     expect(s.light.reason).toBe('asked off');
     const pixels = await appFrame(page).evaluate(() => window.__world.samplePixels(5));
     expect(new Set(pixels.map(p => p.slice(0, 3).join(','))).size).toBeGreaterThanOrEqual(6);
+  });
+
+  test('the light pass is judged by the garden alone: a slow while in heaven does not put it out, a slow while in the garden does (AB#205)', async ({ page }) => {
+    await gotoBarePage(page);
+    const got = await page.evaluate(async () => {
+      const THREE = await import('/world-app/vendor/three.module.min.js');
+      const { createLightPass } = await import('/world-app/lightpass.js');
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 32;
+      const renderer = new THREE.WebGLRenderer({ canvas });
+      // (It steps aside by itself on a pretend graphics chip, as the one here
+      // is; so this one gives another name.)
+      const gl = renderer.getContext(), ask = gl.getParameter.bind(gl);
+      gl.getParameter = what => (what === 0x9246 ? 'a graphics chip' : ask(what));
+      let clock = 1000;
+      performance.now = () => clock;
+      const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera();
+      const pass = createLightPass({ renderer, scene, light: new THREE.DirectionalLight(), params: new URLSearchParams() });
+      const go = (garden, ms, seconds) => {
+        for (let t = 0; t < seconds * 1000; t += ms) {
+          clock += ms;
+          pass.render(scene, camera, { night: 0, sunElev: 1, rain: 0 }, garden);
+        }
+        return { on: pass.state().on, remembered: !!localStorage.getItem('eden_light_slow') };
+      };
+      return {
+        opened: go(true, 30, 7),
+        slowHeaven: go(false, 45, 10),
+        homeAgain: go(true, 30, 7),
+        slowGarden: go(true, 45, 7),
+      };
+    });
+    expect(got).toEqual({
+      opened: { on: true, remembered: false },
+      slowHeaven: { on: true, remembered: false },
+      homeAgain: { on: true, remembered: false },
+      slowGarden: { on: false, remembered: true },
+    });
   });
 
   test('the light pass, forced on: the picture is finished off-screen, and the garden\'s cost is still the garden\'s own (AB#130)', async ({ page }) => {

@@ -35,6 +35,11 @@ because it is only a sign. The real King and Queen are beyond it.
 **They never move.** Only the light does. It is an image for prayer, not a
 cartoon.
 
+**Heaven answers from there.** Stand still and lift your hands, and the smoke
+of the prayer goes up before Them, thin enough to see through. When heaven
+answers, the light behind Them swells, and a ring of brightness goes out
+through all the lights round Them.
+
 **The tree at the foot of the throne.** The Tree of Life used to stand in the
 middle of the way and would have hidden Them. Splitting it in two looked
 strange. The answer was in the Bible already: the river comes "out of the
@@ -45,7 +50,7 @@ river runs out between its trunks.
 ## Why it was built this way
 
 **One errand, not a hundred thousand.** All the lights are sent to the graphics
-chip together, so they count as one **draw call**. The whole image is four.
+chip together, so they count as one **draw call**. The whole image is five.
 
 **Packed small.** Each light is ten bytes in a **binary file**: about 1.3
 million bytes for all of them, fetched only when he nears the ladder. People
@@ -63,6 +68,22 @@ of the soft picture, and stills the life behind the gold.
 **If it can't come.** If the files fail to load, heaven opens without the
 image, and nothing else breaks. That is **graceful failure**.
 
+**What is in front is painted last.** See-through things are painted one over
+another, like glass paintings in a pile, and the last one laid down is on top.
+The first version laid the image down last, so it covered the smoke of the
+prayer. Now it goes: the multitude, the image, then whatever passes in front.
+One more shape, never seen, tells the graphics chip where the gold wall stands,
+so that lights walking behind it stay hidden.
+
+**Dressed before the curtain opens.** On a slow line the image may arrive when
+he is already in heaven. It is now made ready out of sight, and only then
+shown. Before, the picture stood still for about a fifth of a second, twice.
+
+**Each realm is judged by itself.** The garden's sunbeams step aside on a phone
+that can't keep up. That clock also ran in heaven, where there are no such
+sunbeams, so a slow moment before the image could dim the garden for a week.
+Now only the garden's own slowness counts.
+
 **Locked.** The weekly routine that furnishes heaven may never touch the image
 or its files. The **World Diff Guard** refuses such a change.
 
@@ -71,6 +92,12 @@ or its files. The **World Diff Guard** refuses such a change.
 A check climbs to heaven, waits for the image, and counts its lights. It walks
 up to it and sees every light drawn, the view lifted, and the limits kept.
 Then it makes the files fail on purpose and sees heaven stand without them.
+
+Two more checks came out of a **code review**, a careful second reading before
+anything goes live. One asks the image by itself: is it made ready before it is
+shown, painted behind the smoke, gathered when the feast brings the view to it,
+and brighter when heaven answers? The other makes heaven slow on purpose and
+sees that the garden keeps its light.
 
 ## Still to come
 

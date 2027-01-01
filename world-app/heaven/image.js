@@ -15,11 +15,16 @@
 // sign of Them. It is soft from the ladder and clear when he stands before
 // it. THE FIGURES NEVER MOVE. Only the light does.
 //
-// It is four draws and next to no triangles: the veil (the golden air, in the
-// shape of an apse, with the soft picture under the lights), all the lights
-// together, their glow on the glass, and the seven lamps. From far off only a
-// share of the lights is drawn. Its files (heaven/light/) are fetched in the
-// background; until they come, or if they never do, heaven stands without it.
+// It is five draws and next to no triangles: the veil (the golden air, in the
+// shape of an apse, with the soft picture under the lights), its back (never
+// seen: it hides what passes behind the gold), all the lights together, their
+// glow on the glass, and the seven lamps. From far off only a share of the
+// lights is drawn. Its files (heaven/light/) are fetched in the background,
+// and it is all made ready before any of it is shown; until then, or if the
+// files never come, heaven stands without it.
+//
+// When heaven answers him, the light behind the image swells, and a wave of
+// brightness goes out from it through the choirs.
 //
 // LOCKED: the weekly update-world routine may never edit this file or
 // heaven/light/ (the World Diff Guard, guard 4, enforces it). How Christ and
@@ -57,6 +62,11 @@ const FAR_SHARE = 0.12;        // and from far off only this share of them is dr
 // Where drawing it all is too much for the phone it is spared: fewer pieces,
 // each a little larger, over more of the soft picture, and no life behind.
 const SPARED_SHARE = 0.4;
+// What is see-through is drawn in this order: the glory and the multitude
+// (glory.js), then the image before them, and after it whatever may pass in
+// front of it — his prayer's smoke, the lights of the dance, the nations.
+const ORDER = { veil: 1.3, back: 1.4, glow: 1.5, lights: 1.6, lamps: 1.7 };
+const BEHIND_HIM = 10.5;       // m the view keeps behind him (camera-rig.js)
 const SLOW = 0.042;            // s a frame takes, on the whole, that is too long
 const SLOW_FOR = 3;            // s of that before it is spared (for the rest of the visit)
 
@@ -144,7 +154,8 @@ const VEIL_FRAGMENT = `
       vec2 w = vec2(vP.x * 2.6, vP.y * .32 + uTime * .55), id = floor(w), f = fract(w);
       for (int i = -1; i <= 1; i++) {
         vec2 h = h2(id + vec2(float(i), 0.));
-        s += exp(-pow((f.x - float(i) - h.x) * 3.2, 2.)) * (.4 + .6 * sin((f.y + h.y) * 6.283));
+        float x = (f.x - float(i) - h.x) * 3.2;   // (squared by hand: pow() of a number below 0 is undefined)
+        s += exp(-x * x) * (.4 + .6 * sin((f.y + h.y) * 6.283));
       }
       c = mix(c, vec3(.74, .93, 1.) * (.86 + .34 * s), fall * .74);
     }
@@ -156,14 +167,14 @@ const VEIL_FRAGMENT = `
 
 const LIGHTS_VERTEX = `
   ${SHARED}
-  uniform float uH, uShown;
+  uniform float uH, uShown, uSince;
   attribute vec4 a1, a2, a3;
   varying float vO;
   varying vec3 vC;
   varying vec4 vS;
   varying vec2 vR;
   void main() {
-    float seed = a3.z, orb = a3.x, g = 1., size, out1 = 1.;
+    float seed = a3.z, orb = a3.x, g = 1., size, out1 = 1., answer = 0.;
     vec3 P;
     vec2 dir = vec2(cos(a1.z), sin(a1.z)), q = a1.xy;
     if (orb < .5) {
@@ -181,7 +192,10 @@ const LIGHTS_VERTEX = `
       float al = a1.x, ph = a1.y + a1.z * uTime;
       P = uC + 19.93 * (cos(al) * uA0 + sin(al) * (cos(ph) * uA1 + sin(ph) * uA2));
       if (P.y < uC.y) P.xz = uC.xz + normalize(P.xz - uC.xz) * 19.93;
-      size = a1.w * (.50 + .36 * fract(seed * 13.7));
+      // Heaven's answer goes out through them, as through the multitude.
+      float d = ((al - .499) * 20. + 2. - uSince * 12.) / 3.2;
+      answer = exp(-d * d) * (1. - smoothstep(4., 5.5, uSince));
+      size = a1.w * (.50 + .36 * fract(seed * 13.7)) * (1. + .55 * answer);
       out1 = smoothstep(.2, 7., P.z - uC.z) * smoothstep(.1, 1.6, P.y);
     }
     vec4 mv = viewMatrix * vec4(P, 1.);
@@ -202,6 +216,7 @@ const LIGHTS_VERTEX = `
       float h = fract(seed * 7.7);
       lum = .40 + .62 * h * h * h + .14 * sin(uTime * (.5 + seed) + seed * 40.) + 1.7 * glint
           + .30 * pow(.5 + .5 * sin(a1.x * 9. - uTime * .55 + a1.y * 2.), 4.) + .75 * exp(-(a1.x - .507) * 9.);
+      lum += 1.1 * answer;
     }
     lum *= 1. + .16 * uBehind * gold;
     if (orb < .5) lum *= 1. + uBehind * (1. - .6 * still)
@@ -210,6 +225,7 @@ const LIGHTS_VERTEX = `
     // On the way in it is a spark; in its place it takes its own colour.
     float own = smoothstep(.56, .95, uGather) * smoothstep(.5, .98, g);
     vC = mix(vec3(1., .80, .42) * (.9 + .8 * glint), a2.rgb * lum, orb > .5 ? 1. : own);
+    vC = mix(vC, vec3(1.12, 1.03, .80), .75 * answer);   // (pale gold, never lemon)
     float halo = orb > .5 ? .20 + .9 * glint : gold * glint * .9;
     vO = max(orb, 1. - own);
     float show = orb > .5 ? out1
@@ -243,11 +259,17 @@ const LIGHTS_FRAGMENT = `
 
 // Where the walker is, in hearing of the image: 0 at the ladder, 1 before it.
 const nearness = z => 0.5 + 0.05 * smoothstep(-12, 27, z) + 0.45 * smoothstep(29, 42, z);
+// …and where he would stand for the view to be where it is, looking this way.
+const _way = new THREE.Vector3();
+const viewFrom = view => (view && view.getWorldDirection(_way).z > 0.5 ? view.position.z + BEHIND_HIM : -Infinity);
+const ANSWER = 0.8;    // how much the light behind swells when heaven answers
 
 // Heaven's way to it: fetched and set up in the background, never in heaven's
 // way. `forced`: a test asking how heaven stands when it cannot come;
-// `forceSpare`: asking to see it as a slow phone does.
-export function createImage(scene, { forced = false, forceSpare = false } = {}) {
+// `forceSpare`: asking to see it as a slow phone does. `prepare(thing, scene,
+// pictures)`: main.js's way to make a thing's shaders ready, and its pictures,
+// without drawing it and without holding up the page.
+export function createImage(scene, { forced = false, forceSpare = false, prepare = null } = {}) {
   let set = null, failed = false;
   (async () => {
     if (forced) throw new Error('forced (debug=imageError)');
@@ -262,7 +284,17 @@ export function createImage(scene, { forced = false, forceSpare = false } = {}) 
     under.colorSpace = THREE.SRGBColorSpace;
     under.anisotropy = 4;
     await breathe();
-    set = await setLights(scene, new Uint8Array(bytes), under);
+    const made = await setLights(new Uint8Array(bytes), under);
+    // All made ready first, then shown together: coming late, it does not
+    // catch his step (AB#199).
+    if (prepare) {
+      try { await prepare(made.parts, scene, [under]); } catch (_) { /* made ready as it is drawn, then */ }
+    }
+    for (const part of [...made.parts.children]) {
+      scene.add(part);   // (unseen as yet, uShown being 0: one at a time, for their numbers go to the chip as each is first drawn)
+      await breathe();
+    }
+    set = made;
   })().catch(err => {
     failed = true;
     console.warn('heaven: the image could not come, so heaven stands without it —', err && err.message ? err.message : err);
@@ -279,29 +311,57 @@ export function createImage(scene, { forced = false, forceSpare = false } = {}) 
     if (slowFor > SLOW_FOR) spared = true;
   }
   return {
-    update(dt, time, walker) {
+    // walker: his position; view: the camera, which may go up to the image
+    // without him (the feast); flare: how brightly heaven answers (0..1), and
+    // since: for how many seconds.
+    update(dt, time, walker, { view = null, flare = 0, since = 1e6 } = {}) {
       if (!set) return;
       mindSpeed();
       spare = spared ? Math.min(1, spare + dt / 2) : 0;
       // It comes up out of the light, and gathers as he draws near.
       shown = Math.min(1, shown + dt / 2.5);
-      gather += ((walker ? nearness(walker.z) : 0.5) - gather) * (1 - Math.exp(-1.1 * dt));
+      const near = Math.max(walker ? walker.z : 0, viewFrom(view));
+      gather += (nearness(near) - gather) * (1 - Math.exp(-1.1 * dt));
       const u = set.uniforms;
       u.uTime.value = time;
       u.uShown.value = shown;
       u.uSpare.value = spare;
       u.uGather.value = gather;
-      u.uBehind.value = 0.35 + 0.35 * smoothstep(33, 43, walker ? walker.z : 0);
+      u.uBehind.value = 0.35 + 0.35 * smoothstep(33, 43, near) + ANSWER * flare;
+      u.uSince.value = since;
       set.share(FAR_SHARE + (1 - FAR_SHARE) * smoothstep(0.5, 0.56, gather), 1 + (SPARED_SHARE - 1) * spare);
     },
     state: () => ({
       ready: !!set, failed, spared, shown: +shown.toFixed(3), gather: +gather.toFixed(3),
+      behind: set ? +set.uniforms.uBehind.value.toFixed(3) : 0,
       pieces: set ? set.pieces : 0, drawn: set ? set.drawn() : 0,
     }),
   };
 }
 
-async function setLights(scene, bytes, under) {
+// The apse's shape, `r` metres round its middle: a half-dome on a round wall,
+// open to the south. `from`: how far north of the middle it begins.
+function apse(r, N, M, from = 0) {
+  const P = [], I = [], wide = Math.acos(from / r);
+  for (let i = 0; i <= N; i++) {
+    const a = (i / N * 2 - 1) * wide;
+    for (let j = 0; j <= M; j++) {
+      const k = j / M, e = Math.max(0, (k - 0.25) / 0.75) * Math.PI / 2;
+      P.push(Math.sin(a) * Math.cos(e) * r, k < 0.25 ? k / 0.25 * CENTRE.y : CENTRE.y + Math.sin(e) * r, CENTRE.z + Math.cos(a) * Math.cos(e) * r);
+    }
+  }
+  for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) {
+    const a = i * (M + 1) + j;
+    I.push(a, a + M + 1, a + 1, a + 1, a + M + 1, a + M + 2);
+  }
+  const shape = new THREE.BufferGeometry();
+  shape.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  shape.setIndex(I);
+  return shape;
+}
+
+async function setLights(bytes, under) {
+  const parts = new THREE.Group();
   const u = {
     uE: { value: EYE }, uAx: { value: AXIS }, uRt: { value: RIGHT }, uUp: { value: UP }, uC: { value: CENTRE },
     uA0: { value: A0 }, uA1: { value: A1 }, uA2: { value: A2 }, uTan: { value: Math.tan(HALF) },
@@ -309,35 +369,27 @@ async function setLights(scene, bytes, under) {
     uGather: { value: 0 },     // 0 a blaze, 1 every piece in its place
     uSpare: { value: 0 },      // 1 when it is spared, for a slow phone
     uBehind: { value: 0.35 },  // how strong the light on the far side is
+    uSince: { value: 1e6 },    // seconds since heaven last answered him
     uShown: { value: 0 }, uH: { value: 400 }, tUnder: { value: under },
   };
 
   // The veil: golden air in the shape of an apse.
-  const P = [], I = [], N = 64, M = 30;
-  for (let i = 0; i <= N; i++) {
-    const a = -Math.PI / 2 + i / N * Math.PI;
-    for (let j = 0; j <= M; j++) {
-      const k = j / M;
-      if (k < 0.25) P.push(Math.sin(a) * DOME, k / 0.25 * 8, CENTRE.z + Math.cos(a) * DOME);
-      else {
-        const e = (k - 0.25) / 0.75 * Math.PI / 2;
-        P.push(Math.sin(a) * Math.cos(e) * DOME, 8 + Math.sin(e) * DOME, CENTRE.z + Math.cos(a) * Math.cos(e) * DOME);
-      }
-    }
-  }
-  for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) {
-    const a = i * (M + 1) + j;
-    I.push(a, a + M + 1, a + 1, a + 1, a + M + 1, a + M + 2);
-  }
-  const veilShape = new THREE.BufferGeometry();
-  veilShape.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
-  veilShape.setIndex(I);
-  const veil = new THREE.Mesh(veilShape, new THREE.ShaderMaterial({
+  const veil = new THREE.Mesh(apse(DOME, 64, 30), new THREE.ShaderMaterial({
     uniforms: u, side: THREE.DoubleSide, transparent: true, depthWrite: false, vertexShader: VEIL_VERTEX, fragmentShader: VEIL_FRAGMENT,
   }));
   veil.frustumCulled = false;
-  veil.renderOrder = 3;
-  scene.add(veil);
+  veil.renderOrder = ORDER.veil;
+  parts.add(veil);
+
+  // Its back: no colour, only how far off it is, so that what goes by on the
+  // far side of the gold is not drawn over it. (Only where the gold is thick,
+  // and a little way behind it.)
+  const back = new THREE.Mesh(apse(DOME + 0.6, 24, 10, 3.5), new THREE.MeshBasicMaterial({
+    side: THREE.BackSide, transparent: true, colorWrite: false, fog: false,   // (BackSide: as seen from within)
+  }));
+  back.frustumCulled = false;
+  back.renderOrder = ORDER.back;
+  parts.add(back);
 
   // The choirs: rows of lights going round the image, no two alike.
   const roll = mulberry32(20270101), choir = [];
@@ -373,7 +425,10 @@ async function setLights(scene, bytes, under) {
     a3.set([0, STILL[bytes[k + 9] >> 2 & 3], roll(), i < n * SPARKS ? 1 : 0], to);
   }
   const shape = new THREE.BufferGeometry();
-  shape.setAttribute('position', new THREE.BufferAttribute(new Float32Array(all * 3), 3));
+  // (The shader finds each light's place from these; `position` is only there
+  // because three.js counts by it, and the sphere so that it need not.)
+  shape.setAttribute('position', new THREE.BufferAttribute(new Uint8Array(all), 1));
+  shape.boundingSphere = new THREE.Sphere(CENTRE.clone(), DOME + 5);
   shape.setAttribute('a1', new THREE.BufferAttribute(a1, 4));
   shape.setAttribute('a2', new THREE.BufferAttribute(a2, 4));
   shape.setAttribute('a3', new THREE.BufferAttribute(a3, 4));
@@ -385,8 +440,8 @@ async function setLights(scene, bytes, under) {
   const size = new THREE.Vector2();
   lights.onBeforeRender = renderer => { u.uH.value = renderer.getDrawingBufferSize(size).y / 2; };
   lights.frustumCulled = false;
-  lights.renderOrder = 4;
-  scene.add(lights);
+  lights.renderOrder = ORDER.lights;
+  parts.add(lights);
 
   // Its light on the sea of glass before it (Revelation 15:2).
   const glowShape = new THREE.CircleGeometry(30, 64);
@@ -409,8 +464,8 @@ async function setLights(scene, bytes, under) {
         #include <colorspace_fragment>
       }`,
   }));
-  glow.renderOrder = 3;
-  scene.add(glow);
+  glow.renderOrder = ORDER.glow;
+  parts.add(glow);
 
   // "Seven lamps of fire burning before the throne" (Revelation 4:5), low under
   // the crown of the Tree of Life.
@@ -441,11 +496,12 @@ async function setLights(scene, bytes, under) {
       }`,
   }));
   lamps.frustumCulled = false;
-  lamps.renderOrder = 5;
-  scene.add(lamps);
+  lamps.renderOrder = ORDER.lamps;
+  parts.add(lamps);
 
   let drawn = all;
   return {
+    parts,
     uniforms: u,
     pieces: n,
     drawn: () => drawn,

@@ -91,7 +91,8 @@ function monthNow() {
 
 // scene: heaven's own (empty) scene. saintsData: what heaven/saints.js gave —
 // { saints: [...], today: {...} | null }; with no saints, heaven still opens.
-export async function createHeaven(scene, saintsData) {
+// prepare: main.js's way to make a thing ready without drawing it (image.js).
+export async function createHeaven(scene, saintsData, prepare = null) {
   createHeavenSky(scene);
   await breathe();
   const sea = createSea(scene);
@@ -102,6 +103,7 @@ export async function createHeaven(scene, saintsData) {
   const image = createImage(scene, {
     forced: /[?&]debug=imageError\b/.test(window.location.search),
     forceSpare: /[?&]debug=imageSpare\b/.test(window.location.search),
+    prepare,
   });
   await breathe();
   const saints = createFigures(scene, saintsData);
@@ -166,7 +168,8 @@ export async function createHeaven(scene, saintsData) {
   // walker: his position, read for drawing near the saints, for his steps on
   // the glass and his stillness; pace and facing: how fast he is walking (or
   // trying to — against the rim he strides on the spot) and which way he faces.
-  function update(dt, walker, pace = 0, facing = 0) {
+  // view: the camera, which at the feast goes up to the image without him.
+  function update(dt, walker, pace = 0, facing = 0, view = null) {
     time += dt;
     lastWalker = walker || null;
     if (walker) {
@@ -193,7 +196,7 @@ export async function createHeaven(scene, saintsData) {
     sea.update(time);
     head.update(time);
     glory.update(time);
-    image.update(dt, time, walker);
+    image.update(dt, time, walker, { view, flare: glory.flare(), since: glory.since(time) });
     tree.update(time);
     leaves.update(time);
     saints.update(dt, walker);

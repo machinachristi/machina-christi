@@ -368,7 +368,7 @@ export function createFish(scene, sea) {
   });
   const mesh = new THREE.Mesh(geo, mat);
   mesh.frustumCulled = false;   // every fish's place is the shader's
-  mesh.renderOrder = 1;         // over the glass and the river they swim in
+  mesh.renderOrder = 1.8;       // over the glass and the river they swim in, and the image beyond them
   scene.add(mesh);
 
   // A fish's place in the stream at heaven's time t — the shader's swimming,

@@ -154,6 +154,17 @@ const ambience = createAmbience();
 const realm = createRealm({
   camera, canvas: renderer.domElement, character, rig, params,
   eden: { scene, heightAt: garden.heightAt, radius: garden.radius, footing, wayfinding, namedThing: garden.namedThing },
+  // AB#205: heaven's image may come when he is already there. Its pictures
+  // are sent to the graphics chip and its shaders made beforehand, one thing
+  // at a time. (`false`: heaven is drawn without the light pass.)
+  prepare: async (thing, target, pictures = []) => {
+    for (const p of pictures) {
+      try { await p.image.decode(); } catch (_) { /* unpacked as it is sent, then */ }
+      renderer.initTexture(p);
+      await breathe();
+    }
+    await lightPass.prepare(thing, target, camera, false);
+  },
 });
 
 // Tap the sky and he lies back in the grass to look up into it (v34, Psalm
