@@ -6,6 +6,7 @@
 // One tree standing on both banks: a trunk rising from the street on each
 // side of the water, leaning in, and a single crown joined over the river.
 // Its twelve fruits hang under the crown, each its own colour, softly alight.
+// It is made full size and set down at TREE.scale.
 // The wood and leaves never move, so they are baked to one merged draw; the
 // fruits are one InstancedMesh. The two trunks are solid to walk round.
 //
@@ -95,6 +96,11 @@ export function createTree(scene, month = 0) {
   }
   scene.add(fruit);
 
+  for (const part of [mesh, fruit]) {
+    part.scale.setScalar(TREE.scale);
+    part.position.z = TREE.z * (1 - TREE.scale);
+  }
+
   function update(time) {
     // The fruits sway a little on their stems.
     for (let i = 0; i < hang.length; i++) {
@@ -114,6 +120,6 @@ export function createTree(scene, month = 0) {
     update,
     fruits: FRUIT.length,
     ripe,
-    solids: [-1, 1].map(side => ({ x: side * TREE.trunkX, z: TREE.z, r: 0.75 })),
+    solids: [-1, 1].map(side => ({ x: side * TREE.trunkX * TREE.scale, z: TREE.z, r: 0.75 * TREE.scale })),
   };
 }

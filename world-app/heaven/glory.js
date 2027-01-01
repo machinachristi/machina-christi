@@ -3,8 +3,8 @@
 // "The glory of God did lighten it, and the Lamb is the light thereof"
 // (Revelation 21:23): God is shown here only as light — a great soft light far
 // in the north, past where the walk can reach, with "a rainbow round about
-// the throne, in sight like unto an emerald" (4:3). There is no throne and no
-// figure; those are not for this foundation to draw.
+// the throne, in sight like unto an emerald" (4:3). Before this light hangs
+// the image of Christ and His Mother (image.js); the light itself is no figure.
 //
 // "A great multitude, which no man could number, of all nations, and kindreds,
 // and people, and tongues, stood before the throne" (7:9): thousands of soft
@@ -38,7 +38,7 @@ export function createGlory(scene) {
   // ── The glory: core, glow, halo and the emerald bow, on one quad.
   const gu = {
     uCenter: { value: new THREE.Vector3(GLORY.x, GLORY.y, GLORY.z) },
-    uSize: { value: 130 },
+    uSize: { value: 163 },
     uTime: { value: 0 },
     uCore: { value: new THREE.Color(0xFFFFFF) },
     uHalo: { value: new THREE.Color(0xFFF0C8) },

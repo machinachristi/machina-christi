@@ -19,7 +19,7 @@
 // every time, and not only until he has done it once.
 // The golden fish is a secret, and never goes on this list.
 
-export const KEPT_FOR = 54;
+export const KEPT_FOR = 55;
 
 export const WORKS = [
   {

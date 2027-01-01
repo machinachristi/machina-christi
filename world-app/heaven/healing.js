@@ -5,17 +5,17 @@
 // 47:12).
 //
 // The nations walk in at the twelve gates as golden lights (city.js). Here
-// the leaves go out: from under the crown of the Tree of Life a slow stream
+// the leaves go out: from the banks where the river brings them down, a slow stream
 // of green lights, each a leaf carried, walks back out of the city through
 // every one of its twelve gates and on beyond the wall to the nations — gold
 // coming in, green going out, side by side. None walks through the saints:
-// those bound for the gates south of the tree come out from under the crown
+// those bound for the gates south of there set out
 // north of every saint, past the end of the ranks, before they turn, so the
 // stream to the gate within his reach walks down beside the golden one
 // coming up.
 //
-// And one is his to carry. Stand still under the crown and a leaf comes down
-// to him, turning as it falls, into his raised hand. Carry it to a gate and
+// And one is his to carry. Stand still on the banks there and a leaf comes to
+// him from the tree at the throne's foot, turning as it falls, into his raised hand. Carry it to a gate and
 // it goes out of his hand through the gate with the rest, and the stream
 // there brightens; or stand still anywhere else with it, and he lets it go,
 // and it rises and goes out over the heads of all toward the nearest gate.
@@ -30,16 +30,17 @@
 
 import * as THREE from 'three';
 import { mulberry32, damp } from '../util.js';
-import { TREE, RANKS } from './layout.js';
+import { LEAVES_AT, RANKS } from './layout.js';
 
 const PER_GATE = 12;
 const PACE = 0.95;            // m/s, a little slower than the nations coming in
-const UNDER = 5.2;            // this near the tree's middle, he stands under its crown
-const RECEIVE_AFTER = 1.0;    // seconds still under it before a leaf comes down
+const UNDER = 5.2;            // this near LEAVES_AT, the leaves come to him
+const RECEIVE_AFTER = 1.0;    // seconds still there before a leaf comes down
 const FALL = 2.8;             // seconds the leaf takes to come down to him
-const FROM_Y = 6.6;           // where it lets go, just under the crown
-const LET_GO_AFTER = 1.6;     // seconds still, away from the tree, before he lets it go
-const AWAY = UNDER + 3;       // …which he does only this far from the tree
+const FROM_Y = 6.6;           // how high it is when he first sees it, and…
+const FROM_AHEAD = 5;         // …how far before him, on its way down from the tree
+const LET_GO_AFTER = 1.6;     // seconds still, away from there, before he lets it go
+const AWAY = UNDER + 3;       // …which he does only this far from there
 const WORD_HELD = 5;          // seconds a word stays on the line
 const JUMP = 3;               // a move longer than this in one frame is a teleport
 const STILL_SPEED = 0.2;
@@ -64,12 +65,12 @@ export function createHealing(scene, ways, places = []) {
   // rows stand half a step on, and a saint left over stands in a rank of
   // their own), with room for a group of two or three round the place.
   let lastRank = RANKS.from + RANKS.step * (RANKS.count - 0.5);
-  for (const p of places) if (Math.abs(p.x) < BESIDE && p.z < TREE.z && p.z > lastRank) lastRank = p.z;
-  const CLEAR = Math.min(lastRank + 1.6, TREE.z);
+  for (const p of places) if (Math.abs(p.x) < BESIDE && p.z < LEAVES_AT.z && p.z > lastRank) lastRank = p.z;
+  const CLEAR = Math.min(lastRank + 1.6, LEAVES_AT.z);
 
   ways.forEach(way => {
     // Every gate south of the tree lies past the saints' ranks.
-    const south = way.at.z < TREE.z;
+    const south = way.at.z < LEAVES_AT.z;
     const side = way.at.x >= 0 ? 1 : -1;
     for (let i = 0; i < PER_GATE; i++) {
       let a, b;
@@ -80,9 +81,9 @@ export function createHealing(scene, ways, places = []) {
         b = new THREE.Vector2(side * (BESIDE + rng() * 1.2), CLEAR + rng() * 0.8);
       } else {
         // Under the crown on the side toward the gate, as if from its leaves.
-        const toward = Math.atan2(way.at.x, way.at.z - TREE.z) + (rng() - 0.5) * 1.1;
+        const toward = Math.atan2(way.at.x, way.at.z - LEAVES_AT.z) + (rng() - 0.5) * 1.1;
         const r = 3.4 + rng() * 2.2;
-        a = new THREE.Vector2(Math.sin(toward) * r, TREE.z + Math.cos(toward) * r);
+        a = new THREE.Vector2(Math.sin(toward) * r, LEAVES_AT.z + Math.cos(toward) * r);
         b = a.clone();
       }
       const across = (rng() - 0.5) * 2.2;
@@ -297,12 +298,12 @@ export function createHealing(scene, ways, places = []) {
         speed += (moved / Math.max(dt, 1e-4) - speed) * Math.min(1, dt * 10);
         still = speed < STILL_SPEED && pace < STILL_SPEED ? still + dt : 0;
       }
-      const fromTree = Math.hypot(walker.x, walker.z - TREE.z);
+      const fromTree = Math.hypot(walker.x, walker.z - LEAVES_AT.z);
       if (stage === 'none' && !gift && !praying && fromTree < UNDER && still >= RECEIVE_AFTER) {
-        // A leaf lets go of the crown above him and comes down to him.
+        // A leaf of the tree before him comes down the air to him.
         stage = 'falling';
         fallT = 0;
-        fallFrom.set(walker.x + (rng() - 0.5) * 1.2, FROM_Y, walker.z + (rng() - 0.5) * 1.2);
+        fallFrom.set(walker.x + (rng() - 0.5) * 1.2, FROM_Y, walker.z + FROM_AHEAD + (rng() - 0.5) * 1.2);
         received++;
         word = RECEIVED;
         wordAt = time;

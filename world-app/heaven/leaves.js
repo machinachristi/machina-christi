@@ -15,10 +15,10 @@ import * as THREE from 'three';
 import { mulberry32, smoothstep, clamp } from '../util.js';
 import { RIVER, TREE } from './layout.js';
 
-const COUNT = 42;
-const ROUND = 66;              // seconds for one leaf's whole round, fall and float
+const COUNT = 60;
+const ROUND = 100;             // seconds for one leaf's whole round, fall and float
 const FALL = 5.5;              // seconds of it falling from the crown to the water
-const FROM_Y = 7.4;            // where under the crown it lets go
+const FROM_Y = 7.4 * TREE.scale;            // where under the crown it lets go
 const END_Z = RIVER.from + 3;  // where the river ends in the glass (south)
 const SINK = 3.5;              // metres before that end over which it goes down
 const LANE = RIVER.halfWidth * 0.62;

@@ -5,7 +5,8 @@
 // garden nothing.
 //
 // This first heaven is a foundation. It has no night (Revelation 22:5); God
-// is shown only as light (21:23), never as a figure; the river of the water
+// is light (21:23), and before that light hangs one image, the King and Queen
+// of Heaven (image.js); the river of the water
 // of life runs up the middle of the street of gold to the Tree of Life
 // (22:1-2); a multitude no man could number stands as lights round the glory
 // (7:9); and the saints of the site's own calendar stand on both banks, today's
@@ -43,10 +44,12 @@
 // light, its guests come, and his cup runs over), with table.js (the cloth and
 // all that stands on it), banners.js and guests.js. Sitting him down, and the
 // view of it, are supper.js's, at the world's root.
+// AB#204, the King and Queen: image.js (Christ crowning His Mother, in living
+// light, with the Tree of Life at the throne's foot). Changed only by hand.
 
 import * as THREE from 'three';
-import { breathe } from '../util.js';
-import { RADIUS, ARRIVAL, LADDER_HEAD, GLORY } from './layout.js';
+import { breathe, smoothstep } from '../util.js';
+import { RADIUS, ARRIVAL, LADDER_HEAD, IMAGE } from './layout.js';
 import { createHeavenSky } from './sky.js';
 import { createSea } from './sea.js';
 import { createHead } from './head.js';
@@ -63,6 +66,7 @@ import { createChorus } from './chorus.js';
 import { createFish } from './fish.js';
 import { createWaters, depthAt } from './waters.js';
 import { createFeast } from './feast.js';
+import { createImage } from './image.js';
 
 // Near the head of the ladder the line under the screen names the way down
 // (realm.js), so the new song keeps its words for the rest of heaven.
@@ -95,6 +99,10 @@ export async function createHeaven(scene, saintsData) {
   await breathe();
   const tree = createTree(scene, monthNow());
   const glory = createGlory(scene);
+  const image = createImage(scene, {
+    forced: /[?&]debug=imageError\b/.test(window.location.search),
+    forceSpare: /[?&]debug=imageSpare\b/.test(window.location.search),
+  });
   await breathe();
   const saints = createFigures(scene, saintsData);
   await breathe();
@@ -185,6 +193,7 @@ export async function createHeaven(scene, saintsData) {
     sea.update(time);
     head.update(time);
     glory.update(time);
+    image.update(dt, time, walker);
     tree.update(time);
     leaves.update(time);
     saints.update(dt, walker);
@@ -265,8 +274,11 @@ export async function createHeaven(scene, saintsData) {
     },
     arrival: ARRIVAL,
     ladderHead: LADDER_HEAD,
-    // Where the arriving camera first looks: the glory.
-    focus: new THREE.Vector3(GLORY.x, GLORY.y, GLORY.z),
+    // Where the arriving camera first looks: the King and Queen.
+    focus: new THREE.Vector3(IMAGE.x, IMAGE.y, IMAGE.z),
+    // How far the view lifts toward Them (0..1) as he comes before the image
+    // looking its way (yaw: the camera's), so They are never lost off the top.
+    raise: (p, yaw) => smoothstep(27, 43, p.z) * smoothstep(0.35, 0.85, Math.cos(yaw)),
     // The caption line: the saint drawn near to, the new song's word, a
     // leaf's, or null.
     caption,
@@ -323,6 +335,10 @@ export async function createHeaven(scene, saintsData) {
         saints: saints.count,
         figures: saints.figures,
         multitude: glory.count,
+        // AB#204, the image of the King and Queen: whether it is `ready` or
+        // has `failed` to come, whether it is `spared` for a slow phone, how far it is `shown` and `gather`ed (0..1),
+        // its `pieces`, and how many lights are `drawn` just now.
+        image: image.state(),
         fruits: tree.fruits,
         today: saints.today(),
         near: saints.near(),

@@ -1617,3 +1617,25 @@ give up.
 *Here:* Adam used to take up water from the still pool with his back hiding
 it, so the pool seemed broken. Now rings spread, drops fall from his hands,
 and a light shows where to pour (AB#202).
+
+**Point cloud (a picture made of dots of light).** Most 3D things are built
+from triangles, like a tent from cloth panels. A point cloud has no panels,
+only dots, each with its own place, colour and size, like stars, or the small
+stones of a mosaic. Sent to the graphics chip all together, a hundred thousand
+dots count as one thing to draw.
+*Here:* the image of the King and Queen in heaven is 126,303 dots of light
+(AB#205).
+
+**Binary file (packed for the machine, not for reading).** A text file spells
+everything out in letters a person can read. A binary file keeps only the bare
+numbers, in an order agreed beforehand, like a parcel packed flat with no
+labels because both ends know what goes where. It is smaller and quicker to
+open, but means nothing without the agreement.
+*Here:* each light of the image is ten bytes: where it lies, how it is turned,
+its size, its colour, and how golden and how still it is.
+
+**Graceful failure (carrying on without it).** Planning what happens when one
+part doesn't arrive, so that the rest doesn't fall with it, like a feast that
+goes on though one dish is late.
+*Here:* if the image's files can't be fetched, heaven opens as it did before
+there was an image. A test makes them fail on purpose to be sure.

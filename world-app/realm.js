@@ -346,6 +346,10 @@ export function createRealm({ camera, canvas, character, rig, eden, params }) {
     behold(k, settled) {
       if (heaven && now === 'heaven') guarded('beholding', () => heaven.behold(k, settled), null);
     },
+    // AB#204: how far the view lifts toward the King and Queen (0..1).
+    raise(yaw) {
+      return heaven && now === 'heaven' ? guarded('raising', () => heaven.raise(pos, yaw), 0) : 0;
+    },
     // v45: how far into his dance he is (seconds, or −1), which way he turns,
     // the timbrel's strokes so far and the dances danced through to the bow,
     // told to heaven every frame while he is in it.

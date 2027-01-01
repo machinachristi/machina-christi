@@ -732,6 +732,42 @@ test.describe('the garden\'s features', () => {
     expect(s.heaven.near).toBe(saint.name);
   });
 
+  test('the King and Queen of Heaven: the image comes up in heaven, seen from the ladder and gathered in full as he comes before it, with the view lifted to Them and him robed; and if it cannot come, heaven stands without it (AB#204, Psalm 45:9)', async ({ page }) => {
+    test.setTimeout(300000);
+    const errors = watchPageErrors(page);
+    await gotoWorldReady(page);
+    await enterHeaven(page);
+    const frame = appFrame(page);
+    const image = async () => (await getState(page)).heaven.image;
+    await expect.poll(async () => (await image()).shown, { timeout: 60000 }).toBe(1);
+    let s = await getState(page);
+    expect(s.heaven.image).toMatchObject({ ready: true, failed: false, pieces: 126303 });
+    expect(s.supper.robed).toBe(true);
+    // From afar only a share of its lights is drawn…
+    const far = s.heaven.image;
+    expect(far.drawn).toBeLessThan(far.pieces / 2);
+    expectInBudget(s, 'in heaven, with the image');
+    // …and before it, every one of them (or, where that is too slow, as in
+    // this browser without a graphics chip, two in five), each in its place.
+    await frame.evaluate(() => window.__world.teleport(2, 44, 0));
+    await expect.poll(async () => (await image()).gather, { timeout: 90000 }).toBeGreaterThan(0.97);
+    s = await getState(page);
+    expect(s.heaven.image.drawn).toBeGreaterThan(s.heaven.image.pieces * (s.heaven.image.spared ? 0.4 : 1));
+    expect(s.heaven.image.drawn).toBeGreaterThan(far.drawn);
+    expectInBudget(s, 'before the image');
+    // The view has sunk a little, to look up to Them.
+    await expect.poll(async () => { const t = await getState(page); return t.cam.y; }, { timeout: 30000 }).toBeLessThan(2.9);
+    expect(errors).toEqual([]);
+
+    // Without it, heaven is whole.
+    await gotoWorldReady(page, '?debug=imageError');
+    await enterHeaven(page);
+    s = await getState(page);
+    expect(s.heaven.image).toMatchObject({ ready: false, failed: true, drawn: 0 });
+    expect(s.realm).toMatchObject({ now: 'heaven', failed: false });
+    expect(s.heaven.multitude).toBeGreaterThan(1000);
+  });
+
   test('the new song in heaven: a still prayer rises as incense and is answered, his steps kindle the glass, leaves float down the river (v33, Revelation 8:4; 15:2; 19:6; 22:2)', async ({ page }) => {
     test.setTimeout(300000);
     await gotoWorldReady(page);
@@ -1869,7 +1905,7 @@ test.describe('the garden\'s features', () => {
     let s = await getState(page);
     expect(s.heaven.today).not.toBe(null);
     expect(s.heaven.feast).toMatchObject({ stage: 'set', sitting: false, laid: 0, banners: 2, guests: 0, feasts: 0 });
-    expect(s.supper).toMatchObject({ stage: 'none', robed: false });
+    expect(s.supper).toMatchObject({ stage: 'none', robed: true });   // (AB#204: robed since he came up)
     await frame.evaluate(() => window.__world.teleport(-3.5, -14.5, 0));
     await expect.poll(caption, { timeout: 20000 }).toBe('Lekhu lachamu velachmi');
     await frame.evaluate(() => window.__world.teleport(0, -18.5, 0));
