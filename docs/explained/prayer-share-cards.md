@@ -17,7 +17,7 @@ Now:
   short description ("the angel's greeting"). That line was left off the
   picture itself because it would be too small to read in a phone's preview.
 - **The homepage and most other pages show the site's own card:** the gold
-  sprig, the name, and *A little place to pray, to learn, and to wander*.
+  sprig and the name. (A line under the name came off in January 2027, AB#200.)
 - **Eden's pages** (the garden and About Eden) keep the garden picture,
   because there it fits.
 
