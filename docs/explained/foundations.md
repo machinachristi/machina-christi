@@ -1406,6 +1406,15 @@ the pull request is what puts it on the real stage.
 *Here:* every pull request gets one from Azure Static Web Apps; a robot
 comments its address on the PR ("Your stage site is ready").
 
+**Development version and stable version (the test kitchen and the menu).**
+A service that other programs use often offers two addresses: a stable one
+that promises not to change under you, and a development one where new things
+are tried first. The test kitchen has the newest dishes, and tomorrow they may
+have different names. Depend on it only for what you check each time.
+*Here:* the Ordo's calendars come from a calendar service's development
+address, which has the more accurate facts. When it renamed many feasts, the
+site began taking the names from the stable address (AB#140).
+
 **Redirect (301).** A forwarding address for a page that has moved or been
 retired. Someone who visits the old address is sent on to the new one
 automatically, the way the post office forwards letters after you move. The
@@ -1636,12 +1645,3 @@ give up.
 *Here:* Adam used to take up water from the still pool with his back hiding
 it, so the pool seemed broken. Now rings spread, drops fall from his hands,
 and a light shows where to pour (AB#202).
-
-**Development version and stable version (the test kitchen and the menu).**
-A service that other programs use often offers two addresses: a stable one
-that promises not to change under you, and a development one where new things
-are tried first. The test kitchen has the newest dishes, and tomorrow they may
-have different names. Depend on it only for what you check each time.
-*Here:* the Ordo's calendars come from a calendar service's development
-address, which has the more accurate facts. When it renamed many feasts, the
-site began taking the names from the stable address (AB#140).
