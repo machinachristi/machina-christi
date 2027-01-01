@@ -218,7 +218,7 @@ function build(renderer) {
   const _fwd = new THREE.Vector3();
   return {
     comp: comp.uniforms, fin: fin.uniforms, bright: bright.uniforms, rays: rays.uniforms,
-    width: W, height: H,
+    width: W, height: H, target: rtScene,
     // Draws the garden off-screen, notes what the garden itself cost, then
     // finishes the picture onto the screen.
     render(scene, camera, sunDir, shafts, cost) {
@@ -389,8 +389,18 @@ export function createLightPass({ renderer, scene, light, params, onChange = () 
     cost.triangles = renderer.info.render.triangles;
   }
 
+  // AB#199: makes `thing`'s shaders ready without drawing it and without
+  // holding up the page; resolves once they are. A shader is made for the
+  // picture it will be drawn into, so that picture is set meanwhile: made for
+  // the wrong one, it would have to be made again when the thing is drawn.
+  function prepare(thing, target, camera) {
+    const was = renderer.getRenderTarget();
+    renderer.setRenderTarget(on ? post.target : null);
+    try { return renderer.compileAsync(thing, camera, target); } finally { renderer.setRenderTarget(was); }
+  }
+
   return {
-    render, resize, cost,
+    render, resize, cost, prepare,
     get on() { return on; },
     state: () => ({ on, reason, fps: Math.round(fps) }),
   };

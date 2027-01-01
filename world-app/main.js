@@ -619,12 +619,25 @@ fetch('./manifest.json')
 // `userData.later`) and made ready once the opening shot is over, one at a
 // time: drawn for a single frame without leaving a mark on the picture.
 // Anything that comes into use before its turn is made ready then instead.
+// AB#199: but a thing drawn before its shader is finished stops the whole
+// garden until it is, and he stumbled at every one. So their shaders are
+// first made in the background (prepareLater, from the moment the garden is
+// shown), and none takes its turn to be drawn until its own is finished.
 const later = [];
 scene.traverse(o => { if (o.userData.later) later.push(o); });
+const prepared = new Set();
+async function prepareLater() {
+  for (const thing of [...later]) {
+    await breathe();   // never two in one frame
+    try { await lightPass.prepare(thing, scene, camera); } catch (_) { /* made ready as it is drawn, as before */ }
+    prepared.add(thing);
+  }
+}
 const LATER_EVERY = 0.3;   // seconds between one and the next
 let laterIn = 1;
 function readyLater(dt) {
   if (!later.length || rig.intro || (laterIn -= dt) > 0) return null;
+  if (!later[0].visible && !prepared.has(later[0])) return null;   // (AB#199)
   laterIn = LATER_EVERY;
   const thing = later.shift();
   if (thing.visible) return null;          // already in use
@@ -1174,6 +1187,7 @@ function frame() {
     performance.mark('eden:ready');
     post({ type: 'world:ready', timing: marks() });
     showHowTo();
+    prepareLater();
   }
 }
 renderer.setAnimationLoop(frame);
@@ -1920,6 +1934,9 @@ window.__world = {
       // The light pass: whether it is on, why, and the frame rate it last
       // measured (0 until its first three-second window is in).
       light: lightPass.state(),
+      // AB#199: how many of the things first seen later on (the parted waters,
+      // the dance's petals…) have yet to take their turn at being got ready.
+      later: later.length,
     };
   },
   // Jump the day's clock — 'dawn'|'morning'|'noon'|'evening'|'dusk'|'night'

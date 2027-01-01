@@ -5,6 +5,9 @@
 // a phone can read it. They never judge the numbers themselves: this machine
 // draws the garden in software, so its times say nothing about a phone's.
 //
+// And one check of the first seconds after it has opened (AB#199): that what
+// is got ready then never stops him in his tracks.
+//
 // Its own project in playwright.config.js, run after the feature checks, so
 // it never draws a garden alongside theirs (their timed checks need the
 // machine to themselves). On its own: add --no-deps.
@@ -71,5 +74,61 @@ test.describe('the timing readout', () => {
     const marked = await appFrame(page).evaluate(() =>
       performance.getEntriesByType('mark').map(m => m.name).filter(n => n.startsWith('eden:')));
     expect(marked).toEqual(STEPS.map(s => `eden:${s}`));
+  });
+});
+
+// AB#199: some effects (the walls of the parted waters, the dance's petals,
+// the great harp's strings) are got ready just after the garden opens. The
+// graphics chip has to translate each one's little program (its shader)
+// first, and using a shader before that is done stops the whole page until it
+// is: for the first ten seconds Adam stumbled eleven times. So each must be
+// asked for, left to finish in the background, and only then used.
+//
+// This checks the order, never the speed, so a slow machine cannot fail it:
+// it listens to what the garden asks of the graphics chip. `linkProgram` asks
+// for a shader; three.js reads `getProgramInfoLog` the first time it uses one.
+// Asked for and used within one frame, the garden stood waiting for it.
+test.describe('the first seconds after the garden opens', () => {
+  test('nothing got ready then is asked for and used in one frame, which stops the garden', async ({ page }) => {
+    test.setTimeout(150000);   // (a machine that draws in software takes its time over the opening shot)
+    await page.addInitScript(() => {
+      const heard = window.__shaders = { frame: 0, programs: [] };
+      const raf = window.requestAnimationFrame;
+      window.requestAnimationFrame = cb => raf.call(window, t => { heard.frame++; cb(t); });
+      const at = new Map();
+      const gl = WebGL2RenderingContext.prototype;
+      const { linkProgram, getProgramInfoLog } = gl;
+      gl.linkProgram = function (program) {
+        const p = { opened: !!document.body.dataset.worldReady, asked: heard.frame, used: null, unfinished: false };
+        at.set(program, p);
+        heard.programs.push(p);
+        return linkProgram.call(this, program);
+      };
+      gl.getProgramInfoLog = function (program) {
+        const p = at.get(program);
+        if (p && p.used === null) {
+          p.used = heard.frame;
+          // Where the browser can say whether a shader is finished without
+          // waiting for it (phones can; drawn in software, it cannot).
+          const can = this.getExtension('KHR_parallel_shader_compile');
+          if (can) p.unfinished = this.getProgramParameter(program, can.COMPLETION_STATUS_KHR) === false;
+        }
+        return getProgramInfoLog.call(this, program);
+      };
+    });
+    await gotoWorldReady(page);
+
+    // He is left to stand where he is, so nothing but the garden itself calls
+    // for these effects. Each takes its turn, unseen, until none is left.
+    await expect.poll(() => appFrame(page).evaluate(() => window.__world.getState().later), { timeout: 120000 }).toBe(0);
+    // (The last was taken from the list just before its frame was drawn.)
+    const after = (await appFrame(page).evaluate(() => new Promise(done =>
+      requestAnimationFrame(() => done(window.__shaders.programs))))).filter(p => p.opened);
+
+    // A guard on the guard: with no effects left for later, the checks below
+    // would pass by finding nothing.
+    expect(after.length, 'shaders asked for after the garden opened').toBeGreaterThan(5);
+    expect(after.filter(p => p.used === null), 'asked for but never used (made for the wrong picture, and so made again?)').toEqual([]);
+    expect(after.filter(p => p.used === p.asked || p.unfinished), 'used before they were finished: each of these stops the garden').toEqual([]);
   });
 });

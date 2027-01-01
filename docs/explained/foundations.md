@@ -1039,6 +1039,18 @@ translator reading a play before the first performance.
 behind the veil so the translating is done before you see anything, and the
 readout's "first picture" step is mostly that.
 
+**In the background, or in the way (blocking).** Some work can go on beside
+everything else, like bread in the oven while you lay the table. Other work
+makes everything wait until it is done, like standing at the oven door with
+your arms folded. Programmers call the second kind *blocking*. Often it is the
+very same work, asked for in a different way: "make this, and tell me when it
+is ready" instead of "make this, and I'll stand here". A moving picture has
+only about 16 thousandths of a second for each frame, so even a short wait
+shows as a stumble.
+*Here:* Eden used to stand and wait for some of its shaders as Adam took his
+first steps, and he stumbled eleven times in seven seconds. Since AB#199 they
+are made in the background, and each is used only once it is ready.
+
 **Pointer events (touch input).** How a web page learns about fingers: the
 browser reports "a finger came down here", "it moved to there", "it lifted".
 The page's own code decides what that means. This is separate from drawing,
