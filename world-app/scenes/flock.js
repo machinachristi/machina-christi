@@ -6,38 +6,45 @@
 // A flock of its own keeps a pasture on the open meadow south of the river,
 // a little way from where every visit begins — a ewe and a ram and their lamb, grazing
 // with their heads down, wandering a few steps to fresh grass, grazing again.
-// Walk in among them and they know him: each one near him lifts its head and
-// falls in behind, and any still grazing beside one that has joined comes
-// too, so a walk through the flock gathers it. They follow the very way he
-// went — round the rock where he went round it, along the bank where he
-// walked it — strung out behind him, the lambs frisking. They will not wade:
-// if he goes into the river they wait at the brink and drink until he comes
-// back, or until he has gone so far on that they let him go and graze where
-// he left them.
 //
-// Stand still and they come up round him; stand a little longer and they
-// lie down at his feet, and there they stay: they follow no further until
-// he has walked off and come back to them. Wherever he leads them is their
-// pasture after that,
-// and the garden remembers it (`camino_fold`), so next visit the flock is
-// grazing where it was left. Through the heat of the middle day and through
-// the night the grazing flock lies down where it is, "where thou makest thy
-// flock to rest at noon" (Song of Solomon 1:7).
+// AB#201: a tap begins it, and stopping ends it. (Until then his coming near
+// gathered them, and his standing still both took up the lamb and laid the
+// sheep down, so that a visitor who stopped to be rid of them was handed the
+// lamb instead.) The whole of it:
+//
+//   He walks by: they lift their heads and watch him, the lamb bleats, and
+//     they stay where they are.
+//   A tap on the ewe or the ram: he calls, and they come to him and walk at
+//     his side, one on either hand and the lamb by its mother, so that they
+//     never stand between him and the eye. A tap on either again, and they
+//     lie down where they are.
+//   A tap on the lamb: he goes to it, stoops, and lifts it into his arms, and
+//     the others come with him. A tap on it there, and he sets it down.
+//   He stands still a moment: it is over. He sets the lamb down, and they
+//     lie down round him and stay, until they are tapped again.
+//
+// Only a tap ever begins it, and one stop always ends it: nothing here may be
+// made to start by his coming near or standing still. (Called, or the lamb
+// just lifted, they give him a good while to set out before it counts.)
+//
+// They will not wade: if he goes into the river they wait at the brink and
+// drink until he comes back, or stops, or has gone so far on that they let him
+// go. Wherever he leaves them is their pasture after that, and the garden
+// remembers it (`camino_fold`), so next visit the flock is grazing where it
+// was left. Through the heat of the middle day and through the night the
+// grazing flock lies down where it is, "where thou makest thy flock to rest at
+// noon" (Song of Solomon 1:7).
 //
 // v36, "he shall gather the lambs with his arm, and carry them in his
-// bosom, and shall gently lead those that are with young" (Isaiah 40:11):
-// when the lamb has come up to him and he stands, he stoops and lifts it into
-// his arms, and carries it at his breast wherever he goes — through the
-// river, too, where the others will not follow. Once he walks on with it he
-// swings it up across his shoulders, "he layeth it on his shoulders,
-// rejoicing" (Luke 15:5), and down into his arms again when he stops; its
-// head turns to look about, its mother close at his heel looking up at it and calling, and the
-// lamb answering her. Stand a while, or lie back in the grass, and he sets
-// it down beside him — never across the water from its mother, where it
-// could not go to her. Set down while the flock stands round him, it skips
-// about, and then they all lie down round him; standing among them, they
-// lie down round him as they always did, and the lamb lies down by its
-// mother once he sets it down.
+// bosom, and shall gently lead those that are with young" (Isaiah 40:11): he
+// carries it at his breast, through the river, too, where the others will not
+// follow. Once he walks on with it he swings it up across his shoulders, "he
+// layeth it on his shoulders, rejoicing" (Luke 15:5), and down into his arms
+// again when he stops; its head turns to look about, its mother close at his
+// side looking up at it and calling, and the lamb answering her. It never keeps
+// him from anything (AB#201): asked to do something else, he lets it leap
+// down, and his hands are free at once. Set down across the water from its
+// mother it waits there; and when neither is in sight, it is with her again.
 //
 // No score, no count, nothing to lose: a sheep that strays is only a sheep
 // grazing. Three sheep in four draw calls — bodies, heads, legs and the
@@ -61,28 +68,46 @@ const COUNT = ADULTS + LAMBS;
 // narrow phone — and far enough off (≈15 m) that it waits to be walked to.
 const HOME = { x: 0, z: 5.5 };
 const PASTURE = 4.5;              // how far a grazing sheep wanders from it
-const JOIN = 3.2;                 // he comes this near a sheep: it knows him
-const CHAIN = 2.0;                // …and one this near a follower comes too
 const LEAVE = 26;                 // he has gone this far on: it lets him go
-const REGATHER = LEAVE - 4;       // …and a neighbour gathers it only inside this
 const STILL_SPEED = 0.3;          // m/s; slower than this he is standing
-const GATHER_AFTER = 1.2;         // seconds standing before they come round him
-const LIE_AFTER = 3.5;            // …and this much longer before they lie down
-const AWAY = JOIN + 1.5;          // a sheep laid down stays down until he is this far off
+const AWAY = 4.7;                 // a sheep laid down stays down until he is this far off
 const CRUMB = 0.4;                // spacing of the way he went, metres
 const CRUMBS = 96;                // how much of it is kept (≈38 m)
 const BRINK = 0.35;               // riverEdgeDist nearer than this is the water
 const KEY = 'camino_fold';
 const CAPTION_FOR = 4;
-const FOLLOW_CAPTION = { name: 'Tson', label: 'the flock' };
+const NEAR_CAPTION = { name: 'Tson', label: 'the flock' };
+const FOLLOW_CAPTION = { name: 'Tson', label: 'they know his voice' };
 const REST_CAPTION = { name: 'Yarbitseni', label: 'he maketh me to lie down' };
+
+// AB#201, he walks by: they watch him.
+const HEED = 6;                   // he comes this near: it lifts its head to him
+const HEED_FOR = 6;               // …and looks at him so many seconds, and grazes on
+const GREET_EVERY = 14;           // seconds between the lamb's greetings
+// …and how it ends.
+const REST_AFTER = 2;             // seconds he has stood: it is over
+const WAIT_FIRST = 8;             // …but this long, if he has not walked on since he called, or took up the lamb
+const SET_OUT = 1;                // metres: this far, and he has
+// …and how they hear him and go with him.
+const CALL_REACH = 14;            // metres his voice carries
+const WITH_IT = 9;                // …and any grazing this near one that hears him comes with it
+const CALL_FOR = 1.3;             // seconds his hand is up to them
+const ASK_FOR = 20;               // seconds a thing asked of them is waited for
+// Where each walks with him: metres to his side (− his left), and back. The
+// ewe and her lamb on the one hand, the ram on the other, and the way before
+// him and the sight of him left clear. (Which hand is which follows from
+// where they are — `hand`.)
+const PLACES = [[-1.4, 0.25], [1.5, 0.4], [-2.15, 0.75]];
+const AT_HEEL = [-1.15, 0.15];    // the mother, while he carries her lamb
+const EAGER = 2.4;                // how hard they make for their places (1/s)
+const RUN = 5.4;                  // m/s at most: a little quicker than he goes at his quickest
+
 // v36 (Isaiah 40:11): the lamb carried in his bosom, and set down again.
-const LIFT_AFTER = GATHER_AFTER + 0.9;   // seconds standing before he stoops for the lamb
 const LIFT_REACH = 1.3;           // the lamb is this near him
 const LIFT_TIME = 0.8;            // seconds from the grass up into his arms, or back down
-const PUT_AFTER = 3.2;            // seconds standing with it held before he sets it down
-const REARM = 2.5;                // metres he walks after setting it down before he lifts it again
-const FRISK_FOR = 2.6;            // seconds the lamb skips about once it is down
+const LEAP_TIME = 0.55;           // …and leaping down of itself (and a little more, the further it leaps)
+const FRISK_FOR = 1.3;            // seconds the lamb skips about once it is down
+const BY_MOTHER = 7;              // metres: set down this near her, it goes and lies by her
 // v38 (Psalm 114:4, "the little hills like lambs"): while he dances, the
 // lambs near him leap about too, and go on a moment after he has bowed.
 const JOY_NEAR = 12;              // metres
@@ -95,12 +120,13 @@ const CALL_EVERY = 4.5;           // the ewe calls up to her lamb about this oft
 // right.)
 const SET_DOWN_AT = [[0.8, 0.45], [0.8, -0.45], [1.0, 0], [0.2, 0.8], [0.2, -0.8], [-0.6, 0.5], [-0.6, -0.5]];
 const TRY_EVERY = 0.25;           // seconds between looks for a place to set it down
+const LEAP_TO = [0.9, 1.4, 2.2, 3.2, 4.4, 5.8];   // metres: how far out it may leap to dry grass
 const CARRY_CAPTION = { name: 'Uvecheiko yissa', label: 'he carrieth them in his bosom' };
 const SET_DOWN_CAPTION = { name: 'Alot yenahel', label: 'he gently leadeth those with young' };
 
 // The shepherd's tune: semitones above E4, in the E major pentatonic the
 // garden's chime and blossom notes already keep. One note as each sheep
-// joins, and one every few steps while the flock walks behind him.
+// joins, and one every few steps while the flock walks with him.
 const MELODY = [7, 9, 12, 9, 7, 4, 7, 9, 7, 4, 2, 0];
 const PIPE_EVERY = 2.4;
 const NOTE_GAP = 0.34;   // the notes owed as several fall in at once, one by one
@@ -208,7 +234,7 @@ export function createFlock(scene, solids = [], trees = []) {
   }
 
   // Each sheep: where it stands and how. `rank` is its place in the line
-  // behind him while it follows (-1 while it grazes).
+  // of those that go with him (-1 while it grazes).
   const sheep = [];
   const tint = new THREE.Color();
   for (let i = 0; i < COUNT; i++) {
@@ -236,6 +262,9 @@ export function createFlock(scene, solids = [], trees = []) {
       // v36: how far up into his arms (0..1), the height it is held at, the
       // head's turn to the side, and how long it has left to frisk.
       up: 0, heldY: 0, turn: 0, frisk: 0,
+      // AB#201: how long it will yet look at him, as he comes by; and which
+      // way round each trunk it is going.
+      heed: HEED_FOR, memo: {},
     });
   }
 
@@ -273,12 +302,11 @@ export function createFlock(scene, solids = [], trees = []) {
 
   let followers = 0;
   let lying = 0;
-  let round = 0;          // of the followers, how many lie round him
+  let round = 0;          // how many lie round him, laid down by his stopping
   let joins = 0;
   let rests = 0;
   let still = 0;
   let speed = 0;
-  let restAnnounced = false;
   let caption = null;
   let captionLeft = 0;
   let notes = 0;
@@ -290,36 +318,54 @@ export function createFlock(scene, solids = [], trees = []) {
   const last = new THREE.Vector3();
   let hasLast = false;
 
+  // AB#201: what has been asked of them by a tap, and whether it is over.
+  let asked = null;       // 'lamb' — he is on his way to lift it; 'call' — to where they will hear him
+  let askedLeft = 0;
+  let setOut = 0;         // metres he has walked since he called, or took up the lamb
+  let calls = 0;          // how many times he has called them
+  let calling = 0;        // seconds left of his hand up to them
+  let resting = null;     // they are lying down round him: { left } until it is told
+  let hand = 1;           // 1: the ewe walks on his left and the ram on his right; −1: the other way about
+  let handT = 0;
+  let heading = 0;        // the way he goes, eased, for the places at his side
+  let greetT = 0;         // until the lamb will greet him again
+  let apartT = 0;         // until the next look whether the lamb is parted from its mother
+
   const sung = { notes: 0, note: MELODY[0], bleats: 0, calls: 0 };
   const back = { x: 0, z: 0 };
+  const place = { x: 0, z: 0 };
   const mouth = { x: 0, z: 0 };     // the end of the dry way (v49)
 
   // v36 (Isaiah 40:11): the lamb in his arms. `stage` is none | lifting |
-  // held | lowering; the mother is the first of the two grown sheep.
+  // held | lowering | leaping; the mother is the first of the two grown sheep.
   const lamb = sheep[ADULTS];
   const mother = sheep[0];
   let stage = 'none';
   let stageT = 0;
-  let holdStill = 0;      // seconds he has stood with it held
-  let armed = true;       // whether he will stoop for it again
-  let walked = 0;         // metres walked since he last set it down
   let lifts = 0;
   let leaps = 0;
   let setDowns = 0;
   let bleats = 0;         // the lamb's voice
-  let calls = 0;          // its mother's
+  let ewes = 0;           // its mother's
   let callT = CALL_EVERY * 0.6;
   let answerT = -1;       // the lamb answers her a moment after she calls
   let stoop = 0;          // 0..1: how far he is bent down to it
   let walkFor = 0;        // seconds he has walked on with it held
   let shoulder = 0;       // 0 at his breast → 1 up on his shoulders
   let onShoulders = false;
-  let liftable = false;   // whether he would take the lamb up now, were it at his feet
+  let down = false;       // he was asked to set it down, and has yet to find the place
   let tryT = 0;           // until the next look for a place to set it down
+  let leapFor = LEAP_TIME;
   const spot = { x: 0, z: 0 };
   const liftFrom = new THREE.Vector3();
   const putTo = new THREE.Vector3();
   const holdAt = new THREE.Vector3();
+  const inArms = () => stage === 'lifting' || stage === 'held';
+
+  function say(words) {
+    caption = words;
+    captionLeft = CAPTION_FOR;
+  }
 
   function sing(n) {
     notes++;
@@ -330,14 +376,11 @@ export function createFlock(scene, solids = [], trees = []) {
     S.rank = followers++;
     S.mode = 'follow';
     S.drinking = false;
+    S.rested = false;
+    S.memo = {};
     joins++;
-    if (S.rank === 0) {
-      caption = FOLLOW_CAPTION;
-      captionLeft = CAPTION_FOR;
-      tune = 0;
-    }
-    // A note for every sheep that falls in — owed, and sung one at a time,
-    // since a walk into the flock can gather most of it in a frame or two.
+    if (S.rank === 0) tune = 0;
+    // A note for every sheep that falls in — owed, and sung one at a time.
     owed = Math.min(owed + 1, COUNT);
   }
 
@@ -485,18 +528,81 @@ export function createFlock(scene, solids = [], trees = []) {
     for (const S of sheep) if (S.mode === 'follow') S.rank = followers++;
   }
 
-  // A place to set the lamb down near (x, z), written into `out`: dry
-  // grass (nudged out of a trunk, or in from the rim, if need be) from which
-  // it can walk to its mother without wading — sheep never wade, so a lamb
-  // set down across the river from her could never come back. Null if
-  // there is none there.
+  const fromHim = (p) => Math.hypot(p.x - last.x, p.z - last.z);
+  const hears = (S) => fromHim(S.pos) < CALL_REACH && dryWay(S.pos.x, S.pos.z, last.x, last.z);
+
+  // ── What a tap asks (AB#201) ──
+
+  // He calls, and all who hear him come. False if neither of the grown sheep
+  // can: too far off, or the river lies between.
+  function call() {
+    if (!hears(sheep[0]) && !hears(sheep[1])) return false;
+    gatherIn();
+    calls++;
+    calling = CALL_FOR;
+    asked = null;
+    say(FOLLOW_CAPTION);
+    return true;
+  }
+  function gatherIn() {
+    // They are one flock: where one hears him, those grazing with it come too,
+    // though they are themselves a little out of hearing.
+    const heard = sheep.filter(S => S.mode === 'carried' || hears(S));
+    for (const S of sheep) {
+      if (S.mode === 'follow' || S.mode === 'carried') continue;
+      if (heard.includes(S) || (dryWay(S.pos.x, S.pos.z, last.x, last.z)
+        && heard.some(H => Math.hypot(H.pos.x - S.pos.x, H.pos.z - S.pos.z) < WITH_IT))) join(S);
+    }
+    resting = null;
+    still = 0;
+    setOut = 0;
+  }
+
+  // It is over: each lies down where it stands at his side, and the lamb, if
+  // he has it, is set down.
+  function end() {
+    if (asked === 'call') asked = null;
+    if (inArms()) down = true;
+    if (!followers && !down) return false;
+    let any = false;
+    for (const S of sheep) {
+      if (S.mode !== 'follow') continue;
+      settle(S, S.pos.x, S.pos.z);
+      any = true;
+    }
+    followers = 0;
+    if (any || down) resting = { left: 9 };
+    return true;
+  }
+
+  // Lie down at (x, z), or as near it as it can come in a few seconds.
+  function settle(S, x, z) {
+    S.mode = 'settle';
+    S.rank = -1;
+    S.rested = false;
+    S.target.x = x;
+    S.target.z = z;
+    S.until = 3.5;
+  }
+
+  // Asked for the lamb: it waits for him where it is. Asked for the flock
+  // from too far off: he goes to them, and calls once they can hear.
+  function ask(what) {
+    asked = what;
+    askedLeft = ASK_FOR;
+  }
+
+  // ── The lamb in his arms (v36) ──
+
+  // Whether the lamb may be set down at (x, z), written into `out`: dry
+  // grass, nudged out of a trunk, or in from the rim, if need be.
   function setDownSpot(x, z, out) {
     out.x = x;
     out.z = z;
     footing.keepOut(out);
     if (Math.hypot(out.x - x, out.z - z) > 1.6) return null;
     if (riverEdgeDist(out.x, out.z) < BRINK + 0.25) return null;
-    if (!dryWay(out.x, out.z, mother.pos.x, mother.pos.z)) return null;
+    if (crossing.on(out.x, out.z)) return null;
     return out;
   }
 
@@ -512,34 +618,74 @@ export function createFlock(scene, solids = [], trees = []) {
     return out;
   }
 
-  // Let the lamb go at once, with no setting down: he has been taken
-  // somewhere in a moment (a jump, or the way up the ladder from where it
-  // could not reach its mother). It stays on the grass where it was if it
-  // can go to her from there, and is otherwise back beside her.
+  // Back beside its mother at once, with no setting down: he has been taken
+  // somewhere in a moment, or there is no dry grass anywhere about him.
   function letGo() {
-    if (!setDownSpot(lamb.pos.x, lamb.pos.z, spot)) besideMother(spot);
+    besideMother(spot);
     lamb.pos.x = spot.x;
     lamb.pos.z = spot.z;
     lamb.pos.y = heightAt(spot.x, spot.z);
+    landed(false);
+  }
+
+  // On its own feet again: with the flock, if they still go with him; if
+  // not, it skips about, and goes and lies down by its mother.
+  function landed(told = true) {
     lamb.up = 0;
     lamb.lie = Math.min(lamb.lie, 0.2);
+    stage = 'none';
+    stageT = 0;
+    down = false;
     if (mother.mode === 'follow') {
       lamb.mode = 'follow';
       rerank();
     } else {
-      release(lamb);
+      settle(lamb, lamb.pos.x, lamb.pos.z);
+      if (Math.hypot(mother.pos.x - lamb.pos.x, mother.pos.z - lamb.pos.z) < BY_MOTHER
+        && dryWay(lamb.pos.x, lamb.pos.z, mother.pos.x, mother.pos.z)) {
+        // On the side of her it comes from.
+        const dx = lamb.pos.x - mother.pos.x, dz = lamb.pos.z - mother.pos.z, d = Math.hypot(dx, dz) || 1;
+        setDownSpot(mother.pos.x + (dx / d) * 0.85, mother.pos.z + (dz / d) * 0.85, lamb.target);
+      }
+      if (told) lamb.frisk = FRISK_FOR;
     }
-    stage = 'none';
-    stageT = 0;
-    armed = false;
-    walked = 0;
+    if (!told) return;
+    setDowns++;
+    say(SET_DOWN_CAPTION);
+    bleats++;
   }
 
-  // The lamb in his arms (v36), one frame: stooping for it, holding it, and
-  // setting it down. `o.arms` holds where his arms hold it at his breast and
-  // on his shoulders (`bosom`, `shoulders`, world), or is null.
-  function carry(dt, walker, step, jumped, o) {
-    const { arms, facing = 0, resting = false, handsFull = false } = o;
+  // It leaps down out of his arms of itself, onto the nearest dry grass, and
+  // his hands are free from this moment: he was asked to do something else.
+  // True if he had it.
+  function leap() {
+    if (asked === 'lamb') asked = null;
+    if (stage === 'lowering') { stage = 'leaping'; leapFor = LIFT_TIME; return true; }
+    if (!inArms()) return false;
+    const { x, z } = last;
+    const a0 = heading + Math.PI / 2;
+    for (const r of LEAP_TO) {
+      for (let k = 0; k < 8; k++) {
+        const a = a0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (Math.PI / 4);
+        if (!setDownSpot(x + Math.sin(a) * r, z + Math.cos(a) * r, spot)) continue;
+        if (Math.hypot(spot.x - x, spot.z - z) < 0.7) continue;
+        stage = 'leaping';
+        stageT = 0;
+        leapFor = LEAP_TIME + 0.07 * r;
+        liftFrom.copy(lamb.pos);
+        putTo.set(spot.x, 0, spot.z);
+        return true;
+      }
+    }
+    letGo();
+    return true;
+  }
+
+  // One frame of it: stooping for the lamb, holding it, and setting it down.
+  // `o.arms` holds where his arms hold it at his breast and on his shoulders
+  // (`bosom`, `shoulders`, world), or is null while they are wanted elsewhere.
+  function carry(dt, walker, jumped, o) {
+    const { arms, facing = 0, handsFull = false } = o;
     // Up on his shoulders once he has walked on with it a moment; down into
     // his arms again as soon as he stands.
     walkFor = stage === 'held' && speed > 0.9 ? walkFor + dt : 0;
@@ -553,61 +699,48 @@ export function createFlock(scene, solids = [], trees = []) {
       cradle.y += Math.sin(Math.PI * shoulder) * 0.12;   // swung up, not slid
     }
     stageT += dt;
-    if (stage === 'none' && !armed) {
-      walked += step;
-      if (walked > REARM || Math.hypot(lamb.pos.x - walker.x, lamb.pos.z - walker.z) > AWAY) armed = true;
-    }
-    liftable = stage === 'none' && armed && !!cradle && !handsFull && !resting
-      && riverEdgeDist(walker.x, walker.z) > BRINK;
     if (stage === 'none') {
-      if (liftable && still > LIFT_AFTER && lamb.mode === 'follow' && lamb.lie < 0.3
-        && Math.hypot(lamb.pos.x - walker.x, lamb.pos.z - walker.z) < LIFT_REACH) {
+      // Only ever because it was asked for.
+      if (asked === 'lamb' && cradle && !handsFull && speed < 0.6 && fromHim(lamb.pos) < LIFT_REACH
+        && riverEdgeDist(walker.x, walker.z) > BRINK) {
+        asked = null;
         stage = 'lifting';
         stageT = 0;
-        holdStill = 0;
         lifts++;
         lamb.mode = 'carried';
         lamb.rank = -1;
+        lamb.rested = false;
         lamb.drinking = false;
+        lamb.frisk = 0;
         liftFrom.copy(lamb.pos);
         rerank();
-        caption = CARRY_CAPTION;
-        captionLeft = CAPTION_FOR;
+        gatherIn();       // its mother comes with it, and the ram
+        say(CARRY_CAPTION);
         bleats++;
         callT = 1.6;
       }
     } else if (jumped) {
       letGo();
-    } else if (!cradle && stage !== 'lowering') {
-      // His arms are wanted for the ladder: he sets it down at once where
-      // it is — if it can go to its mother from there; if not, it is let go
-      // back beside her.
-      if (setDownSpot(lamb.pos.x, lamb.pos.z, spot)) {
-        stage = 'lowering';
-        stageT = 0;
-        liftFrom.set(lamb.pos.x, 0, lamb.pos.z);
-        putTo.set(spot.x, 0, spot.z);
-      } else {
-        letGo();
-      }
-    } else if (stage === 'lifting' || stage === 'held') {
+    } else if (!cradle && inArms()) {
+      leap();             // (his arms are wanted for the ladder)
+    } else if (inArms()) {
       const k = stage === 'lifting' ? smoothstep(0, 1, stageT / LIFT_TIME) : 1;
       lamb.heldY = cradle.y - 0.36 * lamb.s;
       lamb.up = k;
       lamb.pos.x = liftFrom.x + (cradle.x - liftFrom.x) * k;
       lamb.pos.z = liftFrom.z + (cradle.z - liftFrom.z) * k;
       // Across his arms, its head up by his left shoulder, turned back
-      // over it — toward whoever is following behind him; on his shoulders,
+      // over it — toward whoever comes after; on his shoulders,
       // lying straight across them.
       lamb.yaw += shortestAngle(lamb.yaw, facing + Math.PI / 2 + 0.7 * (1 - shoulder)) * clamp(dt * (stage === 'held' ? 12 : 5), 0, 1);
       if (stage === 'lifting' && stageT >= LIFT_TIME) { stage = 'held'; stageT = 0; }
-      if (stage === 'held') {
-        holdStill = speed < STILL_SPEED ? holdStill + dt : 0;
-        tryT = Math.max(0, tryT - dt);
-        if ((holdStill > PUT_AFTER || resting) && tryT === 0) {
-          // Set down beside him, at the first good place of SET_DOWN_AT.
-          // Standing in the river, or across it from its mother, there is
-          // none, and he keeps holding it until he has brought it back.
+      tryT = Math.max(0, tryT - dt);
+      if (stage === 'held' && down) {
+        if (speed > STILL_SPEED && still === 0) {
+          // He walked on before there was anywhere to set it (he stood in the
+          // water, say): he has it until he stops again.
+          down = false;
+        } else if (tryT === 0) {
           tryT = TRY_EVERY;
           const fs = Math.sin(facing), fc = Math.cos(facing);
           for (const [ahead, right] of SET_DOWN_AT) {
@@ -615,46 +748,23 @@ export function createFlock(scene, solids = [], trees = []) {
             if (!setDownSpot(walker.x + fs * ahead - fc * right, walker.z + fc * ahead + fs * right, spot)) continue;
             stage = 'lowering';
             stageT = 0;
-            liftFrom.set(lamb.pos.x, 0, lamb.pos.z);
+            liftFrom.copy(lamb.pos);
             putTo.set(spot.x, 0, spot.z);
             break;
           }
         }
       }
-    } else if (stage === 'lowering') {
-      const k = smoothstep(0, 1, stageT / LIFT_TIME);
-      // (From where his arms last held it, if they are not to be had now.)
-      lamb.heldY = (cradle || holdAt).y - 0.36 * lamb.s;
-      lamb.up = 1 - k;
-      lamb.pos.x = liftFrom.x + (putTo.x - liftFrom.x) * k;
-      lamb.pos.z = liftFrom.z + (putTo.z - liftFrom.z) * k;
-      if (stageT >= LIFT_TIME) {
-        lamb.up = 0;
-        lamb.lie = Math.min(lamb.lie, 0.2);   // on its feet
-        if (mother.rested) {
-          // The flock has already lain down round him while he held it: set
-          // down beside its mother, it lies down by her.
-          release(lamb);
-          lamb.rested = true;
-        } else {
-          // Down among them while they stand: it follows again, and skips
-          // about a while before they all lie down round him.
-          lamb.mode = 'follow';
-          rerank();
-          lamb.frisk = FRISK_FOR;
-        }
-        stage = 'none';
-        stageT = 0;
-        armed = false;
-        walked = 0;
-        setDowns++;
-        // (The psalm's word for their lying down keeps the line while it lasts.)
-        if (caption !== REST_CAPTION || captionLeft <= 0) {
-          caption = SET_DOWN_CAPTION;
-          captionLeft = CAPTION_FOR;
-        }
-        bleats++;
-      }
+    } else {
+      // On its way down: lowered by his hands, or leaping of itself.
+      const leaping = stage === 'leaping';
+      const k = clamp(stageT / (leaping ? leapFor : LIFT_TIME), 0, 1);
+      const e = leaping ? k : smoothstep(0, 1, k);
+      if (!leaping) lamb.heldY = (cradle || holdAt).y - 0.36 * lamb.s;
+      lamb.up = leaping ? 1 - k * k : 1 - e;
+      lamb.pos.x = liftFrom.x + (putTo.x - liftFrom.x) * e;
+      lamb.pos.z = liftFrom.z + (putTo.z - liftFrom.z) * e;
+      if (leaping) lamb.yaw += shortestAngle(lamb.yaw, Math.atan2(putTo.x - liftFrom.x, putTo.z - liftFrom.z)) * clamp(dt * 9, 0, 1);
+      if (k >= 1) landed();
     }
     // How far he is bent down to it: all the way as he takes it up from the
     // grass, rising as it comes; and down again as he sets it on the grass.
@@ -665,11 +775,10 @@ export function createFlock(scene, solids = [], trees = []) {
     // While he holds it its mother calls up to it now and then, and it answers.
     if (stage === 'held') {
       callT -= dt;
-      if (callT <= 0 && mother.mode === 'follow'
-        && Math.hypot(mother.pos.x - walker.x, mother.pos.z - walker.z) < 6) {
-        calls++;
+      if (callT <= 0 && mother.mode === 'follow' && fromHim(mother.pos) < 6) {
+        ewes++;
         answerT = 0.7;
-        callT = CALL_EVERY * (0.8 + 0.4 * ((calls * 0.618) % 1));
+        callT = CALL_EVERY * (0.8 + 0.4 * ((ewes * 0.618) % 1));
       }
     }
     if (answerT >= 0) {
@@ -678,31 +787,96 @@ export function createFlock(scene, solids = [], trees = []) {
     }
   }
 
+  // Parted from its mother by the river, and neither of them in the
+  // visitor's sight (`eye`: where it looks from, and which way), the lamb is
+  // with her again.
+  function reunite(eye) {
+    if (!eye || stage !== 'none' || asked === 'lamb' || lamb.mode === 'follow' || lamb.mode === 'settle') return;
+    const seen = p => (p.x - eye.x) * eye.fx + (p.z - eye.z) * eye.fz > -1;
+    if (fromHim(lamb.pos) < 12 || seen(lamb.pos) || seen(mother.pos)) return;
+    if (dryWay(lamb.pos.x, lamb.pos.z, mother.pos.x, mother.pos.z)) return;
+    besideMother(spot);
+    lamb.pos.set(spot.x, heightAt(spot.x, spot.z), spot.z);
+  }
+
+  // Where sheep `i` walks while it goes with him: its place at his side, or
+  // (false) none there, for the rock or the water.
+  function atHisSide(i, walker, out) {
+    const [side, behind] = i === 0 && stage !== 'none' ? AT_HEEL : PLACES[i];
+    const s = Math.sin(heading), c = Math.cos(heading), right = side * hand;
+    out.x = walker.x - s * behind - c * right;
+    out.z = walker.z - c * behind + s * right;
+    out.x = crossing.keepIn(out.x, out.z);
+    const { x, z } = out;
+    footing.keepOut(out);
+    if (Math.hypot(out.x - x, out.z - z) > 0.3) return false;
+    return riverEdgeDist(out.x, out.z) > BRINK + 0.1;
+  }
+
+  // Which side of him the ewe and the ram each take: whichever is nearer as
+  // they stand, so that when he turns about they need not run round him.
+  function takeSides(dt, walker) {
+    handT -= dt;
+    if (handT > 0 || !followers) return;
+    const cost = (h) => {
+      const was = hand;
+      hand = h;
+      let sum = 0;
+      sheep.forEach((S, i) => {
+        if (S.mode !== 'follow') return;
+        atHisSide(i, walker, place);
+        sum += Math.hypot(S.pos.x - place.x, S.pos.z - place.z);
+      });
+      hand = was;
+      return sum;
+    };
+    if (cost(-hand) + 1 < cost(hand)) { hand = -hand; handT = 1.2; }
+  }
+
   function update(dt, walker, cycleT = 0.075, night = 0, o = {}) {
     if (!walker || dt <= 0) return;
-    let step = 0, jumped = false;
+    const { facing = 0, free = true } = o;
+    let jumped = false;
     // How he goes: a jump (a teleport) starts the way afresh.
     if (!hasLast || Math.hypot(walker.x - last.x, walker.z - last.z) > 3) {
       jumped = hasLast;
       crumbCount = 0;
       layCrumb(walker.x, walker.z);
       speed = 0;
+      heading = facing;
     } else {
-      step = Math.hypot(walker.x - last.x, walker.z - last.z);
-      speed = damp(speed, Math.hypot(walker.x - last.x, walker.z - last.z) / dt, 8, dt);
+      const step = Math.hypot(walker.x - last.x, walker.z - last.z);
+      setOut += step;
+      speed = damp(speed, step / dt, 8, dt);
       const j = crumbAt(0);
       if (Math.hypot(walker.x - crumbs[j * 2], walker.z - crumbs[j * 2 + 1]) >= CRUMB) {
         layCrumb(walker.x, walker.z);
       }
+      if (speed > 0.5) heading += shortestAngle(heading, facing) * (1 - Math.exp(-4 * dt));
     }
     last.copy(walker);
     hasLast = true;
     still = speed < STILL_SPEED ? still + dt : 0;
-    carry(dt, walker, step, jumped, o);
+    calling = Math.max(0, calling - dt);
+    greetT = Math.max(0, greetT - dt);
+
+    // What he was asked and has not yet come to.
+    if (asked && ((askedLeft -= dt) <= 0 || !free)) asked = null;
+    if (asked === 'call' && Math.min(fromHim(sheep[0].pos), fromHim(sheep[1].pos)) < 5) call();
+
+    // He has stood a moment, or sat down, or gone off where they cannot come
+    // (the ladder, the eagle's back): it is over. (Not while he dances, or the
+    // garden rejoices with him: then they are glad round him.)
+    if (o.joy) still = 0;
+    if ((followers || (inArms() && !down))
+      && (!free || o.resting || still > (setOut > SET_OUT ? REST_AFTER : WAIT_FIRST))) end();
+
+    carry(dt, walker, jumped, o);
+    if ((apartT -= dt) <= 0) { apartT = 1; reunite(o.eye); }
+
     if (o.joy) {
       for (const S of sheep) {
-        if (S.lamb && S.mode !== 'carried'
-          && Math.hypot(S.pos.x - walker.x, S.pos.z - walker.z) < JOY_NEAR) {
+        if (S.lamb && S.mode !== 'carried' && fromHim(S.pos) < JOY_NEAR) {
           // Topped up only once it has nearly run down, so the skipping
           // (which keeps time by it) goes on rather than holding still.
           if (S.frisk === 0) leaps++;
@@ -723,106 +897,102 @@ export function createFlock(scene, solids = [], trees = []) {
         }
       }
     }
-    if (still === 0) restAnnounced = false;
     const holding = stage !== 'none';
-
-    // Who knows him: near enough to him, or to one already following.
-    for (const S of sheep) {
-      if (S.mode === 'follow' || S.mode === 'carried') continue;
-      const dW = Math.hypot(S.pos.x - walker.x, S.pos.z - walker.z);
-      // One that lay down at his feet stays down, and will not be gathered,
-      // until he has gone off from it; then coming near it again is enough.
-      if (S.rested) {
-        if (dW > AWAY) S.rested = false;
-        else continue;
-      }
-      if (dW < JOIN) { join(S); continue; }
-      // Gathered by a neighbour only while he is well inside the distance at
-      // which they let him go — or a sheep just let go would be gathered
-      // straight back by the one beside it, and let go again, every frame.
-      if (dW > REGATHER) continue;
-      for (const F of sheep) {
-        if (F.mode !== 'follow' || F === S) continue;
-        if (Math.hypot(S.pos.x - F.pos.x, S.pos.z - F.pos.z) < CHAIN) { join(S); break; }
-      }
-    }
 
     // Who has let him go: gone on so far that they graze where they are,
     // and the place they were left becomes the pasture.
     let lostX = 0, lostZ = 0, lost = 0;
     for (const S of sheep) {
-      if (S.mode !== 'follow') continue;
-      if (Math.hypot(S.pos.x - walker.x, S.pos.z - walker.z) > LEAVE) {
-        lostX += S.pos.x; lostZ += S.pos.z; lost++;
-        release(S);
-      }
+      if (S.mode !== 'follow' || fromHim(S.pos) <= LEAVE) continue;
+      lostX += S.pos.x; lostZ += S.pos.z; lost++;
+      release(S);
     }
     if (lost) {
       rerank();
       if (!followers && !holding) settleHome(lostX / lost, lostZ / lost);
     }
 
+    takeSides(dt, walker);
     const rest = restOf(cycleT, night);
-    const gathered = followers > 0 && still > GATHER_AFTER;
     lying = 0;
     round = 0;
-    let roundX = 0, roundZ = 0;
+    let roundX = 0, roundZ = 0, grown = 0, settling = 0;
 
-    for (const S of sheep) {
+    for (let i = 0; i < COUNT; i++) {
+      const S = sheep[i];
+      const dW = fromHim(S.pos);
+      const toHim = shortestAngle(S.yaw, Math.atan2(walker.x - S.pos.x, walker.z - S.pos.z));
       let lieTo = 0;
       let dipTo = 0.05;
       let turnTo = 0;
       S.drinking = false;   // set afresh by a step at the water's edge below
+      // He comes by: it looks up at him a while, and then grazes on.
+      if (dW > HEED + 2) S.heed = HEED_FOR;
+      const heeds = dW < HEED && S.heed > 0 && S.mode !== 'follow' && S.mode !== 'carried';
+      if (heeds) S.heed -= dt;
+      // One that lay down at his stopping stays down until he has gone off.
+      if (S.rested && dW > AWAY) S.rested = false;
+
       if (S.mode === 'carried') {
         // In his arms: legs folded under it, head up, looking about — and
         // unfolding them as it is set down, so it lands on its feet.
         S.pace = 0;
-        lieTo = stage === 'lowering' ? 0 : 1;
+        lieTo = inArms() ? 1 : 0;
         dipTo = -0.35 + Math.sin(S.phase * 0.7) * 0.12;
         turnTo = 0.3 + 0.45 * shoulder + Math.sin(S.phase * 0.43) * 0.4;
         S.phase += dt;
-      } else if (S.mode === 'follow') {
-        if (gathered) {
-          // Come up round him, each along its own bearing, to its own ring.
-          const dx = S.pos.x - walker.x, dz = S.pos.z - walker.z;
-          const d = Math.hypot(dx, dz) || 1;
-          // The lamb, while he would take it up, comes right in to his feet
-          // (and does not lie down first, even if it joined them late).
-          const waiting = S === lamb && liftable;
-          const ring = waiting
-            ? 0.85
-            : (1.35 + (S.rank % 3) * 0.55) * (S.lamb ? 0.85 : 1);
-          const left = walkToward(S, walker.x + (dx / d) * ring, walker.z + (dz / d) * ring,
-            clamp((Math.abs(d - ring) - 0.1) * 1.4, 0, 2.2), dt);
-          // They lie down round him when they always did, lamb in his arms
-          // or not — looking up at it while they still stand.
-          // (Nor do they lie down in the bed of the parted river, v49.)
-          if (!waiting && still > GATHER_AFTER + LIE_AFTER && left < 0.7
-            && !crossing.on(S.pos.x, S.pos.z)) lieTo = 1;
-          dipTo = holding && S.lie < 0.6 ? -0.2 : 0.15;
+      } else if (S === lamb && asked === 'lamb' && !crossing.on(S.pos.x, S.pos.z)) {
+        // He is coming for it: it stands and waits for him, looking up; and
+        // if he has stopped a little short, it comes the rest of the way.
+        const d = Math.max(dW, 1e-3);
+        if (still > 0.25 && dW > 0.95 && dW < 5) {
+          walkToward(S, walker.x + (S.pos.x - walker.x) / d * 0.85, walker.z + (S.pos.z - walker.z) / d * 0.85, 1.8, dt);
         } else {
-          // Strung out along the way he went, a little to one side or the
-          // other — and while he carries her lamb its mother close at his
-          // heel, her head up toward it.
-          const heel = holding && S === mother;
-          if (heel) dipTo = -0.15;
-          pointBack(walker, heel ? 1.15 : 1.7 + S.rank * 0.6, back);
-          let ox = walker.x - back.x, oz = walker.z - back.z;
-          const ol = Math.hypot(ox, oz) || 1;
-          ox /= ol; oz /= ol;
-          let tx = back.x + oz * S.side * 0.55, tz = back.z - ox * S.side * 0.55;
-          // v49 (Psalm 77:20): over the river after him, where it stands
-          // parted — between the walls of water, and turning in to the end
-          // of the way first if it comes to the bank a little wide of it.
-          tx = crossing.keepIn(tx, tz);
-          if (Math.abs(S.pos.x - crossing.x) > 0.9 && crossing.across(S.pos.x, S.pos.z, tx, tz)
-            && crossing.mouth(S.pos.x, S.pos.z, mouth)) {
-            tx = mouth.x;
-            tz = mouth.z;
-          }
-          const d = Math.hypot(tx - S.pos.x, tz - S.pos.z);
-          walkToward(S, tx, tz, clamp((d - 0.1) * 1.6, 0, 4.6), dt);
+          S.pace = damp(S.pace, 0, 8, dt);
+          S.yaw += toHim * (1 - Math.exp(-4 * dt));
         }
+        dipTo = -0.3;
+      } else if (S.mode === 'follow') {
+        // At his side — or, where there is no room for it there, along the way
+        // he went.
+        const heel = holding && S === mother;
+        if (!atHisSide(i, walker, place)) {
+          pointBack(walker, 1.5 + S.rank * 0.65, back);
+          place.x = crossing.keepIn(back.x, back.z);
+          place.z = back.z;
+        } else if (speed > 0.5) {
+          // Aimed a little ahead, so that at a walk they are beside him and
+          // not always coming up behind.
+          const lead = Math.min(speed / EAGER, 2);
+          place.x += Math.sin(heading) * lead;
+          place.z += Math.cos(heading) * lead;
+          place.x = crossing.keepIn(place.x, place.z);
+        }
+        let tx = place.x, tz = place.z;
+        // v49 (Psalm 77:20): over the river with him, where it stands
+        // parted — between the walls of water, and turning in to the end
+        // of the way first if it comes to the bank a little wide of it.
+        if (Math.abs(S.pos.x - crossing.x) > 0.9 && crossing.across(S.pos.x, S.pos.z, tx, tz)
+          && crossing.mouth(S.pos.x, S.pos.z, mouth)) {
+          tx = mouth.x;
+          tz = mouth.z;
+        }
+        const d = Math.hypot(tx - S.pos.x, tz - S.pos.z);
+        if (d > 2.5) {
+          // Some way off (called, or left behind): round any trunk or rock.
+          const way = footing.steer(S.pos, { x: tx, z: tz }, S.memo);
+          tx = S.pos.x + way.x * 2.5;
+          tz = S.pos.z + way.z * 2.5;
+        } else S.memo = {};
+        walkToward(S, tx, tz, clamp((d - 0.1) * EAGER, 0, RUN), dt);
+        // Standing by him it looks up at him, and turns as he is turned; and
+        // the mother looks up at her lamb all the while.
+        if (S.pace < 0.3 && !S.drinking) {
+          S.yaw += shortestAngle(S.yaw, heading) * (1 - Math.exp(-2 * dt));
+          turnTo = clamp(toHim, -1.1, 1.1);
+          dipTo = -0.15;
+        }
+        if (heel) { dipTo = -0.2; turnTo = clamp(toHim, -1, 1); }
       } else if (crossing.on(S.pos.x, S.pos.z)) {
         // v49: left on the dry bed of the parted river, it goes up out of
         // it before it grazes or lies down — and then grazes a while on the
@@ -832,16 +1002,32 @@ export function createFlock(scene, solids = [], trees = []) {
         S.until = 6;
         if (crossing.out(S.pos.x, S.pos.z, mouth)) walkToward(S, mouth.x, mouth.z, 1.4, dt);
         dipTo = 0.1;
-      } else if (S.rested) {
-        // Lying where it lay down round him, while he stays near.
+      } else if (S.mode === 'settle') {
+        // It is over: to its place, and down.
+        settling++;
+        S.until -= dt;
+        const left = walkToward(S, S.target.x, S.target.z, 1.6, dt);
+        if (left < 0.35 || S.until <= 0 || S.drinking) {
+          S.mode = 'graze';
+          S.until = 2 + rng() * 3;
+          S.rested = true;
+        }
+      } else if (S.rested || rest > 0.5) {
+        // Lying where it lay down at his stopping, while he stays near; or
+        // at noon, or at night, where it grazes.
         S.pace = damp(S.pace, 0, 8, dt);
         lieTo = 1;
         dipTo = 0.3;
-      } else if (rest > 0.5) {
-        // Noon, or night: lie down where it grazes.
+        if (heeds) { dipTo = -0.05; turnTo = clamp(toHim, -1.1, 1.1); }
+      } else if (heeds) {
         S.pace = damp(S.pace, 0, 8, dt);
-        lieTo = 1;
-        dipTo = 0.3;
+        if (Math.abs(toHim) > 0.9) S.yaw += toHim * (1 - Math.exp(-1.6 * dt));
+        turnTo = clamp(toHim, -1.1, 1.1);
+        dipTo = -0.15;
+        if (S.lamb && greetT === 0 && !followers) {
+          greetT = GREET_EVERY;
+          bleats++;
+        }
       } else {
         S.until -= dt;
         if (S.mode === 'graze') {
@@ -860,17 +1046,20 @@ export function createFlock(scene, solids = [], trees = []) {
           }
         }
       }
-      if (S.drinking) dipTo = 1.05;
+      if (S.drinking) { dipTo = 1.05; turnTo = 0; }
       if (S.frisk > 0) {
         // Set down, it skips about: little hops, and its head tossed side to side.
         S.frisk = Math.max(0, S.frisk - dt);
         turnTo = Math.sin(S.frisk * 7) * 0.5;
       }
       S.turn = damp(S.turn, turnTo, 5, dt);
-      S.lie = damp(S.lie, S.frisk > 0 ? 0 : lieTo, S.mode === 'carried' ? 5 : 1.6, dt);
-      if (S.lie > 0.6) {
+      S.lie = damp(S.lie, S.frisk > 0 ? 0 : lieTo, S.mode === 'carried' ? 5 : 2, dt);
+      if (S.lie > 0.6 && S.mode !== 'carried') {
         lying++;
-        if (S.mode === 'follow') { round++; roundX += S.pos.x; roundZ += S.pos.z; }
+        if (S.rested) {
+          round++;
+          if (!S.lamb) { grown++; roundX += S.pos.x; roundZ += S.pos.z; }
+        }
       }
       S.dip = damp(S.dip, dipTo, 4, dt);
       S.phase += dt * S.pace * (S.lamb ? 9 : 6.5);
@@ -904,30 +1093,30 @@ export function createFlock(scene, solids = [], trees = []) {
       A.pos.y = heightAt(A.pos.x, A.pos.z);
     }
 
-    // They have lain down round him — his own followers, not the rest of the
-    // flock keeping noon or night where it grazes: the psalm's word for it,
-    // and where they lie is where they graze from now on. (A lamb in his arms
-    // is no follower on the grass; it lies down by them when he sets it down.)
-    if (gathered && !restAnnounced && round >= Math.min(3, followers)) {
-      restAnnounced = true;
-      rests++;
-      caption = REST_CAPTION;
-      captionLeft = CAPTION_FOR;
-      owed = 0;
-      tune = 0;
-      sing(0);
-      noteT = NOTE_GAP;
-      settleHome(roundX / round, roundZ / round);
-      // And having lain down, they follow no further: each one laid down is
-      // let go where it lies, until he goes off and comes back to it.
-      for (const S of sheep) {
-        if (S.mode === 'follow' && S.lie > 0.6) { release(S); S.rested = true; }
+    // They have lain down round him: the psalm's word for it, and where they
+    // lie is where they graze from now on. (Once the lamb is down too, if he
+    // had it; and told only if he is there to hear.)
+    if (resting) {
+      resting.left -= dt;
+      const all = !settling && !holding && round > 0 && lamb.frisk === 0 && round === sheep.filter(S => S.rested).length;
+      if (all || resting.left <= 0) {
+        resting = null;
+        if (round) {
+          rests++;
+          // (The pasture is where the grown ones lie: the lamb may be over
+          // the river from them, if he carried it there.)
+          if (grown) settleHome(roundX / grown, roundZ / grown);
+          if (sheep.some(S => S.rested && fromHim(S.pos) < 8)) say(REST_CAPTION);
+          owed = 0;
+          tune = 0;
+          sing(0);
+          noteT = NOTE_GAP;
+        }
       }
-      rerank();
     }
 
     // The pipe: first any notes owed for sheep that have just fallen in, one
-    // by one; then a note every few steps while the flock walks behind him.
+    // by one; then a note every few steps while the flock walks with him.
     noteT = Math.max(0, noteT - dt);
     if (owed > 0) {
       if (noteT === 0) {
@@ -963,22 +1152,37 @@ export function createFlock(scene, solids = [], trees = []) {
   return {
     update,
     caption: () => caption,
+    // Their name, as he draws near them where they graze (for when nothing
+    // else near him is being named).
+    near: () => (hasLast && !followers && stage === 'none' && !resting
+      && sheep.some(S => S.mode !== 'settle' && S.heed > 0 && fromHim(S.pos) < HEED - 1) ? NEAR_CAPTION : null),
     song() {
       sung.notes = notes;
       sung.note = note;
       sung.bleats = bleats;
-      sung.calls = calls;
+      sung.calls = ewes;
       return sung;
     },
+    // AB#201: what a tap asks (main.js). `call`: he calls them to him, if they
+    // can hear; `ask`: he is on his way to lift the 'lamb', or to where they
+    // will hear his 'call' — or, with nothing, not any more; `end`: they lie
+    // down, and he sets down the lamb; `leap`: the lamb leaps down, and his
+    // hands are free at once.
+    call, end, leap,
+    ask(what = null) { if (what) ask(what); else asked = null; },
+    get asked() { return asked; },
+    get calling() { return calling > 0; },
     // v36: whether his arms are full with the lamb (they are from the
     // moment he stoops for it until it stands on the grass again), and how
     // far he is bent down to it.
-    get cradling() { return stage !== 'none'; },
+    get cradling() { return inArms() || stage === 'lowering'; },
+    get takingUp() { return stage === 'lifting'; },
     get stoop() { return stoop; },
     get shoulder() { return shoulder; },
-    // v49: how many walk after him, and where each of them all stands.
+    // v49: how many walk with him, and where each of them all stands.
     get following() { return followers; },
     places: sheep.map(S => S.pos),
+    sheep,
     state() {
       return {
         count: COUNT,
@@ -987,14 +1191,16 @@ export function createFlock(scene, solids = [], trees = []) {
         following: followers,
         lying,
         round,
-        gathered: followers > 0 && still > GATHER_AFTER,
+        asked,
+        calls,
         joins,
         rests,
-        // v36 (Isaiah 40:11): the lamb carried — none|lifting|held|lowering.
-        carry: { stage, lifts, setDowns, calls, bleats, shoulders: onShoulders },
+        // v36 (Isaiah 40:11): the lamb carried — none|lifting|held|lowering|leaping.
+        carry: { stage, lifts, setDowns, calls: ewes, bleats, shoulders: onShoulders },
         // v38: how many times a lamb has started leaping for joy with him.
         leaps,
-        sheep: sheep.map(S => ({ x: S.pos.x, z: S.pos.z, mode: S.mode, lie: S.lie, lamb: S.lamb, rested: S.rested, up: S.up })),
+        sheep: sheep.map(S => ({ x: S.pos.x, z: S.pos.z, s: S.s, mode: S.mode, lie: S.lie, lamb: S.lamb, rested: S.rested,
+          up: S.up, heeds: S.heed > 0 && S.heed < HEED_FOR })),
       };
     },
   };
