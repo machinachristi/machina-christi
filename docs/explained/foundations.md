@@ -848,7 +848,7 @@ on a jar without opening it. It never runs the page's code, so whatever the
 card says has to be written into the page itself.
 *Here:* every page carries these lines (`og:title`, `og:image`…). Each prayer
 now has its own page with its own card picture, and the rest of the site shows
-the gold sprig with the name and tagline; Eden's pages keep the garden.
+the gold sprig with the name; Eden's pages keep the garden.
 
 **Search engine crawler, sitemap and robots.txt.** A crawler is the search
 engine's robot reader, walking from page to page to learn what's there. Two

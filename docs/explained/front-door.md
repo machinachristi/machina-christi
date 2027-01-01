@@ -5,6 +5,8 @@
 > **Since late November 2026 the front door has three gates: Pray, Wander and Build.** This page records how it was before; the move is told in [three-gates.md](three-gates.md).
 >
 > **Since December 2026 "Pray today" is gone**, and a **Gospel** button opens the day's readings in its place: see [gospel-button.md](gospel-button.md).
+>
+> **Since January 2027 the line under the name is gone too** (AB#200): the owner no longer loved it, and the name and the gates speak for themselves. It came off the shared-link picture and the "page not found" page too.
 
 ## What a visitor meets now
 

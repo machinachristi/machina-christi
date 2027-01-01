@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Draws the pictures chat apps show when a Machina Christi link is shared:
 //
-//   assets/share/machina-christi.jpg   the site's card (the sprig, the name,
-//                                      the tagline), used by every page but Eden's
+//   assets/share/machina-christi.jpg   the site's card (the sprig and the
+//                                      name), used by every page but Eden's
 //   assets/share/<id>.jpg              one card for each prayer in pray/prayers.json
 //
 //   node scripts/build-share-cards.mjs
