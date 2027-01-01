@@ -27,6 +27,9 @@
 #                            changed, renamed or deleted by such a PR at all
 #                            (AB#106). Heaven's other modules are the routine's
 #                            to furnish; who the saints are changes only by hand.
+#                            Likewise world-app/heaven/image.js and
+#                            world-app/heaven/light/, the image of Christ and
+#                            His Mother (AB#204).
 #
 # The point is an *independent* backstop: the same unattended agent that writes
 # the diff also writes the self-check, and this repo pre-approves the push/merge
@@ -134,10 +137,10 @@ echo
 # Renames are reported as a delete plus an add (--no-renames), so moving a
 # locked file away is caught as a change to it, too.
 echo "== Guard 4: locked files =="
-LOCKED_FILES='world-app/heaven/saints.js'
+LOCKED_FILES='world-app/heaven/saints.js world-app/heaven/image.js world-app/heaven/light'
 locked_hits="$(git diff --no-renames --name-only "$BASE_SHA" "$HEAD_REF" -- $LOCKED_FILES)"
 if [ -n "$locked_hits" ]; then
-  echo "::error::feat/world-* PR changes a locked file — heaven's saints are hand-written only."
+  echo "::error::feat/world-* PR changes a locked file — heaven's saints, and its image of Christ and His Mother, are changed only by hand."
   echo "Locked file(s) changed:"
   printf '%s\n' "$locked_hits" | sed 's/^/  /'
   fail=1

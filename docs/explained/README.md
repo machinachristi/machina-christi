@@ -20,6 +20,7 @@ afterthought: every phase of work adds to them.
   - [Novenas — nine days of prayer, and a page that knows your day](novenas.md)
   - [Ordo — a daily page: the Gospel itself, and a prayer for the day](ordo-daily-page.md)
   - [Heaven — Jacob's ladder from Eden to a first heaven](heaven-foundation.md)
+  - [The King and Queen of Heaven — an old image, made again of living lights](heaven-king-and-queen.md)
   - [The homepage gates — three look tests, and the light they left behind](homepage-gates-look-tests.md)
   - [The front door — what this place is, today's prayer, and the gates beside Eden](front-door.md)
   - [A card for every prayer — what a shared link shows, and how search engines find each prayer](prayer-share-cards.md)

@@ -154,6 +154,17 @@ const ambience = createAmbience();
 const realm = createRealm({
   camera, canvas: renderer.domElement, character, rig, params,
   eden: { scene, heightAt: garden.heightAt, radius: garden.radius, footing, wayfinding, namedThing: garden.namedThing },
+  // AB#205: heaven's image may come when he is already there. Its pictures
+  // are sent to the graphics chip and its shaders made beforehand, one thing
+  // at a time. (`false`: heaven is drawn without the light pass.)
+  prepare: async (thing, target, pictures = []) => {
+    for (const p of pictures) {
+      try { await p.image.decode(); } catch (_) { /* unpacked as it is sent, then */ }
+      renderer.initTexture(p);
+      await breathe();
+    }
+    await lightPass.prepare(thing, target, camera, false);
+  },
 });
 
 // Tap the sky and he lies back in the grass to look up into it (v34, Psalm
@@ -1176,13 +1187,18 @@ function frame() {
   // is told how far up it is (the air clears, the reed measures).
   beholding(() => behold.update(dt, !inEden && realm.idle));
   if (!inEden) realm.behold(behold.k, behold.settled);
+  rig.raise = realm.raise(rig.yaw);   // (AB#204: lifted toward the King and Queen)
   // v54: the table in heaven, and the view of it, which is its own while he
   // sits there.
   supping(() => supper.update(dt, !inEden && realm.idle, !inEden && realm.idle && mayFeast(),
     !kit.wayfinding.target && character.speed < 0.1 && !driven,
     !driven && !intent.world && character.gait !== 'still' && Math.cos(character.group.rotation.y) > 0.8));
   markTable();
-  // The white robe given him at the table stays heaven's: he goes back down
+  // AB#204: before the King and Queen he stands clothed: "the same shall be
+  // clothed in white raiment" (Revelation 3:5). The robe comes down on him as
+  // he comes up into heaven.
+  if (!inEden && !character.robed) character.setRobed(true);
+  // The white robe stays heaven's: he goes back down
   // the ladder as he came ("and they were both naked, the man and his wife,
   // and were not ashamed", Genesis 2:25).
   if (inEden && character.robed) character.setRobed(false);
@@ -1993,7 +2009,7 @@ window.__world = {
       // `gone` whether it has made that journey this sitting, `lifts` of his
       // cup, `cupInHand` while he holds it up. The feast itself rides on
       // `heaven.feast`.
-      // (`robed`: in the white robe given him there, which he keeps until he
+      // (`robed`: in the white robe given him in heaven, which he keeps until he
       // goes back down the ladder.)
       supper: { ...supper.state(), robed: character.robed },
       // v44: every thing that hath breath (Psalm 150:6) — `stage` idle |

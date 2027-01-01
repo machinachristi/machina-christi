@@ -32,7 +32,7 @@
 
 import * as THREE from 'three';
 import { mulberry32, damp } from '../util.js';
-import { GLORY, TREE } from './layout.js';
+import { GLORY, LEAVES_AT } from './layout.js';
 
 // The wall's four sides, round the glory and the multitude: the south side
 // behind the head of the ladder, far enough past the rim of the walk that
@@ -448,7 +448,7 @@ export function createCity(scene) {
       const from = sidePoint(gate.side, gate.along + (rng() - 0.5) * WAY_W * 1.2, 0, -2.6);
       let to;
       if (toTree) {
-        to = new THREE.Vector3(REACH_X + (rng() - 0.5) * 1.4, 0, TREE.z - 4.5 - rng() * 2);
+        to = new THREE.Vector3(REACH_X + (rng() - 0.5) * 1.4, 0, LEAVES_AT.z - 4.5 - rng() * 2);
       } else {
         // On to the light: to the front of the multitude round the glory.
         const dx = gate.at.x - GLORY.x, dz = gate.at.z - GLORY.z;

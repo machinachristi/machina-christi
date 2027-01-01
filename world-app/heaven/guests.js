@@ -18,7 +18,7 @@
 
 import * as THREE from 'three';
 import { mulberry32 } from '../util.js';
-import { TABLE, TREE, GLORY } from './layout.js';
+import { TABLE, LEAVES_AT, GLORY } from './layout.js';
 import { FEAST_GLSL, LENGTH } from './table.js';
 
 const FLIGHT = 3.3;            // seconds each is on its way
@@ -43,8 +43,8 @@ export function createGuests(scene, u, gates, places) {
   const seats = [];
   for (const s of places) {
     const z = TABLE.from + s;
-    // None sits where the trunks of the Tree of Life stand.
-    if (Math.abs(z - TREE.z) < 1.7) continue;
+    // A gap is left where the leaves of the tree come to the nations.
+    if (Math.abs(z - LEAVES_AT.z) < 1.7) continue;
     for (const side of [-1, 1]) seats.push({ side, z, s });
   }
   seats.reverse();             // the far end first

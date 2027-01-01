@@ -32,6 +32,12 @@
       }
     },
     {
+      "route": "/world-app/heaven/light/*",
+      "headers": {
+        "Cache-Control": "public, max-age=2592000"
+      }
+    },
+    {
       "route": "/world-app/*",
       "headers": {
         "Cache-Control": "public, max-age=300"

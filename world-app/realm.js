@@ -54,8 +54,9 @@ const HOLD = { move: { x: 0, z: 0, quick: false }, world: true };
 const STEP_AWAY = { move: { x: 0, z: -1, quick: false }, world: true };
 
 // eden: { scene, heightAt, radius, footing, wayfinding, namedThing } — the
-// garden's own kit, as main.js built it.
-export function createRealm({ camera, canvas, character, rig, eden, params }) {
+// garden's own kit, as main.js built it. prepare(thing, scene, pictures): makes
+// a thing of heaven's ready to be drawn, without drawing it (main.js).
+export function createRealm({ camera, canvas, character, rig, eden, params, prepare = null }) {
   const edenKit = { name: 'eden', ...eden };
   let heavenKit = null;
   let heaven = null;
@@ -112,7 +113,7 @@ export function createRealm({ camera, canvas, character, rig, eden, params }) {
         const data = await loadSaints(day);
         await breathe();
         const scene = new THREE.Scene();
-        const h = await createHeaven(scene, data);
+        const h = await createHeaven(scene, data, prepare);
         const rock = createFooting(h.solids, h.radius);
         // (v54: and what stands in the way only for a while, as heaven knows.)
         const footing = h.keepOut ? { ...rock, keepOut: p => h.keepOut(rock.keepOut(p)) } : rock;
@@ -214,7 +215,7 @@ export function createRealm({ camera, canvas, character, rig, eden, params }) {
     heavenTime += dt;
     guarded('update', () => {
       if (debug === 'heavenFault' && heavenTime > 1.5) throw new Error('forced heaven fault (debug=heavenFault)');
-      heaven.update(dt, pos, character.speed, character.group.rotation.y);
+      heaven.update(dt, pos, character.speed, character.group.rotation.y, camera);
     });
   }
 
@@ -345,6 +346,10 @@ export function createRealm({ camera, canvas, character, rig, eden, params }) {
     // (behold.js), told to heaven every frame while he is in it.
     behold(k, settled) {
       if (heaven && now === 'heaven') guarded('beholding', () => heaven.behold(k, settled), null);
+    },
+    // AB#204: how far the view lifts toward the King and Queen (0..1).
+    raise(yaw) {
+      return heaven && now === 'heaven' ? guarded('raising', () => heaven.raise(pos, yaw), 0) : 0;
     },
     // v45: how far into his dance he is (seconds, or −1), which way he turns,
     // the timbrel's strokes so far and the dances danced through to the bow,

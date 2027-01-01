@@ -3,8 +3,8 @@
 // "The glory of God did lighten it, and the Lamb is the light thereof"
 // (Revelation 21:23): God is shown here only as light — a great soft light far
 // in the north, past where the walk can reach, with "a rainbow round about
-// the throne, in sight like unto an emerald" (4:3). There is no throne and no
-// figure; those are not for this foundation to draw.
+// the throne, in sight like unto an emerald" (4:3). Before this light hangs
+// the image of Christ and His Mother (image.js); the light itself is no figure.
 //
 // "A great multitude, which no man could number, of all nations, and kindreds,
 // and people, and tongues, stood before the throne" (7:9): thousands of soft
@@ -38,7 +38,7 @@ export function createGlory(scene) {
   // ── The glory: core, glow, halo and the emerald bow, on one quad.
   const gu = {
     uCenter: { value: new THREE.Vector3(GLORY.x, GLORY.y, GLORY.z) },
-    uSize: { value: 130 },
+    uSize: { value: 163 },
     uTime: { value: 0 },
     uCore: { value: new THREE.Color(0xFFFFFF) },
     uHalo: { value: new THREE.Color(0xFFF0C8) },
@@ -182,7 +182,7 @@ export function createGlory(scene) {
     depthWrite: false,
   }));
   multitude.frustumCulled = false;
-  multitude.renderOrder = 2;
+  multitude.renderOrder = 1.2;   // behind the image (image.js), and so before it
   const _buf = new THREE.Vector2();
   multitude.onBeforeRender = renderer => { mu.uHalfH.value = renderer.getDrawingBufferSize(_buf).y / 2; };
   scene.add(multitude);
@@ -207,6 +207,8 @@ export function createGlory(scene) {
     },
     // How brightly the glory answers now, 0..1.
     flare: () => gu.uFlare.value,
+    // …and for how many seconds it has (a great many, if it never did).
+    since: time => time - answeredAt,
     // v45: sway with him (1) or be still (0), easing there over a second.
     sway(target, dt) {
       const k = 1 - Math.exp(-2.2 * Math.max(0, dt || 0));

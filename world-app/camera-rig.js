@@ -20,6 +20,8 @@ const _look = new THREE.Vector3();
 export const FOV_TALL = 72;
 export const FOV_ACROSS_MAX = 90;
 const DEG = Math.PI / 180;
+const RAISE_SINK = 1.0;    // m the camera sinks when the view is lifted
+const RAISE_LOOK = 0.25;   // rad it then looks up
 
 export function fovFor(aspect) {
   const across = Math.tan((FOV_ACROSS_MAX / 2) * DEG);
@@ -72,6 +74,10 @@ export class CameraRig {
     this._followPos = new THREE.Vector3();
     this._followLook = new THREE.Vector3();
     this._blended = false;
+
+    // AB#204: 0..1, how far the view is lifted toward what stands high before
+    // him (heaven's image): the camera sinks a little and looks up.
+    this.raise = 0;
   }
 
   // Fits the view to the screen: its shape, and how much it sees (fovFor).
@@ -93,7 +99,7 @@ export class CameraRig {
     const yaw = this.yaw;
     out.set(
       this.target.position.x - Math.sin(yaw) * this.distance,
-      this.target.position.y + this.height,
+      this.target.position.y + this.height - RAISE_SINK * this.raise,
       this.target.position.z - Math.cos(yaw) * this.distance,
     );
     return out;
@@ -113,10 +119,10 @@ export class CameraRig {
     const flat = Math.hypot(dx, dz);
     if (flat > 1e-3) { dx /= flat; dz /= flat; }
     else { dx = Math.sin(this.yaw); dz = Math.cos(this.yaw); }
-    const meant = Math.atan2(this.height, this.distance);
+    const meant = Math.atan2(this.height - RAISE_SINK * this.raise, this.distance);
     const seen = Math.atan2(from.y - p.y, Math.max(flat, 1));
     const level = Math.atan2(this.height - this.lookHeight, this.distance + this.ahead);
-    const pitch = level + clamp(seen - meant, -0.5, 0.6);
+    const pitch = level + clamp(seen - meant, -0.5, 0.6) - RAISE_LOOK * this.raise;
     out.set(
       p.x + dx * this.ahead,
       from.y - Math.tan(pitch) * (flat + this.ahead),

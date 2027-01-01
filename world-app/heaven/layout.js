@@ -3,7 +3,8 @@
 // ladder at its head in the south, facing north, and the whole of heaven
 // opens before him: the street of gold and the river of the water of life
 // running up the middle toward the glory, the saints standing in ranks on
-// both banks, and the Tree of Life over the river beyond them.
+// both banks, and the Tree of Life over the river beyond them, at the foot of
+// the image of Christ crowning His Mother (image.js, AB#204).
 
 export const RADIUS = 45;                       // how far the walk may wander
 
@@ -14,8 +15,10 @@ export const LADDER_HEAD = { x: 0, z: -26, r: 1.7 };
 export const ARRIVAL = { x: 0, z: -18.5, facing: 0 };
 
 // The glory (Revelation 21:23; 4:3): light alone, out past where the walk
-// can reach, with the emerald bow round about it. No throne and no figure.
-export const GLORY = { x: 0, y: 20, z: 68 };
+// can reach, with the emerald bow round about it. The image of the King and
+// Queen of Heaven hangs before it, its middle at IMAGE: the light behind Them.
+export const GLORY = { x: 0, y: 12.5, z: 78 };
+export const IMAGE = { x: 0, y: 20.2, z: 67.8 };
 
 // The river of the water of life, clear as crystal, proceeding out of the
 // glory down the middle of the street (Revelation 22:1), and the street of
@@ -24,8 +27,14 @@ export const RIVER = { halfWidth: 1.25, from: -14 };
 export const STREET = { halfWidth: 2.9 };
 
 // The Tree of Life, on either side of the river (Revelation 22:2): a trunk on
-// each bank of it, one crown over the water.
-export const TREE = { z: 35, trunkX: 2.35 };
+// each bank of it, one crown over the water. It stands at the foot of the
+// throne, where the river comes out (22:1), low enough that its crown never
+// hides the image: not from the ladder, and not from where he stands nearest.
+export const TREE = { z: 62, trunkX: 2.35, scale: 0.68 };
+
+// Where the leaves of the tree come to the nations, and one into his hand
+// (v37): on the banks just past the saints, where the tree itself first stood.
+export const LEAVES_AT = { z: 35 };
 
 // The saints in ranks on both banks, from just before the arrival to just
 // before the tree: four rows a side, twenty ranks deep.

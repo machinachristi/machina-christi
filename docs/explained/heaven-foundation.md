@@ -34,8 +34,8 @@ the stage is changed, and when it lifts he is standing in heaven.
 
 **Heaven.** There is no night there (Revelation 22:5), and God is shown only as
 light (21:23): a great soft light far in the north with an emerald bow round
-about it (4:3). No throne and no figure. Those are for later, designed by
-hand. From the light runs the river of the water of life, clear as crystal
+about it (4:3). In this first heaven there was no throne and no figure. They
+came later, by hand: see [the King and Queen of Heaven](heaven-king-and-queen.md). From the light runs the river of the water of life, clear as crystal
 (22:1), down the middle of a street of pure gold "as it were transparent
 glass" (21:21). The Tree of Life stands on both banks of it at once, one
 crown over the water, with twelve fruits (22:2). Around the light, in tiers,
@@ -138,8 +138,8 @@ down the ladder.
   world's address.
 - **Heaven's look will follow the restyle.** When the Eden restyle (AB#88)
   lands, its colours and glow should cover heaven's scene too.
-- **Christ, the Blessed Virgin Mary and the throne** are not shown, and will
-  only ever be designed by hand.
+- **Christ and the Blessed Virgin Mary** are shown in one image only (since
+  AB#204), which is only ever changed by hand.
 
 ## New foundations met here
 
