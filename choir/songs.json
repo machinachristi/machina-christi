@@ -270,15 +270,12 @@
     {
       "date": "2027-01-31",
       "name": "4th Sunday in Ordinary Time",
-      "psalm": { "response": "If today you hear his voice, harden not your hearts.", "from": "Psalm 95" },
+      "psalm": { "response": "If today you hear his voice, harden not your hearts.", "from": "Psalm 95", "page": 185 },
       "parts": [
         { "moment": "Entrance", "songIds": ["great-is-our-god"] },
         { "moment": "Offertory", "songIds": ["ad-maiorem-dei-gloriam"] },
         { "moment": "Communion", "songIds": ["ubi-caritas", "the-face-of-god"], "join": "and" },
         { "moment": "Final", "songIds": ["word-of-our-god"] }
-      ],
-      "flags": [
-        "The psalm’s page: the sheet repeats January 17’s (181). Which page is it in the Mass book?"
       ]
     }
   ]
