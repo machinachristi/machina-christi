@@ -2522,6 +2522,69 @@ test.describe('what Adam can do: the verse, the leaf, the pictures and the light
     expect(errors).toEqual([]);
   });
 
+  test('wading into the still pool fills his hands and shows it (AB#202): without stopping, and for one who has watered before; an older thing asked for gives way, and its light comes back; led through the pool to it, his hands stay empty; and carried off, the water runs out', async ({ page }) => {
+    test.setTimeout(240000);
+    const errors = watchPageErrors(page);
+    await remember(page, ['dance', 'ground']);
+    await gotoWorldReady(page);
+    const frame = appFrame(page);
+    const water = async () => (await getState(page)).watering;
+    const vp = page.viewportSize();
+    await page.mouse.click(12, vp.height - 12);   // (the first touch only skips the opening shot)
+    const { pool } = await water();
+    // Set down north of the pool, and sent to a place beyond it: his way
+    // lies through the water, and he does not stop in it.
+    const start = { x: pool.x, z: pool.z + 6 }, beyond = { x: pool.x, z: pool.z - 7 };
+    const through = async () => {
+      await frame.evaluate(p => window.__world.teleport(p.x, p.z, Math.PI), start);
+      await gardenTime(page, 0.5);
+      await frame.evaluate(p => window.__world.walkTo(p.x, p.z), beyond);
+    };
+
+    await through();
+    await expect.poll(async () => (await water()).carrying, { timeout: 60000, intervals: [100] }).toBe(true);
+    const s = await getState(page);
+    expect(s.walk.target, 'still walking on').not.toBe(null);
+    expect(s.wake.rings, 'ripples on the pool').toBeGreaterThan(0);
+    await expect.poll(async () => (await works(page)).say, { timeout: 20000 }).toBe('Pour it here');
+
+    // Carried far off, where there is nothing to pour it on, it runs out of
+    // his hands, and the light goes with it.
+    await frame.evaluate(() => window.__world.teleport(-24, -25, 0));
+    await expect.poll(async () => (await water()).carrying, { timeout: 20000 }).toBe(false);
+    await expect.poll(async () => (await works(page)).target, { timeout: 20000 }).toBe(null);
+
+    // The dove asked for, and then he goes into the pool: that is the newer
+    // wish. Poured out, the dove's light is back.
+    await frame.evaluate(p => window.__world.teleport(p.x, p.z, Math.PI), start);
+    await frame.locator('.works-leaf').click();
+    await tile(frame, 'dove').click();
+    await frame.locator('.works__show').click();
+    await expect.poll(async () => (await works(page)).target, { timeout: 20000 }).toBe('dove');
+    await frame.evaluate(p => window.__world.walkTo(p.x, p.z), pool);
+    await expect.poll(async () => (await works(page)).say, { timeout: 60000 }).toBe('Pour it here');
+    expect((await water()).carrying).toBe(true);
+    const dry = (await water()).patches.find(p => p.wet < 0.5);
+    await frame.evaluate(p => window.__world.teleport(p.x, p.z), dry);
+    await expect.poll(async () => (await water()).watered, { timeout: 60000 }).toBe(1);
+    await expect.poll(async () => { const w = await works(page); return [w.target, w.chosen]; }, { timeout: 20000 }).toEqual(['dove', true]);
+
+    // Led to the dove by a tap on its light, his way lying through the pool:
+    // his hands are kept for it.
+    await frame.evaluate(p => window.__world.teleport(p.x, p.z, Math.PI), { x: pool.x + 3, z: pool.z + 1.6 });
+    const { dips } = await water();
+    await frame.locator('.works-light').dispatchEvent('click');
+    let wet = false;
+    await expect.poll(async () => {
+      const w = await water();
+      if (w.pool.from === 0) wet = true;
+      return wet && w.pool.from > 1;
+    }, { timeout: 60000, intervals: [100] }).toBe(true);
+    expect((await water()).dips).toBe(dips);
+    expect(await works(page)).toMatchObject({ target: 'dove', chosen: true });
+    expect(errors).toEqual([]);
+  });
+
   test('the tree lights as often as he likes (v50): standing on, it does not go out again; one step and stand, and it does; and "Show me" while he stands there takes him a step out and back', async ({ page }) => {
     test.setTimeout(300000);
     const errors = watchPageErrors(page);

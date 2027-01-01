@@ -6,12 +6,13 @@
 // own blue as it goes.
 
 import * as THREE from 'three';
-import { riverEdgeDist } from './terrain.js';
+import { riverEdgeDist, poolEdgeDist, POOL_Y } from './terrain.js';
 import { clamp } from '../util.js';
 
 const RINGS = 8;          // recycled pool — plenty for one walker's stride
 const LIFE = 1.3;         // seconds a ring takes to widen away
 const RING_Y = -0.35;     // just above the ripple crests (crest ≈ -0.4)
+const POOL_RING_Y = POOL_Y + 0.04;   // …and the still pool's own (AB#202)
 
 export function createWake(scene) {
   const mesh = new THREE.InstancedMesh(
@@ -35,18 +36,19 @@ export function createWake(scene) {
   const s = new THREE.Vector3();
 
   const rings = [];
-  for (let i = 0; i < RINGS; i++) rings.push({ age: LIFE, x: 0, z: 0 });
+  for (let i = 0; i < RINGS; i++) rings.push({ age: LIFE, x: 0, y: RING_Y, z: 0 });
 
   let nextRing = 0;
   let timer = 0;
   let lastX = null;
   let lastZ = null;
 
-  function spawn(x, z) {
+  function spawn(x, y, z) {
     const r = rings[nextRing];
     nextRing = (nextRing + 1) % RINGS;
     r.age = 0;
     r.x = x;
+    r.y = y;
     r.z = z;
   }
 
@@ -59,10 +61,11 @@ export function createWake(scene) {
         : Math.hypot(walker.x - lastX, walker.z - lastZ) / dt;
       lastX = walker.x;
       lastZ = walker.z;
-      const wading = walker.y < -0.6 && riverEdgeDist(walker.x, walker.z) <= 0;
+      const inPool = walker.y < POOL_Y && poolEdgeDist(walker.x, walker.z) === 0;
+      const wading = inPool || (walker.y < -0.6 && riverEdgeDist(walker.x, walker.z) <= 0);
       timer -= dt;
       if (wading && timer <= 0) {
-        spawn(walker.x, walker.z);
+        spawn(walker.x, inPool ? POOL_RING_Y : RING_Y, walker.z);
         timer = speed > 0.6 ? 0.34 : 1.4;   // strides ring; stillness settles
       }
       if (!wading) timer = 0;
@@ -73,7 +76,7 @@ export function createWake(scene) {
       r.age += dt;
       const k = clamp(r.age / LIFE, 0, 1);
       const radius = k >= 1 ? 0 : 0.28 + k * 1.3;   // spent rings scale away
-      p.set(r.x, RING_Y, r.z);
+      p.set(r.x, r.y, r.z);
       s.set(radius, 1, radius);
       m.compose(p, q, s);
       mesh.setMatrixAt(i, m);

@@ -1608,3 +1608,12 @@ who was already using the feature must not find their things gone.
 only after "Keep track of my practice" is switched on. A phone that already
 has ticks or notes starts with it on, and switching it off hides them
 without deleting them.
+
+**Feedback (showing that you were heard).** When someone does something, the
+software should answer where they can see it, at once. Like the click of a
+light switch, or a lift button that lights up when pressed. Without it, a
+rule working perfectly looks the same as a fault, and people press again or
+give up.
+*Here:* Adam used to take up water from the still pool with his back hiding
+it, so the pool seemed broken. Now rings spread, drops fall from his hands,
+and a light shows where to pour (AB#202).

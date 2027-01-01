@@ -128,7 +128,7 @@ its own for watering. The pool won, with one rule added.
 What it is like now:
 
 1. A still pool lies in the hollow just behind where Adam begins, with rushes
-   round its far side. Stand at its edge and he dips his hands.
+   round its far side. Wade in, or stand at its edge, and he takes up water.
 2. The four dry patches lie a few steps from it, so watering is a short walk:
    to the pool, then to a patch.
 3. The river is for crossing. Wading it leaves his hands empty.
@@ -154,6 +154,28 @@ How it was built, as a story:
   and fallen leaves and petals. Rather than change the scatter, which would
   have moved everything after them, the flower and the seed head are simply
   not drawn, and leaves and petals that fall on the pool now float.
+
+### Later: the pool that seemed broken (AB#202)
+
+The owner walked Adam into the pool and nothing seemed to happen. The garden
+was obeying its rules: he had to stand still, another "Show me" kept his hands
+empty, and when he did take water his own back hid it. But a rule nobody can
+see looks just like a fault. Showing that the software heard you is called
+**feedback**, like the click of a light switch.
+
+- **Going in is enough.** Wading into the pool fills his hands, even if he
+  does not stop. At the edge he still has to stand still.
+- **The newest wish comes first.** If you asked for the dove and then walk into
+  the pool, the light shows where to pour. Afterwards the dove's light comes
+  back. This is a tiny **stack**: a pile where the last thing put on is dealt
+  with first, and the one under it is waiting when you are done.
+- **You can see it.** Rings spread on the pool, drops fall from his hands, and
+  "Pour it here" shows on every visit, not only the first.
+- **It lets go by itself.** Carry the water far from the dry ground and it runs
+  out, unless a tree he planted still needs it.
+
+The rings were already drawn on the river. Teaching them about the pool took a
+few lines: **reuse** what works before building something new.
 
 ## Keeping it true
 
