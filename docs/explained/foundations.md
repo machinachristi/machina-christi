@@ -904,6 +904,15 @@ can wipe it.
 *Here:* your Know it / Revisit marks on Logos's Practice tab, and the day you
 began a novena, so that the page opens on the right day when you come back.
 
+**State in the address (the ticket in your hand).** A website often needs to
+know where you are up to. It can write that down in its own books, which
+means an account. Or it can put it in the link itself, like a cloakroom
+ticket: you carry the number, and the cloakroom keeps no list of names.
+Everything after the "?" in a web address is that kind of ticket.
+*Here:* a novena's link ends `?to=st-joseph&from=2027-03-10`. From that alone
+the page counts which of the nine days it is (AB#203). It works even where a
+browser isn't allowed to remember anything.
+
 **A file, not a database.** Not everything needs a database. A database earns
 its keep when information changes often, is shared, or needs searching; a small
 list that changes only when you edit it can simply be a file delivered with the
@@ -1637,12 +1646,3 @@ give up.
 *Here:* Adam used to take up water from the still pool with his back hiding
 it, so the pool seemed broken. Now rings spread, drops fall from his hands,
 and a light shows where to pour (AB#202).
-
-**State in the address (the ticket in your hand).** A website often needs to
-know where you are up to. It can write that down in its own books, which
-means an account. Or it can put it in the link itself, like a cloakroom
-ticket: you carry the number, and the cloakroom keeps no list of names.
-Everything after the "?" in a web address is that kind of ticket.
-*Here:* a novena's link ends `?to=st-joseph&from=2027-03-10`. From that alone
-the page counts which of the nine days it is (AB#203). It works even where a
-browser isn't allowed to remember anything.
