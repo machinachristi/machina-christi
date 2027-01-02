@@ -95,6 +95,9 @@
     _next: 0, _beat: 0, _pics: new Set(),
     _loop: scheduler(() => {
       const m = metronome;
+      // The page was asleep (another app, a locked phone): the beats it missed
+      // are let go, not all sounded at once, and the count goes on.
+      while (m._next < ctx.currentTime) { m._next += 60 / m.bpm; m._beat = (m._beat + 1) % m.beats; }
       while (m._next < ctx.currentTime + LOOKAHEAD) {
         const beat = m._beat;
         click(m._next, beat === 0);

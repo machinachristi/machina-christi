@@ -14,6 +14,12 @@
 // sent the visitor (document.referrer). The site's header Referrer-Policy:
 // same-origin means it tells only our own pages, never other sites.
 //
+// From a shared link, back leads up: a prayer → the prayers → the front door.
+// The prayers would then say the prayer had sent you there, and lead back down
+// to it, round and round (AB#213). So a link that leads up leaves a note for
+// the page it opens, which then leads on up as well. The note is kept with
+// that step of the browser's history, so it still holds when you return there.
+//
 // Camino draws its buttons on a canvas, so it uses window.siteBack directly.
 (() => {
   'use strict';
@@ -59,6 +65,23 @@
     if (r && r.origin === location.origin && key(r.pathname) !== key(location.pathname) && nameOf(r.pathname)) from = r;
   } catch (_) { from = null; }
 
+  // Did back lead *up* to this page? (See the top of this file.) Storage can be
+  // refused: then the page simply names the one before it, as it used to.
+  const NOTE = 'mc.up';
+  const here = key(location.pathname);
+  const leaveNote = to => {
+    try { sessionStorage.setItem(NOTE, JSON.stringify([here, key(new URL(to, location.href).pathname)])); } catch (_) { /* fine */ }
+  };
+  let up = false;
+  try {
+    const note = JSON.parse(sessionStorage.getItem(NOTE));
+    sessionStorage.removeItem(NOTE);
+    up = !!(from && note && note[0] === key(from.pathname) && note[1] === here);
+    if (up) history.replaceState({ ...history.state, up }, '');
+  } catch (_) { /* fine */ }
+  try { up = up || !!(history.state && history.state.up); } catch (_) { /* fine */ }
+  if (up) from = null;
+
   const name = from ? nameOf(from.pathname) : null;
   const fromHref = from ? from.pathname + from.search : null;
 
@@ -67,7 +90,7 @@
   // there is no step to take); then the caller follows the address instead.
   function stepBack() {
     if (!from) return false;
-    const leave = () => { location.href = fromHref; };
+    const leave = () => { leaveNote(fromHref); location.href = fromHref; };
 
     // Where the browser can show its list of steps (the Navigation API),
     // check that the step before this one really is that page.
@@ -106,19 +129,22 @@
   // For pages that draw their own buttons (Camino): go back, or to `room`.
   window.siteBack = Object.freeze({
     name,                                   // e.g. "build"; null if you came from outside
-    go(room) { if (!stepBack()) location.href = fromHref || room; },
+    go(room) { if (!stepBack()) { leaveNote(fromHref || room); location.href = fromHref || room; } },
   });
 
   const link = document.querySelector('a[data-back]');
-  if (!link || !from) return;               // from outside: the link already leads to its room
-  link.href = fromHref;
-  link.textContent = '‹ ' + name;
-  if (link.hasAttribute('aria-label')) {
-    link.setAttribute('aria-label', name === 'home' ? 'Back to the home page' : 'Back to ' + name);
+  if (!link) return;
+  if (from) {                               // from outside, the link already leads to its room
+    link.href = fromHref;
+    link.textContent = '‹ ' + name;
+    if (link.hasAttribute('aria-label')) {
+      link.setAttribute('aria-label', name === 'home' ? 'Back to the home page' : 'Back to ' + name);
+    }
   }
   link.addEventListener('click', e => {
     // A click that opens a new tab or window keeps its own meaning.
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     if (stepBack()) e.preventDefault();
+    else leaveNote(link.href);
   });
 })();

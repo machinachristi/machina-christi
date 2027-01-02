@@ -148,7 +148,7 @@
   </style>
   <script src="/assets/telemetry.js" async></script>
   <script src="/assets/season.js?v=2" defer></script>
-  <script src="/assets/back.js?v=2" defer></script>
+  <script src="/assets/back.js?v=3" defer></script>
 </head>
 <body>
   <div class="wrap">
@@ -174,6 +174,10 @@
       'use strict';
 
       const N = window.mcNovenas;
+      if (!N) {   // novenas.js didn't arrive
+        document.getElementById('page').innerHTML = '<p class="notice">The novena couldn&rsquo;t be loaded just now &mdash; please try again in a moment.</p>';
+        return;
+      }
       const { esc, WORD, today, plus, iso, parse, apart, short } = N;
       const $ = id => document.getElementById(id);
       const page = $('page'), bar = $('bar'), back = $('back'), listen = $('listen'), onward = $('next');
@@ -222,7 +226,7 @@
       const para = s => `<p>${esc(s).replace(/_([^_]+)_/g, '<em>$1</em>').split('\n').map((l, i, all) => (all.length > 1 ? `<span class="line">${l}</span>` : l)).join('\n')}</p>`;
       const text = ps => `<div class="text">${ps.map(para).join('')}</div>`;
       // "from" a book, word for word; "told from" accounts, when a life is told afresh.
-      const credit = ({ told, sources = [] }) => (sources.length ? `<p class="credit">${told ? 'told from' : 'from'} ${sources.map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>`).join(', ')}</p>` : '');
+      const credit = ({ told, sources = [] }) => (sources.length ? `<p class="credit">${told ? 'told from' : 'from'} ${sources.map(s => (/^https:\/\//.test(s.url || '') ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>` : esc(s.name))).join(', ')}</p>` : '');
 
       /* ── Starting ── */
       function start() {

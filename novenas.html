@@ -139,7 +139,7 @@
   </style>
   <script src="/assets/telemetry.js" async></script>
   <script src="/assets/season.js?v=2" defer></script>
-  <script src="/assets/back.js?v=2" defer></script>
+  <script src="/assets/back.js?v=3" defer></script>
 </head>
 <body>
   <div class="wrap">
@@ -156,6 +156,10 @@
   <script>
     (() => {
       'use strict';
+      if (!window.mcNovenas) {   // novenas.js didn't arrive
+        document.getElementById('novenas').innerHTML = '<li><p class="notice">The novenas couldn&rsquo;t be loaded just now &mdash; please try again in a moment.</p></li>';
+        return;
+      }
       const { list, esc, next, range, symbol, WORD, short, plus, started, apart, today } = window.mcNovenas;
       const ul = document.getElementById('novenas');
       // Every novena is an entry in pray/novenas/list.json. One you are praying

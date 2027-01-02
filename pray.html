@@ -168,7 +168,7 @@
   </style>
   <script src="/assets/telemetry.js" async></script>
   <script src="/assets/season.js?v=2" defer></script>
-  <script src="/assets/back.js?v=1" defer></script>
+  <script src="/assets/back.js?v=3" defer></script>
 </head>
 <body>
   <div class="wrap">
@@ -227,7 +227,9 @@
             </a>
           </li>`).join('');
       };
-      window.mcPray.list(draw)
+      // (Inside a promise, so that if pray-data.js itself didn't arrive, the page
+      // says so below and doesn't say "loading" for ever.)
+      Promise.resolve().then(() => window.mcPray.list(draw))
         .then(draw)
         .catch(() => {
           list.innerHTML = '<li><p class="notice">The prayers couldn&rsquo;t be loaded just now &mdash; please try again in a moment.</p></li>';

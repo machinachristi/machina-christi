@@ -411,7 +411,7 @@
   </style>
   <script src="/assets/telemetry.js" async></script>
   <script src="/assets/season.js?v=2" defer></script>
-  <script src="/assets/back.js?v=1" defer></script>
+  <script src="/assets/back.js?v=3" defer></script>
 </head>
 <body>
 
@@ -441,6 +441,10 @@
 
       const $ = id => document.getElementById(id);
       const L = window.mcLogos;
+      if (!L) {   // logos.js didn't arrive
+        $('p-cards').innerHTML = '<p class="notice">The cards couldn&rsquo;t be loaded just now &mdash; please try again in a moment.</p>';
+        return;
+      }
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
       function escapeHtml(s) {
@@ -761,7 +765,7 @@
         if (name === 'abc' && !abcBuilt) buildAlphabet();
         if (name === 'prac' && !pracBuilt) buildPractice();
         L.stop();
-        history.replaceState(null, '', location.pathname + location.search + HASH[name]);
+        history.replaceState(history.state, '', location.pathname + location.search + HASH[name]);
       }
 
       document.addEventListener('click', e => {

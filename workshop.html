@@ -396,7 +396,7 @@
     }
   </style>
   <script src="/assets/telemetry.js" async></script>
-  <script src="/assets/back.js?v=1" defer></script>
+  <script src="/assets/back.js?v=3" defer></script>
   <!-- three.js is the copy Eden already ships, so a visitor who has walked
        the garden downloads nothing new here. -->
   <script type="importmap">{ "imports": { "three": "/world-app/vendor/three.module.min.js" } }</script>
@@ -471,7 +471,7 @@
       }
 
       function setHash(id) {
-        history.replaceState(null, '', location.pathname + location.search + (id ? '#' + id : ''));
+        history.replaceState(history.state, '', location.pathname + location.search + (id ? '#' + id : ''));
       }
 
       // ── The card ─────────────────────────────────────────────────

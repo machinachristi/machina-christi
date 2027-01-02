@@ -237,7 +237,7 @@
 
   function remember(q) {
     const url = q ? `${location.pathname}?q=${encodeURIComponent(q)}` : location.pathname;
-    history.replaceState(null, '', url);
+    history.replaceState(history.state, '', url);
   }
 
   async function run(q) {

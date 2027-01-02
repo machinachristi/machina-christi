@@ -853,6 +853,7 @@
       document.addEventListener('keydown', e => {
         if (leaving || wrapping) return;
         if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+        if (e.altKey || e.ctrlKey || e.metaKey) return;   // the browser's own keys: Alt or Cmd with an arrow is its back
         e.preventDefault();
         step(e.key === 'ArrowRight' ? 1 : -1);
       });

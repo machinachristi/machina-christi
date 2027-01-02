@@ -339,9 +339,9 @@
   </style>
   <script src="/assets/telemetry.js" async></script>
   <script src="/assets/season.js?v=2" defer></script>
-  <script src="/assets/back.js?v=1" defer></script>
+  <script src="/assets/back.js?v=3" defer></script>
   <script src="/choir/player.js?v=3" defer></script>
-  <script src="/choir/tools.js?v=3" defer></script>
+  <script src="/choir/tools.js?v=4" defer></script>
 </head>
 <body>
   <div class="stars" aria-hidden="true"></div>
@@ -436,7 +436,7 @@
       const short = k => dateOf(k).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
       const day = k => dateOf(k).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
       const long = k => dateOf(k).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
-      const today = keyOf(new Date());
+      let today = keyOf(new Date());
 
       // ── What this phone remembers: the metronome's settings ────────
       // Storage can be missing or refused (private browsing, blocked site
@@ -473,7 +473,7 @@
         // A video on a tab that's put away goes with it.
         const p = window.mcChoirPlayer && window.mcChoirPlayer.current;
         if (p && !$(`p-${name}`).contains(p.host)) window.mcChoirPlayer.close();
-        history.replaceState(null, '', location.pathname + location.search + TABS[name]);
+        history.replaceState(history.state, '', location.pathname + location.search + TABS[name]);
         // Deep in one tab, the next one starts at its top, just under the tabs.
         if (was && was.dataset.tab !== name) {
           const top = document.querySelector('header').getBoundingClientRect().bottom + scrollY;
@@ -870,13 +870,18 @@
       const hashTab = Object.keys(TABS).find(k => TABS[k] && TABS[k] === location.hash) || OLD[location.hash];
       if (hashTab) selectTab(hashTab);
       // Asked fresh each visit (no-cache): a Mass added this morning shows at once.
-      fetch('/choir/songs.json', { cache: 'no-cache' })
-        .then(r => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      const ask = () => fetch('/choir/songs.json', { cache: 'no-cache' })
+        .then(r => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))));
+      const take = d => {
+        data = d;
+        for (const kept of [songs, sung]) for (const k of Object.keys(kept)) delete kept[k];
+        for (const s of d.songs) songs[s.id] = s;
+        sundays = d.masses.slice().sort((a, b) => (a.date < b.date ? -1 : 1));
+        for (const s of sundays) for (const id of songsOf(s)) (sung[id] = sung[id] || []).push(s.date);
+      };
+      ask()
         .then(d => {
-          data = d;
-          for (const s of d.songs) songs[s.id] = s;
-          sundays = d.masses.slice().sort((a, b) => (a.date < b.date ? -1 : 1));
-          for (const s of sundays) for (const id of songsOf(s)) (sung[id] = sung[id] || []).push(s.date);
+          take(d);
           ready(() => {
             render();
             // …or a song (#song-…): open it.
@@ -886,6 +891,24 @@
         .catch(() => {
           ready(() => { $('board').innerHTML = '<li class="notice">The songs couldn’t be loaded just now. Please try again in a moment.</li>'; });
         });
+      // Left open, and come back to on another day: the Mass may have changed,
+      // and "today" has. Never while a video is open (it would be taken away):
+      // then it waits for the next time. With no signal, the songs already
+      // here are shown for the new day.
+      let turning = false;
+      const busy = () => window.mcChoirPlayer && window.mcChoirPlayer.current;
+      function newDay() {
+        if (turning || !data || busy() || keyOf(new Date()) === today) return;
+        turning = true;
+        ask().then(take, () => {}).then(() => {
+          turning = false;
+          if (busy()) return;
+          today = keyOf(new Date());
+          render();
+        });
+      }
+      addEventListener('pageshow', newDay);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) newDay(); });
       ready(tools);
     })();
   </script>
