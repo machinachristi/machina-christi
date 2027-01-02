@@ -404,8 +404,27 @@ export function createLightPass({ renderer, scene, light, params, onChange = () 
     try { return renderer.compileAsync(thing, camera, target); } finally { renderer.setRenderTarget(was); }
   }
 
+  // AB#212: the same, for everything in `target` (or in `thing`, a part of
+  // it) that is to be seen as it stands. What is hidden is left out: it is
+  // made ready in its own time, and would only lengthen this wait. Never
+  // waits longer than `most` ms: what is not finished by then is finished as
+  // it is drawn, as it always was.
+  function prepareSeen(thing, target, camera, { fine = true, most = 4000 } = {}) {
+    const hidden = [];
+    (function look(o, seen) {
+      seen = seen && o.visible;
+      if (!seen && o.material) { hidden.push([o, o.material]); o.material = null; }
+      for (const c of o.children) look(c, seen);
+    })(thing, true);
+    let made;
+    // (three.js looks for what there is to make at once, and only then waits,
+    // so the hidden things have their materials back before anything is drawn.)
+    try { made = prepare(thing, target, camera, fine); } finally { for (const [o, m] of hidden) o.material = m; }
+    return Promise.race([made, new Promise(done => setTimeout(done, most))]);
+  }
+
   return {
-    render, resize, cost, prepare,
+    render, resize, cost, prepare, prepareSeen,
     get on() { return on; },
     state: () => ({ on, reason, fps: Math.round(fps) }),
   };

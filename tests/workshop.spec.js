@@ -184,6 +184,34 @@ test.describe('workshop square (3D)', () => {
     expect(errors).toEqual([]);
   });
 
+  test('its drawing programs are asked for before the first picture, which would freeze over them (AB#212)', async ({ page }) => {
+    await page.addInitScript(() => {
+      const seen = window.__programs = { before: 0, after: 0, drawn: false };
+      const gl = WebGL2RenderingContext.prototype;
+      const { linkProgram } = gl;
+      gl.linkProgram = function (p) { seen[seen.drawn ? 'after' : 'before']++; return linkProgram.call(this, p); };
+      for (const name of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) {
+        const draw = gl[name];
+        gl[name] = function (...a) { seen.drawn = true; return draw.apply(this, a); };
+      }
+    });
+    await page.goto('/workshop.html');
+    await ready(page);
+    const { before } = await page.evaluate(() => window.__programs);
+    expect(before).toBeGreaterThan(3);
+  });
+
+  test('a phone that never says its programs are finished still gets its square (AB#212)', async ({ page }) => {
+    await page.addInitScript(() => {
+      const gl = WebGL2RenderingContext.prototype;
+      const { getExtension, getProgramParameter } = gl;
+      gl.getExtension = function (n) { return n === 'KHR_parallel_shader_compile' ? { COMPLETION_STATUS_KHR: 0x91B1 } : getExtension.call(this, n); };
+      gl.getProgramParameter = function (p, what) { return what === 0x91B1 ? false : getProgramParameter.call(this, p, what); };
+    });
+    await page.goto('/workshop.html');
+    await ready(page);
+  });
+
   test('tapping a column explains it and keeps it above the card', async ({ page }) => {
     await page.goto('/workshop.html');
     await ready(page);

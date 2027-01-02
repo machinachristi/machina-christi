@@ -812,6 +812,9 @@
         // are tiny (50 to 60 kB) and arrive in about a second, so a longer
         // hold here is dead time the visitor reads as "slow to load" rather
         // than as ceremony.
+        // The page is asked for at the tap, not once the doors have opened
+        // (AB#212): the browser keeps the answer, and uses it in a moment.
+        fetch(portal.href).catch(() => { /* asked for again below */ });
         setTimeout(() => { window.location.href = portal.getAttribute('href'); }, reduced ? 150 : 300);
       }
 

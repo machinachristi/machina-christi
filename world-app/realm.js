@@ -56,7 +56,7 @@ const STEP_AWAY = { move: { x: 0, z: -1, quick: false }, world: true };
 // eden: { scene, heightAt, radius, footing, wayfinding, namedThing } — the
 // garden's own kit, as main.js built it. prepare(thing, scene, pictures): makes
 // a thing of heaven's ready to be drawn, without drawing it (main.js).
-export function createRealm({ camera, canvas, character, rig, eden, params, prepare = null }) {
+export function createRealm({ camera, canvas, character, rig, eden, params, prepare = null, prepareAll = null }) {
   const edenKit = { name: 'eden', ...eden };
   let heavenKit = null;
   let heaven = null;
@@ -123,6 +123,9 @@ export function createRealm({ camera, canvas, character, rig, eden, params, prep
           name: 'heaven', scene, heightAt: h.heightAt, radius: h.radius, footing, wayfinding,
           namedThing: () => guarded('naming', () => h.namedThing(), null),
         };
+        // AB#212: its shaders are made while he is still on his way, or the
+        // veil would stand frozen over them as he comes in.
+        if (prepareAll) { try { await prepareAll(scene); } catch (_) { /* made as they are drawn, then */ } }
         built = true;
       } catch (err) {
         fault('build', err);

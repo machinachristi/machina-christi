@@ -231,6 +231,23 @@ test.describe('home page', () => {
     await page.waitForURL('**/world.html#enter');
   });
 
+  test('a tapped gate asks for its page at once, while the doors still open (AB#212)', async ({ page }) => {
+    await page.goto('/index.html');
+    const asked = [];
+    page.on('request', r => { if (/pray\.html/.test(r.url())) asked.push(r.isNavigationRequest() ? 'opened' : 'asked'); });
+    await page.locator('.portal--pray').click();
+    await page.waitForURL('**/pray.html');
+    expect(asked).toEqual(['asked', 'opened']);
+  });
+
+  test('a gate still opens when asking ahead fails', async ({ page }) => {
+    await page.route('**/pray.html', r => (r.request().isNavigationRequest() ? r.continue() : r.abort()));
+    await page.goto('/index.html');
+    await page.locator('.portal--pray').click();
+    await page.waitForURL('**/pray.html');
+    await expect(page.locator('h1')).toBeVisible();
+  });
+
   test('tapping a side portal centers it instead of entering', async ({ page }) => {
     await page.goto('/index.html');
     // Pray peeks in at the left edge (Wander is centered). Tap its right-hand

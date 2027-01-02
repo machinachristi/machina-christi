@@ -92,14 +92,14 @@ test.describe('the first seconds after the garden opens', () => {
   test('nothing got ready then is asked for and used in one frame, which stops the garden', async ({ page }) => {
     test.setTimeout(150000);   // (a machine that draws in software takes its time over the opening shot)
     await page.addInitScript(() => {
-      const heard = window.__shaders = { frame: 0, programs: [] };
+      const heard = window.__shaders = { frame: 0, programs: [], drawn: false };
       const raf = window.requestAnimationFrame;
       window.requestAnimationFrame = cb => raf.call(window, t => { heard.frame++; cb(t); });
       const at = new Map();
       const gl = WebGL2RenderingContext.prototype;
       const { linkProgram, getProgramInfoLog } = gl;
       gl.linkProgram = function (program) {
-        const p = { opened: !!document.body.dataset.worldReady, asked: heard.frame, used: null, unfinished: false };
+        const p = { opened: !!document.body.dataset.worldReady, drawn: heard.drawn, asked: heard.frame, used: null, unfinished: false };
         at.set(program, p);
         heard.programs.push(p);
         return linkProgram.call(this, program);
@@ -115,8 +115,21 @@ test.describe('the first seconds after the garden opens', () => {
         }
         return getProgramInfoLog.call(this, program);
       };
+      for (const name of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) {
+        const draw = gl[name];
+        gl[name] = function (...a) { heard.drawn = true; return draw.apply(this, a); };
+      }
     });
     await gotoWorldReady(page);
+
+    // AB#212: the opening's own shaders are all asked for before the first
+    // thing is drawn, so the chip makes them together. Asked for one by one,
+    // as each thing came to be drawn, they froze a first visit.
+    const opening = (await appFrame(page).evaluate(() => window.__shaders.programs)).filter(p => !p.opened);
+    const late = opening.filter(p => p.drawn).length;
+    expect(opening.length, 'shaders the opening needs').toBeGreaterThan(30);
+    // (The few that finish the picture, the light pass's own, come after.)
+    expect(late, `of ${opening.length} shaders, asked for only once drawing had begun`).toBeLessThan(12);
 
     // He is left to stand where he is, so nothing but the garden itself calls
     // for these effects. Each takes its turn, unseen, until none is left.
@@ -130,5 +143,17 @@ test.describe('the first seconds after the garden opens', () => {
     expect(after.length, 'shaders asked for after the garden opened').toBeGreaterThan(5);
     expect(after.filter(p => p.used === null), 'asked for but never used (made for the wrong picture, and so made again?)').toEqual([]);
     expect(after.filter(p => p.used === p.asked || p.unfinished), 'used before they were finished: each of these stops the garden').toEqual([]);
+  });
+
+  test('a phone that never says its shaders are finished still gets its garden (AB#212)', async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem('camino_sound', 'off');
+      const gl = WebGL2RenderingContext.prototype;
+      const { getExtension, getProgramParameter } = gl;
+      gl.getExtension = function (n) { return n === 'KHR_parallel_shader_compile' ? { COMPLETION_STATUS_KHR: 0x91B1 } : getExtension.call(this, n); };
+      gl.getProgramParameter = function (p, what) { return what === 0x91B1 ? false : getProgramParameter.call(this, p, what); };
+    });
+    await page.goto('/world-app/index.html');
+    await page.waitForSelector('[data-world-ready="1"]', { timeout: 30000 });
   });
 });
