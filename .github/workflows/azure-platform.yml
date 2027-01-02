@@ -165,6 +165,9 @@ jobs:
       - name: Apply database migrations
         id: migrate
         working-directory: functions
+        # Named, so that GitHub adds "pipefail": without it the step takes the
+        # result of tee, and a failed migration would pass for a good one.
+        shell: bash
         env:
           SQL_SERVER: ${{ steps.infra.outputs.sqlServerFqdn }}
           SQL_SERVER_NAME: ${{ steps.infra.outputs.sqlServerName }}

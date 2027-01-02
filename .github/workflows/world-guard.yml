@@ -1,0 +1,36 @@
+name: World Guard (from main)
+
+# The same guard as the "World Diff Guard" job, but started by main's own copy
+# of this workflow (pull_request_target), so a pull request can change neither
+# the guard nor whether it runs.
+#
+# pull_request_target must never run a pull request's code. This job doesn't: it
+# checks out main, fetches the pull request's commits only to compare them, and
+# runs main's script. It is given no secrets and may only read.
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  world_guard:
+    runs-on: ubuntu-latest
+    name: World Guard (from main)
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Compare the pull request with main
+        env:
+          HEAD_BRANCH: ${{ github.head_ref }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git fetch --no-tags origin "refs/pull/$PR/head"
+          bash .github/scripts/world-diff-guard.sh origin/main "$HEAD_SHA"

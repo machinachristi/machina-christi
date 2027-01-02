@@ -107,5 +107,9 @@ jobs:
         env:
           HEAD_BRANCH: ${{ github.head_ref }}
         run: |
+          # main's copy of the guard, not this pull request's own.
           git fetch --no-tags origin main
-          bash .github/scripts/world-diff-guard.sh origin/main HEAD
+          git show origin/main:.github/scripts/world-diff-guard.sh > "$RUNNER_TEMP/world-diff-guard.sh"
+          bash "$RUNNER_TEMP/world-diff-guard.sh" origin/main HEAD
+      - name: Check that the guard itself still works
+        run: bash .github/scripts/world-diff-guard.test.sh
