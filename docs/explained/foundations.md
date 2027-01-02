@@ -1229,6 +1229,22 @@ or private.
 practice before a week's songs go up, and prints each title so a wrong video
 stands out (the Holy that turned out to be the Gloria was found this way).
 
+**Package (dependency).** Code other people wrote and share, which we use and
+don't write again ourselves. Packages use packages in turn, like flat-pack
+furniture that comes with its own screws: we chose six for the API, and about
+a hundred came along inside them. A *lock file* writes down the exact version
+of every one, so each computer builds the same thing.
+*Here:* `functions/package.json` names the ones we chose, and
+`functions/package-lock.json` lists them all.
+
+**Version numbers (major, minor, patch).** In 12.8.10 the last number goes up
+for a repair, the middle one for an addition, and the first when something may
+work differently than before. So a change in the first number means: read what
+changed, and try it, before you trust it.
+*Here:* when the database connector went from 11 to 12 (AB#214), it stopped
+making its own copy of our settings. We use the same settings again when we
+retry, so a test now checks that this still works.
+
 ## Making changes safely
 
 **Branch.** A photocopy of the whole project you can scribble on while the real
