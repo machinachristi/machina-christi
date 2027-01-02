@@ -165,6 +165,16 @@ const realm = createRealm({
     }
     await lightPass.prepare(thing, target, camera, false);
   },
+  // AB#212: all of heaven that is seen on coming in, a piece at a time.
+  prepareAll: async (target) => {
+    const until = performance.now() + 4000;
+    for (const thing of [...target.children]) {
+      const most = until - performance.now();
+      if (most <= 0) return;
+      await breathe();
+      await lightPass.prepareSeen(thing, target, camera, { fine: false, most });
+    }
+  },
 });
 
 // Tap the sky and he lies back in the grass to look up into it (v34, Psalm
@@ -670,7 +680,11 @@ function readyLater(dt) {
 // Warm-up frame: the first render compiles every shader and uploads every
 // buffer — a one-time stall. Take it here, while the parent's veil still
 // fully covers the stage, so the reveal that follows never stutters.
+// AB#212: the shaders are first made in the background, many at once. Made by
+// the frame itself they come one after another, and a first visit stood frozen
+// for one or two seconds.
 performance.mark('eden:warm');
+try { await lightPass.prepareSeen(scene, scene, camera); } catch (_) { /* made as they are drawn, as before */ }
 lightPass.render(scene, camera, garden.hour);
 await breathe();
 performance.mark('eden:picture');

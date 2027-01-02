@@ -171,6 +171,43 @@ The other half is asking for it in a way that lets everything else carry on
 And "it feels slow" can have several causes that feel the same, so measure
 before mending: a faster connection would not have helped here at all.
 
+## The frozen moment before the garden appears (January 2027, AB#212)
+
+**What a visitor notices.** On a first visit, Eden opens in about half the
+time, and the white light at the top of Jacob's ladder no longer stands still
+for a second. The Workshop appears sooner too. The same goes for returning
+visitors after a weekly update, because new drawing work has to be got ready
+again.
+
+**What was wrong.** Before a phone can draw a thing, its graphics chip has to
+translate that thing's little program, its *shader*. Eden's first picture needs
+about fifty. It asked for them one at a time, and stood and waited for each,
+like a cook who sends for one ingredient, waits at the door until it comes, and
+only then sends for the next.
+
+**The fix.** Ask for all of them first, then draw. The chip works on many at
+once, and the page is free meanwhile. Only what the first picture shows is
+asked for. Heaven's are made a piece at a time while Adam is still walking to
+the ladder, so that he doesn't stumble on the way.
+
+**What changed, measured** on true first visits:
+
+| | Before | After |
+|---|---|---|
+| Eden: from the tap to the garden | 1.8 to 2.1 s | 1.0 to 1.1 s |
+| Eden: longest freeze | 1.3 to 1.5 s | under 0.2 s |
+| Heaven: frozen white light | 1.0 to 1.1 s | 0.27 s |
+| The Workshop: first picture | 0.7 s | 0.4 s |
+| A gate on the home page, slow line | 1.1 s | 0.8 s |
+
+(The gates are a different cure for the same illness. The page behind a gate
+was only asked for once its doors had swung open. Now it is asked for at the
+tap, and the doors open while it travels.)
+
+**If it goes wrong.** Nobody waits more than four seconds for this. Whatever
+isn't ready by then is made the old way, as it is drawn. Tests pretend to be a
+phone that never answers, and the garden and the Workshop still open.
+
 ## Words used here
 
 Round trip, import graph, and preload vs prefetch are in

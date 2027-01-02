@@ -618,8 +618,8 @@ export function createNave({ stage, canvas, tagHost, data, colourOf, onPick, ban
   const view = { theta: 0.5, phi: REST_PHI, dist: 20, target: home.clone() };
   const goal = { theta: 0.5, phi: REST_PHI, dist: 20, target: home.clone() };
   let fit = 20, w = 1, h = 1, offY = 0, offX = 0, lastInput = performance.now();
-  let active = true, onScreen = true, pageShown = !document.hidden, raf = 0, last = 0, ready = false, settled = false;
-  const running = () => active && onScreen && pageShown;
+  let active = true, prepared = false, onScreen = true, pageShown = !document.hidden, raf = 0, last = 0, ready = false, settled = false;
+  const running = () => active && prepared && onScreen && pageShown;
 
   function nearestTurn(to) { return to + TAU * Math.round((goal.theta - to) / TAU); }
 
@@ -1075,7 +1075,12 @@ export function createNave({ stage, canvas, tagHost, data, colourOf, onPick, ban
   resize();
   goal.dist = view.dist = fit;
   stage.dataset.intro = 'done';
-  wake();
+  // AB#212: the drawing programs are made in the background before the first
+  // picture. Made by that picture itself, they froze a first visit for up to
+  // a second. Never waits more than 4 s: the rest are then made as drawn.
+  const begin = () => { if (!prepared) { prepared = true; wake(); } };
+  setTimeout(begin, 4000);
+  try { renderer.compileAsync(scene, camera).then(begin, begin); } catch { begin(); }
 
   return {
     reset() { restShot(); goal.theta = nearestTurn(0.5); told(); },

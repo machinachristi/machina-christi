@@ -1060,6 +1060,8 @@ shows as a stumble.
 *Here:* Eden used to stand and wait for some of its shaders as Adam took his
 first steps, and he stumbled eleven times in seven seconds. Since AB#199 they
 are made in the background, and each is used only once it is ready.
+Since AB#212 so are the fifty its first picture needs, and heaven's, and the
+Workshop's: all asked for together, and then drawn.
 
 **Pointer events (touch input).** How a web page learns about fingers: the
 browser reports "a finger came down here", "it moved to there", "it lifted".
