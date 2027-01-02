@@ -42,7 +42,12 @@ async function fetchYear(year) {
 // The celebration's liturgical colour: litcal lists the preferred one first
 // (rose Sundays come as ['rose', 'purple']). It says "purple"; the Church's
 // own word, and the one the API uses, is "violet".
+//
+// Martyrs are the exception: a bishop or virgin who was also martyred comes as
+// ['white', 'red'], and the first would be wrong. Red is the colour "on
+// celebrations of Martyr Saints" (General Instruction of the Roman Missal, 346).
 function colorOf(e) {
+  if (/\bmartyrs?\b/i.test(e.name) && e.color?.includes('red')) return 'red';
   const c = (e.color && e.color[0]) || null;
   return c === 'purple' ? 'violet' : c;
 }

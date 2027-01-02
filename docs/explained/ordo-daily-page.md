@@ -124,5 +124,13 @@ became "Saint Mark, Evangelist"), which would have left those saints with no
 match. The script now takes the facts from one address of the service and the
 names from another that still words them as the site does.
 
+**Martyrs are red.** At Mass on a martyr's day the priest wears red, and the
+site follows: the glow along the top of the pages, and the robe of the saint
+who greets Adam in Heaven. Many martyrs were also bishops or virgins, and for
+those the service offers two colours, white first. The script used to take the
+first, like a form that keeps only the first box you ticked, so 27 martyrs were
+shown in white (AB#210). Now red wins for anyone named as a martyr. In Heaven
+the crowd stays in white all year, as in Revelation 7:9, palms in hand.
+
 If step 2 stops with an error naming a feast, add that feast's Gospel to
 `scripts/lectionary-gospels.json` and run it again.
