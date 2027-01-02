@@ -37,6 +37,7 @@ afterthought: every phase of work adds to them.
   - [Three gates — Pray, Wander, Build: moving the rooms without losing a door](three-gates.md) (built in steps; grows with each one)
   - [The photocopy that wasn't there — why five API tests seemed to blame Node 26](api-tests-fresh-checkout.md)
   - [The way back — every back button returns where you came from](site-navigation.md)
+  - [Small everyday faults — the way home, yesterday's page, and a weak signal](everyday-faults.md)
   - [Cantate — the songs of the coming Mass in the order they're sung, and tools for every voice](choir-practice.md)
   - [The Gospel button — the day's readings in one tap, and why they can't live inside the site](gospel-button.md) (and how it became a button of light)
 

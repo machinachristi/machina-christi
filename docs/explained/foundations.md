@@ -539,6 +539,13 @@ file's contents: change anything and the fingerprint changes. Put it in the
 file's name and the file under that name can never change, so every cache may
 keep it forever ("immutable"). *Here:* `our-father/th-slow-5ea7f0c694.mp3`.
 
+**Stale.** Something that was true when it was fetched or drawn, and isn't any
+more: yesterday's newspaper still on the table. Every copy can go stale, and so
+can a page that is simply left open. The cure is to choose a moment to look
+again.
+*Here:* Ordo and Cantate look at the calendar when you come back to them, and
+turn to the new day (AB#213).
+
 **Cache rules are permission, not a promise.** When a site says "you may keep
 this for a year", each part of the browser still decides for itself whether to
 keep it, like a shop allowing you to keep the receipt: you may still throw it

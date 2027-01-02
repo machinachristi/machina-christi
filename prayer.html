@@ -393,7 +393,7 @@
   </style>
   <script src="/assets/telemetry.js" async></script>
   <script src="/assets/season.js?v=2" defer></script>
-  <script src="/assets/back.js?v=1" defer></script>
+  <script src="/assets/back.js?v=3" defer></script>
 </head>
 <body>
   <div class="wrap">
@@ -694,6 +694,9 @@
       const credit = en => escapeHtml(en.notice);
       const englishFrom = prayer => (prayer.parts ? (prayer.parts.find(p => p.source_en) || {}).source_en : prayer.source_en);
 
+      // A source's name, as a link when its address is a proper web address.
+      const sourceLink = s => (/^https:\/\//.test(s.url || '') ? `<a href="${escapeHtml(s.url)}" target="_blank" rel="noopener">${escapeHtml(s.name)}</a>` : escapeHtml(s.name));
+
       // The foot of the page names the text's source and, once the
       // recordings are known, the voices that read it. The Mass names each
       // part's sources under that part, so its foot carries only the English
@@ -706,7 +709,7 @@
           ? ` Recorded voices: ${escapeHtml(voiceName(rec.th.voice))} (Thai) and ${escapeHtml(voiceName(rec.en.voice))} (English), synthetic neural voices made with Azure AI Speech.`
           : '';
         const thai = prayer.source
-          ? `Thai text: <a href="${escapeHtml(prayer.source.url)}" target="_blank" rel="noopener">${escapeHtml(prayer.source.name)}</a>. `
+          ? `Thai text: ${sourceLink(prayer.source)}. `
           : '';
         const en = englishFrom(prayer);
         s.innerHTML = `${thai}English: ${en ? credit(en) : 'the traditional wording.'}${voices}`;
@@ -715,7 +718,7 @@
 
       // Under each part of The Mass: where its Thai and its English come from.
       function partSource(p) {
-        const thai = p.source ? `Thai: <a href="${escapeHtml(p.source.url)}" target="_blank" rel="noopener">${escapeHtml(p.source.name)}</a>. ` : '';
+        const thai = p.source ? `Thai: ${sourceLink(p.source)}. ` : '';
         return `${thai}English: ${p.source_en ? escapeHtml(p.source_en.name) : 'the traditional wording'}.`;
       }
 
@@ -905,8 +908,13 @@
           render(prayer);
         }
         shown = prayer;
+        // The recordings speak for themselves: a warning about this phone's
+        // own Thai voice, given while they were on their way, no longer holds.
+        if (rec) voiceNote.hidden = true;
       }
-      window.mcPray.get(id, newer)
+      // (Inside a promise, so that if pray-data.js itself didn't arrive, the page
+      // says so below and doesn't say "loading" for ever.)
+      Promise.resolve().then(() => window.mcPray.get(id, newer))
         .then(prayer => { if (shown || leaving) return; if (prayer && moveOn(prayer)) return; if (prayer) { shown = prayer; render(prayer); jumpToPart(); } else notFound(); })
         .catch(() => {
           linesEl.innerHTML = '<p class="notice">The prayer couldn&rsquo;t be loaded just now &mdash; please try again in a moment.</p>';

@@ -319,6 +319,7 @@ canvas.addEventListener('click', e => {
 document.addEventListener('keydown', e => {
   Music.unlock();
   if (e.key === 'm' || e.key === 'M') { Music.toggle(); return; }
+  if (e.altKey || e.ctrlKey || e.metaKey) return;   // the browser's own keys: Alt or Cmd with an arrow is its back
   const dirs = { ArrowUp: [0,-1], ArrowDown: [0,1], ArrowLeft: [-1,0], ArrowRight: [1,0] };
   if (dirs[e.key]) {
     e.preventDefault();

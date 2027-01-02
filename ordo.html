@@ -291,7 +291,7 @@
   </style>
   <script src="/assets/telemetry.js" async></script>
   <script src="/assets/season.js?v=2" defer></script>
-  <script src="/assets/back.js?v=1" defer></script>
+  <script src="/assets/back.js?v=3" defer></script>
   <script src="/assets/today-prayer.js?v=1" defer></script>
 </head>
 <body>
@@ -362,7 +362,7 @@
 
       const params = new URLSearchParams(location.search);
       const requested = params.get('date');
-      const today = new Date();
+      let today = new Date();
       // A date that doesn't exist (2026-02-30) would roll over into the next
       // month; treat it like any other bad date and show today.
       const valid = requested && /^\d{4}-\d{2}-\d{2}$/.test(requested) &&
@@ -394,9 +394,17 @@
       // when that fails, or off the live site, is the bundled saints.json
       // (~120KB) downloaded, once.
       let saintsFile = null;
+      // A file the site doesn't have (404) gives null, and is remembered: a
+      // year not added yet. One that couldn't be had just now (a lost signal)
+      // gives undefined, and is forgotten, so the next tap asks again.
+      function load(url, forget) {
+        return fetch(url)
+          .then(r => (r.ok ? r.json() : r.status === 404 ? null : Promise.reject(new Error(`${url} ${r.status}`))))
+          .catch(() => { forget(); return undefined; });
+      }
       function bundledSaints() {
-        saintsFile = saintsFile || fetch('./ordo/saints.json').then(r => r.ok ? r.json() : {}).catch(() => ({}));
-        return saintsFile;
+        saintsFile = saintsFile || load('./ordo/saints.json', () => { saintsFile = null; });
+        return saintsFile.then(s => s || {});
       }
       // season.js is deferred, so it's ready by DOMContentLoaded.
       const seasonReady = new Promise(resolve => {
@@ -469,7 +477,7 @@
       const calendarCache = {};
       function calendarFor(year) {
         if (!calendarCache[year]) {
-          calendarCache[year] = fetch(`./ordo/calendar-${year}.json`).then(r => r.ok ? r.json() : null).catch(() => null);
+          calendarCache[year] = load(`./ordo/calendar-${year}.json`, () => { delete calendarCache[year]; });
         }
         return calendarCache[year];
       }
@@ -483,7 +491,7 @@
       const gospelCache = {};
       function gospelsFor(year) {
         if (!gospelCache[year]) {
-          gospelCache[year] = fetch(`./ordo/gospel-${year}.json`).then(r => r.ok ? r.json() : null).catch(() => null);
+          gospelCache[year] = load(`./ordo/gospel-${year}.json`, () => { delete gospelCache[year]; });
         }
         return gospelCache[year];
       }
@@ -491,7 +499,7 @@
       function chapter(book, n) {
         const k = `${book}-${n}`;
         if (!chapterCache[k]) {
-          chapterCache[k] = fetch(`./ordo/gospel/${k}.json`).then(r => r.ok ? r.json() : null).catch(() => null);
+          chapterCache[k] = load(`./ordo/gospel/${k}.json`, () => { delete chapterCache[k]; });
         }
         return chapterCache[k];
       }
@@ -603,7 +611,9 @@
           if (!calendar) {
             gospelEl.innerHTML = '';
             renderPrayer(d, null, seq);
-            celebrationEl.innerHTML = `<p class="notice">The liturgical calendar for ${year} isn't available yet — check back once it's been added, or read the <a href="${usccbUrl(d)}" target="_blank" rel="noopener">day's Gospel at USCCB</a> directly.</p>`;
+            celebrationEl.innerHTML = calendar === undefined
+              ? `<p class="notice">The day couldn&rsquo;t be loaded just now &mdash; please try again in a moment, or read the <a href="${usccbUrl(d)}" target="_blank" rel="noopener">day&rsquo;s Gospel at USCCB</a>.</p>`
+              : `<p class="notice">The liturgical calendar for ${year} isn't available yet — check back once it's been added, or read the <a href="${usccbUrl(d)}" target="_blank" rel="noopener">day's Gospel at USCCB</a> directly.</p>`;
             saintEl.innerHTML = '';
             return;
           }
@@ -665,13 +675,26 @@
 
       function go(d) {
         current = d;
-        history.replaceState(null, '', linkFor(d));
+        history.replaceState(history.state, '', linkFor(d));
         render(d);
       }
 
+      // A page left open overnight and come back to: if it was showing today,
+      // it turns to the new today; if another day, that day stays, and only
+      // "today" means something new.
+      function newDay() {
+        const now = new Date();
+        if (toDateKey(now) === toDateKey(today)) return;
+        const wasToday = toDateKey(current) === toDateKey(today);
+        today = now;
+        if (wasToday) go(now); else render(current);
+      }
+      addEventListener('pageshow', newDay);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) newDay(); });
+
       prevLink.addEventListener('click', e => { e.preventDefault(); const d = new Date(current); d.setDate(d.getDate() - 1); go(d); });
       nextLink.addEventListener('click', e => { e.preventDefault(); const d = new Date(current); d.setDate(d.getDate() + 1); go(d); });
-      todayLink.addEventListener('click', e => { e.preventDefault(); go(new Date()); });
+      todayLink.addEventListener('click', e => { e.preventDefault(); today = new Date(); go(today); });
 
       render(current);
     })();
