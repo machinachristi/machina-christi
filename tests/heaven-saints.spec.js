@@ -52,3 +52,19 @@ test('the moveable feasts of 2028 fall on their days', () => {
     'First Sunday of Advent': '2028-12-03',
   });
 });
+
+// Red is the colour "on celebrations of Martyr Saints" (General Instruction of
+// the Roman Missal, 346). The calendar service lists white first for a martyr
+// who was also a bishop or a virgin, and the site used to take that (AB#210).
+test('every martyr\'s day is red, and days that are rightly white stay white', () => {
+  for (const year of YEARS) {
+    const days = Object.entries(json(`calendar-${year}.json`));
+    const martyrs = days.filter(([, day]) => /\bmartyrs?\b/i.test(day.name));
+    expect(martyrs.length, year).toBeGreaterThan(30);
+    expect(martyrs.filter(([, day]) => day.color !== 'red').map(([date, day]) => `${date} ${day.name}`), year).toEqual([]);
+  }
+  const in2027 = json('calendar-2027.json');
+  expect(in2027['2027-01-25'].color).toBe('white'); // the Conversion of Saint Paul
+  expect(in2027['2027-02-22'].color).toBe('white'); // the Chair of Saint Peter
+  expect(in2027['2027-12-27'].color).toBe('white'); // Saint John the Evangelist
+});
