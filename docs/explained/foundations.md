@@ -1691,3 +1691,17 @@ light and glass don't, because you have to see through them. So they are painted
 one after another, far ones first, and the program has to say in what order.
 *Here:* the image was painted after the smoke of his prayer, so the smoke went
 missing in front of it. Now the image comes first and the smoke after.
+
+**Independent check (nobody marks their own homework).** When a program checks
+another's work, the checker must be out of reach of the one being checked, like
+an exam paper marked by someone other than the pupil.
+*Here:* Eden's weekly update is checked by the copy of the rules kept on `main`,
+not by a copy that travels with the update itself. The rules have their own
+small tests, run on every pull request (AB#211).
+
+**Pipe (one program handing its words to the next).** Commands can be joined in
+a line, each passing what it says to the next, like a bucket chain. By default
+only the last one in the line says whether all went well, so a spill at the
+start can go unnoticed.
+*Here:* the step that updates the database hands its report to another command
+that writes it down. Now the step fails if either of them does (AB#211).

@@ -8,11 +8,13 @@
 #                            about-eden.html, and tests/world-features.spec.js
 #                            (the editable feature checks — never the locked
 #                            tests/world-core.spec.js or any other test file).
-#                            Anything else = fail.
+#                            Anything else = fail. So is a .gitattributes file
+#                            anywhere (it can change what git shows in a diff),
+#                            and anything that is not a plain file.
 #   2. Malicious-pattern   — the ADDED lines of such a PR must not introduce
-#      guard                 network / dynamic-code calls: fetch(, XMLHttpRequest,
-#                            dynamic import(, eval(, new Function(, or a newly
-#                            added http:// / https:// / ws:// / wss:// URL.
+#      guard                 network calls, dynamic code, page navigation, cookies,
+#                            embedded pages or scripts, or an outside address: see
+#                            PATTERN below. No update before 2027 used any of them.
 #   3. Vendored addons     — official three.js addons may be vendored under
 #                            world-app/vendor/addons/. They are exempt from guard 2
 #                            (upstream code carries URLs in its comments) ONLY if
@@ -42,7 +44,10 @@
 # blocked.
 #
 # Deliberately portable (bash 3.2 + BSD/GNU grep) so the exact same script can be
-# run locally as a self-test and unmodified in CI on ubuntu.
+# run locally as a self-test and unmodified in CI on ubuntu. Its own tests are in
+# world-diff-guard.test.sh: every change here needs a case there.
+#
+# CI runs main's copy of this file, never the pull request's own.
 #
 # Usage:
 #   HEAD_BRANCH=<branch-name> world-diff-guard.sh [BASE_REF] [HEAD_REF]
@@ -50,6 +55,11 @@
 # Exits 0 on pass (including "guard does not apply"), non-zero on a real hit.
 
 set -euo pipefail
+export LC_ALL=C
+
+# Every comparison below: each file under its own name (a moved file is a delete
+# plus an add), always as text, and with no helper programs or colours.
+changed() { git diff --no-renames --no-ext-diff --no-textconv --no-color --text "$@"; }
 
 HEAD_BRANCH="${HEAD_BRANCH:-}"
 BASE_REF="${1:-origin/main}"
@@ -88,7 +98,17 @@ while IFS= read -r f; do
   if [[ ! "$f" =~ $ALLOWED_RE ]]; then
     out_of_scope="${out_of_scope}${f}"$'\n'
   fi
-done < <(git diff --name-only "$BASE_SHA" "$HEAD_REF")
+done < <(changed --name-only "$BASE_SHA" "$HEAD_REF")
+
+# Plain files only (modes 100644 / 100755; 000000 is a deletion): no links out
+# of the folder, no other repositories inside it. And no .gitattributes.
+odd_files="$(changed --raw "$BASE_SHA" "$HEAD_REF" \
+  | awk -F'\t' '{ split($1, m, " "); if (m[2] !~ /^(100644|100755|000000)$/ || $2 ~ /(^|\/)\.gitattributes"?$/) print $2 }')"
+if [ -n "$odd_files" ]; then
+  echo "::error::feat/world-* PR adds something other than a plain file, or a .gitattributes."
+  printf '%s\n' "$odd_files" | sed 's/^/  /'
+  fail=1
+fi
 
 if [ -n "$out_of_scope" ]; then
   echo "::error::feat/world-* PR changes files outside the allowed Eden scope."
@@ -104,7 +124,7 @@ echo
 # --- Guard 3: vendored three.js addons must be byte-identical to upstream -------
 echo "== Guard 3: vendored three.js addons =="
 ADDONS_DIR='world-app/vendor/addons/'
-addon_files="$(git diff --name-only --diff-filter=AMR "$BASE_SHA" "$HEAD_REF" -- "$ADDONS_DIR")"
+addon_files="$(changed --name-only --diff-filter=AMT "$BASE_SHA" "$HEAD_REF" -- "$ADDONS_DIR")"
 if [ -z "$addon_files" ]; then
   echo "OK — no vendored addon files added or changed"
 else
@@ -112,7 +132,11 @@ else
     | python3 -c 'import json,sys; print(json.load(sys.stdin)["threeVersion"])')"
   echo "Verifying against the official npm package three@${three_version}"
   pkg_dir="$(mktemp -d)"
-  if ! (cd "$pkg_dir" && npm pack "three@${three_version}" --silent >/dev/null 2>&1 \
+  # A plain version number only: npm would also accept an address here.
+  if ! [[ "$three_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+    echo "::error::threeVersion in world-app/manifest.json is not a plain version number"
+    fail=1
+  elif ! (cd "$pkg_dir" && npm pack "three@${three_version}" --ignore-scripts --silent >/dev/null 2>&1 \
         && tar -xzf three-*.tgz); then
     echo "::error::could not download three@${three_version} to verify vendored addons"
     fail=1
@@ -134,11 +158,11 @@ fi
 echo
 
 # --- Guard 4: locked files ------------------------------------------------------
-# Renames are reported as a delete plus an add (--no-renames), so moving a
+# Renames are reported as a delete plus an add, so moving a
 # locked file away is caught as a change to it, too.
 echo "== Guard 4: locked files =="
 LOCKED_FILES='world-app/heaven/saints.js world-app/heaven/image.js world-app/heaven/light'
-locked_hits="$(git diff --no-renames --name-only "$BASE_SHA" "$HEAD_REF" -- $LOCKED_FILES)"
+locked_hits="$(changed --name-only "$BASE_SHA" "$HEAD_REF" -- $LOCKED_FILES)"
 if [ -n "$locked_hits" ]; then
   echo "::error::feat/world-* PR changes a locked file — heaven's saints, and its image of Christ and His Mother, are changed only by hand."
   echo "Locked file(s) changed:"
@@ -151,19 +175,35 @@ echo
 
 # --- Guard 2: malicious patterns on ADDED lines only ---------------------------
 # Scan only added ('+') lines within the allowed paths. Removed / context lines
-# are ignored so we never flag code a PR is deleting. The (^|[^[:alnum:]_])
-# prefix is a portable word-boundary that keeps prefetch(/retrieval( etc. from
-# false-positiving fetch(/eval(.
+# are ignored so we never flag code a PR is deleting. File headers ("+++ b/…")
+# are told from content by where they stand, before the first @@ of a file, not
+# by how they look: an added line may itself begin with "++".
+# Invisible characters that could cut a line short are read as spaces.
+# W / E are portable word edges, so that prefetch and retrieval are not hits.
 echo "== Guard 2: malicious patterns (added lines only) =="
-PATTERN='(^|[^[:alnum:]_])(fetch|eval)[[:space:]]*\(|XMLHttpRequest|(^|[^[:alnum:]_])import[[:space:]]*\(|(^|[^[:alnum:]_])new[[:space:]]+Function[[:space:]]*\(|https?://|wss?://'
+W='(^|[^[:alnum:]_$])'
+E='([^[:alnum:]_$]|$)'
+S='[[:space:]]*'
+Q="[\"'\`]"
+PATTERN="${W}(fetch|eval|Function|XMLHttpRequest|WebSocket|EventSource|WebTransport|RTCPeerConnection|sendBeacon|Worker|SharedWorker|importScripts|serviceWorker)${E}"
+PATTERN="$PATTERN|${W}import${S}(\(|/\*|\$)"
+PATTERN="$PATTERN|\.${S}constructor${E}|\[${S}${Q}constructor"
+PATTERN="$PATTERN|(https?|wss?):${S}//|[\"'\`(=]${S}//[[:alnum:]]|${W}(javascript|data|blob):[^[:space:]]"
+PATTERN="$PATTERN|document${S}\.${S}cookie|window${S}\.${S}open${E}|${W}new[[:space:]]+Image${E}|\.${S}src${S}="
+PATTERN="$PATTERN|${W}location${S}(=[^=]|\.${S}(href${S}=[^=]|assign|replace))"
+PATTERN="$PATTERN|<(script|iframe|form|object|embed|base|meta)${E}|createElement${S}\(${S}${Q}(script|iframe|link|form|object|embed|img)"
+PATTERN="$PATTERN|${W}set(Timeout|Interval)${S}\(${S}${Q}|${W}(window|globalThis|self|top|parent)${S}\["
+# Letters spelled as codes (backslash x66 or u0066 for "f") would hide a word from this list.
+PATTERN="$PATTERN|\\\\x[0-7][0-9a-fA-F]|\\\\u00[0-7][0-9a-fA-F]|\\\\u\{"
 # Vendored addons are excluded here — guard 3 proves they are untouched upstream code.
-added="$(git diff "$BASE_SHA" "$HEAD_REF" -- world-app/ about-eden.html manifest.json \
+added="$(changed "$BASE_SHA" "$HEAD_REF" -- world-app/ about-eden.html manifest.json \
           tests/world-features.spec.js ":(exclude)$ADDONS_DIR" \
-          | grep '^+' | grep -v '^+++' || true)"
-hits="$(printf '%s\n' "$added" | grep -nE "$PATTERN" || true)"
+          | tr '\000\r' '  ' \
+          | awk '/^diff --git /{h=0; next} /^@@ /{h=1; next} h && /^\+/')"
+hits="$(printf '%s\n' "$added" | grep -anE "$PATTERN" || [ $? -eq 1 ])"
 if [ -n "$hits" ]; then
   echo "::error::Disallowed network/dynamic-code pattern found in added lines of this feat/world-* PR."
-  echo "Checked for: fetch(, XMLHttpRequest, dynamic import(, eval(, new Function(, http(s):// / ws(s):// URLs"
+  echo "Checked for network calls, dynamic code, navigation, cookies, embedded pages and outside addresses (PATTERN in this script)"
   echo "Offending added line(s) (line-number within the added-lines stream : content):"
   printf '%s\n' "$hits" | sed 's/^/  /'
   fail=1
