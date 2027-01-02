@@ -81,4 +81,4 @@ app.storageQueue('publishSaintsOnRequest', {
   handler: (_message, context) => publishSaints(null, context),
 });
 
-module.exports = { publishSaints, QUERIES };
+module.exports = { publishSaints, config, QUERIES };
